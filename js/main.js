@@ -83,8 +83,13 @@ function showNotification(message, title = "Success", type = "success", link = n
    2. SHOPPING CART
 ================================================== */
 
-// Get cart products
+// Logged in customers have their cart on the server.
+// Guests, and the demo, have it in this browser.
 function getCart() {
+
+    if (SERVER_DATA?.user) {
+        return SERVER_DATA.cart;
+    }
     try {
         return JSON.parse(
             localStorage.getItem("faynexCart")
@@ -95,13 +100,17 @@ function getCart() {
 }
 
 // Save cart products
-
 function saveCart(cart) {
 
-    localStorage.setItem(
-        "faynexCart",
-        JSON.stringify(cart)
-    );
+    if (SERVER_DATA?.user) {
+        SERVER_DATA.cart = cart;
+        saveToAccount("cart");
+    } else {
+        localStorage.setItem(
+            "faynexCart",
+            JSON.stringify(cart)
+        );
+    }
 
     if (typeof updateCartCount === "function") {
         updateCartCount();
@@ -357,6 +366,10 @@ function openOptionsWindow(product, imagesPath) {
 
 // Get favorite products
 function getFavorites() {
+
+    if (SERVER_DATA) {
+        return SERVER_DATA.wishlist;
+    }
     try {
         return JSON.parse(
             localStorage.getItem("faynexFavorites")
@@ -368,6 +381,12 @@ function getFavorites() {
 
 // Save favorite products
 function saveFavorites(favorites) {
+
+    if (SERVER_DATA) {
+        SERVER_DATA.wishlist = favorites;
+        saveToAccount("wishlist");
+        return;
+    }
     localStorage.setItem(
         "faynexFavorites",
         JSON.stringify(favorites)
@@ -485,6 +504,7 @@ function initializeFavoriteButtons() {
 
                 // Add only to favorites
                 currentFavorites.push({
+                    id: productCard.dataset.productId,
                     name: name,
                     price: Number.isNaN(price) ? 0 : price,
                     image: image || ""
@@ -810,6 +830,7 @@ function setCurrentUser(user) {
 async function logoutUser() {
 
     if (SERVER_DATA) {
+        await waitForSaves();
         await sendToServer("POST", "auth/logout");
         SERVER_DATA.user = null;
         return;
@@ -963,6 +984,8 @@ async function sendToServer(method, path, data) {
         response = await fetch("/api/" + path, {
             method,
             headers: { "Content-Type": "application/json" },
+            // Finish sending even if the customer opens another page
+            keepalive: true,
             body: data ? JSON.stringify(data) : undefined
         });
 
@@ -1000,4 +1023,116 @@ async function runFormTask(form, errorTitle, task) {
     } finally {
         submitButton.disabled = false;
     }
+}
+
+
+/* ==============================
+   11. SAVE THE CART AND WISHLIST TO THE ACCOUNT
+   Each change is also kept in this tab until the server
+   answers. If the customer opens another page too fast,
+   that page sends it again (sendUnsavedChanges).
+============================== */
+
+const ACCOUNT_LISTS = {
+    cart: {
+        path: "cart",
+        // The server knows the names and prices
+        getRequest: cart => ({
+            items: cart.map(({ id, color, storage, quantity }) => ({ id, color, storage, quantity }))
+        })
+    },
+    wishlist: {
+        path: "wishlist",
+        getRequest: products => ({ productIds: products.map(product => product.id) })
+    }
+};
+
+// Changes are sent one after another, so the last one wins
+let lastSave = Promise.resolve();
+
+function waitForSaves() {
+    return lastSave;
+}
+
+function saveToAccount(listName) {
+
+    const { path, getRequest } = ACCOUNT_LISTS[listName];
+    const storageKey = "faynexUnsaved-" + listName;
+
+    const unsavedChange = JSON.stringify({
+        userId: SERVER_DATA.user.id,
+        list: SERVER_DATA[listName]
+    });
+
+    sessionStorage.setItem(storageKey, unsavedChange);
+
+    lastSave = lastSave.then(async function () {
+
+        // A newer change is waiting, and it has everything
+        if (sessionStorage.getItem(storageKey) !== unsavedChange) {
+            return;
+        }
+
+        try {
+            await sendToServer("PUT", path, getRequest(JSON.parse(unsavedChange).list));
+        } catch (error) {
+            showNotification(error.message, "Not Saved", "error");
+
+            // No connection: keep the change, the next page tries again
+            if (!error.code) {
+                return;
+            }
+        }
+
+        if (sessionStorage.getItem(storageKey) === unsavedChange) {
+            sessionStorage.removeItem(storageKey);
+        }
+    });
+}
+
+function sendUnsavedChanges() {
+
+    if (!SERVER_DATA) {
+        return;
+    }
+
+    Object.keys(ACCOUNT_LISTS).forEach(function (listName) {
+
+        const storageKey = "faynexUnsaved-" + listName;
+        const unsavedChange = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+
+        if (!unsavedChange) {
+            return;
+        }
+
+        // Another customer logged in
+        if (unsavedChange.userId !== SERVER_DATA.user?.id) {
+            sessionStorage.removeItem(storageKey);
+            return;
+        }
+
+        SERVER_DATA[listName] = unsavedChange.list;
+        saveToAccount(listName);
+    });
+}
+
+// Run now, before the page shows the cart
+sendUnsavedChanges();
+
+// After login: add the guest cart to the account
+async function moveGuestCartToAccount() {
+
+    let guestCart = [];
+
+    try {
+        guestCart = JSON.parse(localStorage.getItem("faynexCart")) || [];
+    } catch {
+        guestCart = [];
+    }
+
+    if (guestCart.length > 0) {
+        await sendToServer("POST", "cart/merge", ACCOUNT_LISTS.cart.getRequest(guestCart));
+    }
+
+    localStorage.removeItem("faynexCart");
 }
