@@ -4,6 +4,8 @@ const WEBSITE_URL = "http://127.0.0.1:4173";
 
 export default defineConfig({
     testDir: "tests",
+    // These need the server: playwright.server.config.mjs
+    testIgnore: "server/**",
     globalSetup: "./tests/coverage.js",
     fullyParallel: true,
     forbidOnly: Boolean(process.env.CI),

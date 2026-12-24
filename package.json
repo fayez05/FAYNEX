@@ -1,12 +1,14 @@
 {
   "name": "faynex",
   "private": true,
+  "type": "module",
   "description": "Checks for the FAYNEX store. The website itself has nothing to build.",
   "scripts": {
     "lint": "eslint .",
     "links": "node tests/check-links.mjs",
     "test": "playwright test",
-    "coverage": "nyc report"
+    "coverage": "nyc report",
+    "test:server": "playwright test --config playwright.server.config.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

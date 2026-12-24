@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-    { ignores: ["node_modules/", "test-results/", "playwright-report/", "coverage/"] },
+    { ignores: ["**/node_modules/", "test-results*/", "playwright-report/", "**/coverage/"] },
 
     js.configs.recommended,
 
@@ -28,6 +28,22 @@ export default [
         files: ["tests/**", "*.mjs"],
         languageOptions: {
             globals: { ...globals.node, ...globals.browser }
+        },
+        rules: {
+            // Playwright needs "{}" when a step uses no other steps
+            "no-empty-pattern": "off"
+        }
+    },
+
+    /* ==================== Server ==================== */
+    {
+        files: ["server/**/*.js"],
+        languageOptions: {
+            globals: globals.node
+        },
+        rules: {
+            // Express needs all four parameters in an error handler
+            "no-unused-vars": ["error", { args: "none" }]
         }
     }
 ];
