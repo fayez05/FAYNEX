@@ -101,4 +101,4 @@ FAYNEX/
 
 ## Author
 
-[fayez05](https://github.com/fayez05)
+**Fayiz Al Shawaheen** · [GitHub](https://github.com/fayez05)
