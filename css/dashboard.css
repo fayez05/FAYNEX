@@ -696,3 +696,37 @@ body{
     }
 
 }
+
+/* Small laptops and tablets: the search box shrinks and wide tables scroll inside
+   their card, so the page does not go past the screen */
+@media (max-width:1200px){
+
+    .dashboard-header{
+        column-gap:20px;
+    }
+
+    .dashboard-content,
+    .dashboard-header .header-tools,
+    .dashboard-header .search-box,
+    .dashboard-header .search-box input{
+        min-width:0;
+    }
+
+    .dashboard-header .add-btn{
+        flex-shrink:0;
+    }
+
+    .dashboard-content .products-table{
+        overflow-x:auto;
+    }
+
+}
+
+/* Phones: the search box is above the button, so keep its full height */
+@media (max-width:768px){
+
+    .dashboard-header .search-box{
+        flex:none;
+    }
+
+}
