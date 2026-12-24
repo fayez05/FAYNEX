@@ -738,4 +738,7 @@ function fillCheckoutUserData() {
 ============================== */
 
 renderCheckout();
+
+// Products from another page or device arrived (main.js)
+document.addEventListener("faynex:cart-changed", renderCheckout);
 fillCheckoutUserData();

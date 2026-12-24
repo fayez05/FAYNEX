@@ -673,3 +673,6 @@ if (clearCouponButton) {
 ============================== */
 
 renderCart();
+
+// Products from another page or device arrived (main.js)
+document.addEventListener("faynex:cart-changed", renderCart);
