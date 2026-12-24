@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import express, { Router } from "express";
+import { getCart, getWishlist } from "../cart.js";
 import { getCategories, getProducts } from "../products.js";
 import { loadUser } from "../sessions.js";
 import { formatUser } from "../users.js";
@@ -24,9 +25,14 @@ export const websiteRouter = Router();
 
 async function getServerData({ user }) {
 
-    const [products, categories] = await Promise.all([getProducts(), getCategories()]);
+    const [products, categories, cart, wishlist] = await Promise.all([
+        getProducts(),
+        getCategories(),
+        user ? getCart(user.id) : [],
+        user ? getWishlist(user.id) : []
+    ]);
 
-    return { products, categories, user: user && formatUser(user) };
+    return { products, categories, user: user && formatUser(user), cart, wishlist };
 }
 
 // This replaces the empty js/server-data.js file. The pages load it before
@@ -40,7 +46,7 @@ websiteRouter.get("/js/server-data.js", async function (req, res) {
         data = await getServerData(req);
     } catch (error) {
         console.error(error);
-        data = { products: [], categories: [], user: null, isUnavailable: true };
+        data = { products: [], categories: [], user: null, cart: [], wishlist: [], isUnavailable: true };
     }
 
     // "<" is escaped, so the data can never close a <script> tag
