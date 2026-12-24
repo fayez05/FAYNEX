@@ -89,3 +89,19 @@ if (savedOrder) {
     }
 
 }
+
+
+/* ==============================
+   4. MY ORDERS BUTTON
+============================== */
+
+const ordersLink = document.getElementById("orders-link");
+
+// Orders are in the Profile page, so guests log in first.
+// An account with the same email shows the guest's order.
+if (ordersLink && !getCurrentUser()) {
+
+    ordersLink.href = "login.html";
+    ordersLink.querySelector("span").textContent = "Log In to Track Order";
+
+}

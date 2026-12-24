@@ -1,5 +1,5 @@
 
-/* ==================== My Orders ==================== */
+/* ==================== My Orders (Profile page, Orders tab) ==================== */
 
 // Orders container
 const ordersContainer = document.getElementById("orders-container");
@@ -555,7 +555,9 @@ document.addEventListener("keydown", event => {
 // ==================== Load Orders ====================
 
 function renderMyOrders() {
-    if (!ordersContainer) {
+    const currentUser = getCurrentUser();
+
+    if (!ordersContainer || !currentUser) {
         return;
     }
 
@@ -596,21 +598,10 @@ function renderMyOrders() {
         console.error("Could not read the latest order:", error);
     }
 
-    // Logged in users see only their own orders
-    const currentUser = getCurrentUser();
+    // Users see only their own orders
+    const userOrderNumbers = getUserOrders(currentUser).map(order => order.orderNumber);
 
-    if (currentUser) {
-        const userOrderNumbers = getUserOrders(currentUser).map(order => order.orderNumber);
-
-        orders = orders.filter(order => userOrderNumbers.includes(order.orderNumber));
-    } else {
-        // Guests do not see orders that belong to a registered account
-        orders = orders.filter(order => {
-            const orderEmail = String(order.customer?.email || "").toLowerCase();
-
-            return !order.userId && !findUserByEmail(orderEmail);
-        });
-    }
+    orders = orders.filter(order => userOrderNumbers.includes(order.orderNumber));
 
     ordersContainer.innerHTML = "";
 
