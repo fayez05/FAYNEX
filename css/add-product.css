@@ -41,9 +41,9 @@
 
 .input-group input:focus{
 
-    border-color:#2563EB;
+    border-color:var(--primary);
 
-    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+    box-shadow:0 0 0 4px var(--primary-ring);
 
 }
 
@@ -91,9 +91,9 @@
 
 .product-form textarea:focus{
 
-    border-color:#2563EB;
+    border-color:var(--primary);
 
-    box-shadow:0 0 0 4px rgba(37,99,235,.10);
+    box-shadow:0 0 0 4px var(--primary-ring);
 
 }
 

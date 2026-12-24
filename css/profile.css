@@ -107,7 +107,7 @@
 
 .profile-menu a:hover{
 
-    background: #2563EB;
+    background: var(--primary);
 
     color: white;
 
@@ -189,14 +189,14 @@
 
     background: #F8FAFC;
 
-    color: #2563EB;
+    color: var(--primary);
 
 }
 
 
 .profile-tab.active{
 
-    background: #2563EB;
+    background: var(--primary);
 
     color: white;
 
@@ -225,7 +225,7 @@
 
 .empty-wishlist a{
 
-    color: #2563EB;
+    color: var(--primary);
 
 }
 
@@ -332,7 +332,7 @@
 
     font-size: 28px;
 
-    color: #2563EB;
+    color: var(--primary);
 
     margin-bottom: 10px;
 
@@ -489,7 +489,7 @@
 
 .shipped{
 
-    color: #2563EB;
+    color: var(--primary);
 
     font-weight: bold;
 
@@ -573,7 +573,7 @@
 
     outline: none;
 
-    border-color: #2563EB;
+    border-color: var(--primary);
 
 }
 
@@ -606,7 +606,7 @@
 
 .profile-save-btn{
 
-    background-color: #2563EB;
+    background-color: var(--primary);
 
     color: white;
 
@@ -617,7 +617,7 @@
 
 .profile-save-btn:hover{
 
-    background-color: #1D4ED8;
+    background-color: var(--primary-dark);
 
 }
 

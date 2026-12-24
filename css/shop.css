@@ -2,7 +2,7 @@
 
 .shop-banner{
 
-    background: linear-gradient(135deg,#041e54,#2563EB);
+    background: linear-gradient(135deg,var(--navy),var(--primary));
 
     color: white;
 
@@ -178,7 +178,7 @@
 }
 
 .products-count strong {
-    color: #2563EB;
+    color: var(--primary);
     font-weight: 700;
 }
 
@@ -274,7 +274,7 @@
 
 .product-info h3 a:hover{
 
-    color: #2563EB;
+    color: var(--primary);
 
 }
 
@@ -303,7 +303,7 @@
 
     font-weight: bold;
 
-    color: #2563EB;
+    color: var(--primary);
 
     margin-bottom: 20px;
 
@@ -327,7 +327,7 @@
 
     flex: 1;
 
-    background-color: #2563EB;
+    background-color: var(--primary);
 
     color: white;
 
@@ -348,7 +348,7 @@
 
 .cart-btn:hover{
 
-    background-color: #1D4ED8;
+    background-color: var(--primary-dark);
 
 }
 
@@ -376,7 +376,7 @@
 
 .favorite-btn:hover{
 
-    background-color: #2563EB;
+    background-color: var(--primary);
 
     color: white;
 
@@ -456,9 +456,9 @@
     width: 70px;
     height: 70px;
     margin: 0 auto 20px;
-    background-color: #EFF6FF;
+    background-color: var(--primary-soft);
     border-radius: 50%;
-    color: #2563EB;
+    color: var(--primary);
     font-size: 28px;
 }
 
@@ -485,7 +485,7 @@
     padding: 12px 22px;
     border: none;
     border-radius: 8px;
-    background-color: #2563EB;
+    background-color: var(--primary);
     color: #FFFFFF;
     font-size: 14px;
     font-weight: 500;
@@ -494,7 +494,7 @@
 }
 
 #clear-filters:hover {
-    background-color: #1D4ED8;
+    background-color: var(--primary-dark);
 }
 
 @media (max-width: 600px) {
@@ -555,9 +555,9 @@
 }
 
 .pagination .page-btn:hover {
-    background: #2563EB;
+    background: var(--primary);
     color: #FFFFFF;
-    border-color: #2563EB;
+    border-color: var(--primary);
 }
 
 /* Page Numbers */
@@ -587,9 +587,9 @@
 
 .pagination .page-number:hover,
 .pagination .page-number.active {
-    background: #2563EB;
+    background: var(--primary);
     color: #FFFFFF;
-    border-color: #2563EB;
+    border-color: var(--primary);
 }
 
 /* Products Per Page */
@@ -620,8 +620,8 @@
 }
 
 .products-per-page select:focus {
-    border-color: #2563EB;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-ring);
 }
 
 /* ---------- Pagination Responsive ---------- */

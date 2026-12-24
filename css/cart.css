@@ -279,7 +279,7 @@
 
 .checkout-btn{
 
-    background: #2563EB;
+    background: var(--primary);
 
     color: white;
 
@@ -315,12 +315,12 @@
 }
 
 #apply-coupon {
-    background-color: #2563EB;
+    background-color: var(--primary);
     color: #FFFFFF;
 }
 
 #apply-coupon:hover {
-    background-color: #1D4ED8;
+    background-color: var(--primary-dark);
 }
 
 #clear-coupon {
@@ -352,12 +352,12 @@
 }
 
 #apply-coupon {
-    background-color: #2563EB;
+    background-color: var(--primary);
     color: #FFFFFF;
 }
 
 #apply-coupon:hover {
-    background-color: #1D4ED8;
+    background-color: var(--primary-dark);
 }
 
 #clear-cart {
@@ -447,14 +447,14 @@
 
 .step.active{
 
-    color: #2563EB;
+    color: var(--primary);
 
 }
 
 
 .step.active i{
 
-    background: #2563EB;
+    background: var(--primary);
 
     color: white;
 

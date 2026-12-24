@@ -1,3 +1,6 @@
+/* All website colors are in colors.css */
+@import url("colors.css");
+
 /* ==================== Reset ==================== */
 
 *{
@@ -82,7 +85,7 @@ site-footer {
 
 .nav-links a:hover{
 
-    color: #2563EB;
+    color: var(--primary);
 
 }
 
@@ -96,7 +99,7 @@ site-footer {
     width: 0;
     height: 2px;
 
-    background-color: #2563EB;
+    background-color: var(--primary);
 
     transition: 0.3s;
 
@@ -130,7 +133,7 @@ site-footer {
 
 .nav-icons a:hover{
 
-    color: #2563EB;
+    color: var(--primary);
 
     transform: translateY(-3px);
 
@@ -248,7 +251,7 @@ site-footer {
     align-items: center;
     justify-content: center;
 
-    background-color: #2563EB;
+    background-color: var(--primary);
     color: white;
 
     font-size: 11px;
@@ -277,7 +280,7 @@ site-footer {
 
 .breadcrumb a{
 
-    color: #2563EB;
+    color: var(--primary);
 
     text-decoration: none;
 
@@ -311,7 +314,7 @@ site-footer {
 
 .footer{
 
-    background-color:#020617;
+    background-color:var(--navy);
 
     color:white;
 
@@ -337,7 +340,7 @@ site-footer {
 
     font-size:30px;
 
-    color:#2563EB;
+    color:var(--accent);
 
     margin-bottom:20px;
 
@@ -456,7 +459,7 @@ site-footer {
 
     background: #FFFFFF;
     border: 1px solid #E5E7EB;
-    border-left: 4px solid #2563EB;
+    border-left: 4px solid var(--primary);
     border-radius: 12px;
 
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
@@ -473,8 +476,8 @@ site-footer {
     height: 42px;
     flex-shrink: 0;
 
-    background: #DBEAFE;
-    color: #2563EB;
+    background: var(--primary-light);
+    color: var(--primary);
     border-radius: 50%;
 
     font-size: 18px;
@@ -558,7 +561,7 @@ site-footer {
 }
 
 .favorite-btn.is-favorite {
-    color: #2563EB;
+    color: var(--primary);
 }
 
 
@@ -593,7 +596,7 @@ site-footer {
 }
 
 .nav-icons .search-toggle:hover {
-    color: #2563EB;
+    color: var(--primary);
     transform: translateY(-3px);
 }
 
@@ -656,14 +659,14 @@ site-footer {
 
     border: none;
     border-radius: 8px;
-    background: #2563EB;
+    background: var(--primary);
     color: #FFFFFF;
 
     cursor: pointer;
 }
 
 .search-form button:hover {
-    background: #1D4ED8;
+    background: var(--primary-dark);
 }
 
 @media (max-width: 480px) {

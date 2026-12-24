@@ -8,7 +8,7 @@
     gap: 40px;
     min-height: 340px;
     padding: 60px 8%;
-    background: linear-gradient(135deg, #041e54, #2563EB);
+    background: linear-gradient(135deg, var(--navy), var(--primary));
     color: white;
     overflow: hidden;
 }
@@ -129,7 +129,7 @@
     margin-top: auto;
     padding: 13px 18px;
     border-radius: 30px;
-    background: #2563EB;
+    background: var(--primary);
     color: #fff;
     text-decoration: none;
     font-size: 15px;
@@ -138,7 +138,7 @@
 }
 
 .explore-btn:hover {
-    background: #1D4ED8;
+    background: var(--primary-dark);
 }
 
 /* ==================== Responsive ==================== */

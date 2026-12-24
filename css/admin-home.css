@@ -60,9 +60,9 @@
 
 .blue{
 
-    background:#DBEAFE;
+    background:var(--primary-light);
 
-    color:#2563EB;
+    color:var(--primary);
 
 }
 
@@ -169,7 +169,7 @@
 
     text-decoration:none;
 
-    color:#2563EB;
+    color:var(--primary);
 
     font-weight:600;
 
@@ -179,7 +179,7 @@
 
     border:none;
 
-    background:#2563EB;
+    background:var(--primary);
 
     color:white;
 
@@ -281,7 +281,7 @@
 
     font-size:65px;
 
-    color:#2563EB;
+    color:var(--primary);
 
     margin-bottom:18px;
 
@@ -375,7 +375,7 @@
 
 .product-item strong{
 
-    color:#2563EB;
+    color:var(--primary);
 
     font-size:18px;
 
@@ -411,7 +411,7 @@
 
     font-size:70px;
 
-    color:#2563EB;
+    color:var(--primary);
 
     margin-bottom:20px;
 
@@ -457,9 +457,9 @@
 
 .shipped{
 
-    background:#DBEAFE;
+    background:var(--primary-light);
 
-    color:#2563EB;
+    color:var(--primary);
 
 }
 

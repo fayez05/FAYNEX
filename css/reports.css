@@ -57,7 +57,7 @@
 }
 
 .category-card.active{
-    background:#2563EB;
+    background:var(--primary);
     color:#fff;
 }
 
@@ -145,7 +145,7 @@
 
     font-size:60px;
 
-    color:#2563EB;
+    color:var(--primary);
 
 }
 

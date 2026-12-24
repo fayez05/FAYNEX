@@ -77,8 +77,8 @@
 /* Shipped */
 
 .status.shipped {
-    background: #DBEAFE;
-    color: #1D4ED8;
+    background: var(--primary-light);
+    color: var(--primary-dark);
 }
 
 /* Delivered */
@@ -125,7 +125,7 @@
 .details-btn {
     display: inline-block;
     text-decoration: none;
-    background: #2563EB;
+    background: var(--primary);
     color: #FFFFFF;
     padding: 12px 24px;
     border: none;
@@ -136,7 +136,7 @@
 }
 
 .details-btn:hover {
-    background: #1D4ED8;
+    background: var(--primary-dark);
 }
 
 /* ==================== Empty Orders ==================== */
@@ -299,8 +299,8 @@ body.order-modal-open {
 }
 
 .order-modal-close:hover {
-    background: #DBEAFE;
-    color: #2563EB;
+    background: var(--primary-light);
+    color: var(--primary);
 }
 
 /* Modal Body */
@@ -369,7 +369,7 @@ body.order-modal-open {
 }
 
 .order-modal-section-title i {
-    color: #2563EB;
+    color: var(--primary);
 }
 
 /* Products */
@@ -480,7 +480,7 @@ body.order-modal-open {
 }
 
 .order-price-total strong:last-child {
-    color: #2563EB;
+    color: var(--primary);
 }
 
 /* Modal Footer */
@@ -498,7 +498,7 @@ body.order-modal-open {
     padding: 11px 25px;
     border: none;
     border-radius: 8px;
-    background: #2563EB;
+    background: var(--primary);
     color: #FFFFFF;
     font-size: 14px;
     font-weight: 600;
@@ -507,7 +507,7 @@ body.order-modal-open {
 }
 
 .order-modal-done:hover {
-    background: #1D4ED8;
+    background: var(--primary-dark);
 }
 
 /* Modal Responsive Design */

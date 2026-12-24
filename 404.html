@@ -24,6 +24,17 @@
     -->
     <style>
 
+        /* ==================== Colors (same as css/colors.css) ==================== */
+
+        :root {
+            --primary: #0E7490;
+            --primary-dark: #155E75;
+            --primary-light: #CFFAFE;
+            --primary-soft: #ECFEFF;
+            --navy: #001848;
+        }
+
+
         /* ==================== Reset ==================== */
 
         * {
@@ -91,8 +102,8 @@
             align-items: center;
             justify-content: center;
             border-radius: 50%;
-            background-color: #DBEAFE;
-            color: #2563EB;
+            background-color: var(--primary-light);
+            color: var(--primary);
             font-size: 38px;
         }
 
@@ -100,7 +111,7 @@
             font-size: 90px;
             font-weight: bold;
             line-height: 1;
-            color: #041e54;
+            color: var(--navy);
         }
 
         .error-box h1 {
@@ -133,22 +144,22 @@
         }
 
         .home-btn {
-            background-color: #2563EB;
+            background-color: var(--primary);
             color: white;
         }
 
         .home-btn:hover {
-            background-color: #1D4ED8;
+            background-color: var(--primary-dark);
         }
 
         .shop-btn {
             background-color: white;
-            color: #2563EB;
-            border: 1px solid #2563EB;
+            color: var(--primary);
+            border: 1px solid var(--primary);
         }
 
         .shop-btn:hover {
-            background-color: #EFF6FF;
+            background-color: var(--primary-soft);
         }
 
 
@@ -157,7 +168,7 @@
         .error-footer {
             padding: 20px;
             text-align: center;
-            background-color: #041e54;
+            background-color: var(--navy);
             color: #CBD5E1;
             font-size: 14px;
         }

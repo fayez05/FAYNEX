@@ -96,7 +96,7 @@
 
     padding: 15px;
 
-    background-color: #2563EB;
+    background-color: var(--primary);
 
     color: white;
 
@@ -117,7 +117,7 @@
 
 .login-box button:hover{
 
-    background-color: #1D4ED8;
+    background-color: var(--primary-dark);
 
 }
 
@@ -131,7 +131,7 @@
 
 .register-link a{
 
-    color: #2563EB;
+    color: var(--primary);
 
     text-decoration: none;
 

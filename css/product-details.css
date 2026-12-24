@@ -84,7 +84,7 @@
 
 .product-thumbnails img:hover{
 
-    border-color: #2563EB;
+    border-color: var(--primary);
 
     transform: scale(1.05);
 
@@ -115,7 +115,7 @@
 
     font-size: 36px;
 
-    color: #2563EB;
+    color: var(--primary);
 
     font-weight: bold;
 
@@ -246,7 +246,7 @@
 
 .color-images img:hover{
 
-    border-color: #2563EB;
+    border-color: var(--primary);
 
     transform: scale(1.05);
 
@@ -287,11 +287,11 @@
 
 .storage-buttons button:hover{
 
-    background-color: #2563EB;
+    background-color: var(--primary);
 
     color: white;
 
-    border-color: #2563EB;
+    border-color: var(--primary);
 
 }
 
@@ -317,7 +317,7 @@
 
     border: none;
 
-    background-color: #2563EB;
+    background-color: var(--primary);
 
     color: white;
 
@@ -381,7 +381,7 @@
 
 .add-cart-btn{
 
-    background-color: #2563EB;
+    background-color: var(--primary);
 
     color: white;
 
@@ -399,7 +399,7 @@
 
 .add-cart-btn:hover{
 
-    background-color: #1D4ED8;
+    background-color: var(--primary-dark);
 
 }
 
@@ -489,7 +489,7 @@
 
 .related-card p{
 
-    color: #2563EB;
+    color: var(--primary);
 
     font-size: 20px;
 
@@ -527,7 +527,7 @@
 }
 
 .color-images img.selected {
-    border: 2px solid #2563EB;
+    border: 2px solid var(--primary);
 }
 
 
@@ -542,8 +542,8 @@
 }
 
 .storage-buttons button.selected {
-    border: 2px solid #2563EB;
-    color: #2563EB;
+    border: 2px solid var(--primary);
+    color: var(--primary);
 }
 
 
@@ -561,7 +561,7 @@
 
 .product-not-found i {
     font-size: 50px;
-    color: #2563EB;
+    color: var(--primary);
     margin-bottom: 20px;
 }
 
@@ -578,7 +578,7 @@
 .product-not-found a {
     display: inline-block;
     padding: 12px 28px;
-    background-color: #2563EB;
+    background-color: var(--primary);
     color: white;
     border-radius: 8px;
 }
@@ -613,7 +613,7 @@
 .reviews-average {
     font-size: 48px;
     font-weight: bold;
-    color: #041e54;
+    color: var(--navy);
 }
 
 .reviews-summary .stars {
@@ -663,7 +663,7 @@
 
 .review-form textarea:focus {
     outline: none;
-    border-color: #2563EB;
+    border-color: var(--primary);
 }
 
 .star-input {
@@ -704,13 +704,13 @@
 }
 
 .review-submit-btn {
-    background-color: #2563EB;
+    background-color: var(--primary);
     color: white;
     border: none;
 }
 
 .review-submit-btn:hover {
-    background-color: #1D4ED8;
+    background-color: var(--primary-dark);
 }
 
 .review-delete-btn {
@@ -736,7 +736,7 @@
 }
 
 .review-login-note a {
-    color: #2563EB;
+    color: var(--primary);
     font-weight: bold;
 }
 
@@ -756,7 +756,7 @@
 }
 
 .review-item.my-review {
-    border-left: 4px solid #2563EB;
+    border-left: 4px solid var(--primary);
 }
 
 .review-header {

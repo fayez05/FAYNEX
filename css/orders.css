@@ -56,7 +56,7 @@
 }
 
 .category-card.active{
-    background:#2563EB;
+    background:var(--primary);
     color:#fff;
 }
 
@@ -161,9 +161,9 @@
 
 .shipped-status{
 
-    background:#DBEAFE;
+    background:var(--primary-light);
 
-    color:#2563EB;
+    color:var(--primary);
 
 }
 
@@ -200,12 +200,12 @@
 }
 
 .edit-btn{
-    background:#DBEAFE;
-    color:#2563EB;
+    background:var(--primary-light);
+    color:var(--primary);
 }
 
 .edit-btn:hover{
-    background:#2563EB;
+    background:var(--primary);
     color:#fff;
 }
 
@@ -246,12 +246,12 @@
 }
 
 .pagination button:hover{
-    background:#2563EB;
+    background:var(--primary);
     color:#fff;
 }
 
 .pagination .active-page{
-    background:#2563EB;
+    background:var(--primary);
     color:#fff;
 }
 

@@ -55,14 +55,14 @@
 
 .step.active{
 
-    color: #2563EB;
+    color: var(--primary);
 
 }
 
 
 .step.active i{
 
-    background: #2563EB;
+    background: var(--primary);
 
     color: white;
 
@@ -207,7 +207,7 @@
 .form-grid input:focus,
 .form-grid select:focus{
 
-    border-color: #2563EB;
+    border-color: var(--primary);
 
 }
 
@@ -255,7 +255,7 @@
 
 .payment-options label:hover{
 
-    border-color: #2563EB;
+    border-color: var(--primary);
 
     background: #F8FAFC;
 
@@ -264,7 +264,7 @@
 
 .payment-options input{
 
-    accent-color: #2563EB;
+    accent-color: var(--primary);
 
 }
 
@@ -335,7 +335,7 @@
 
     border-radius: 10px;
 
-    background: #2563EB;
+    background: var(--primary);
 
     color: white;
 
@@ -352,20 +352,20 @@
 
 .place-order:hover{
 
-    background: #1D4ED8;
+    background: var(--primary-dark);
 
 }
 
 
 .step:hover{
 
-    color: #2563EB;
+    color: var(--primary);
 
 }
 
 .step:hover i{
 
-    background: #2563EB;
+    background: var(--primary);
 
     color: white;
 

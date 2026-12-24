@@ -1,0 +1,39 @@
+/* ==================================================
+   FAYNEX COLORS (taken from the logo)
+   Change a color here once, and the whole website
+   (store and dashboard) is updated.
+
+   Loaded by base.css and dashboard.css.
+   404.html has its own copy, because it works alone.
+================================================== */
+
+:root {
+
+    /* ---------- Main Color ---------- */
+
+    /* Buttons, links, and prices */
+    --primary: #0E7490;
+
+    /* Buttons on hover */
+    --primary-dark: #155E75;
+
+    /* Light backgrounds behind icons and labels */
+    --primary-light: #CFFAFE;
+    --primary-soft: #ECFEFF;
+
+    /* Glow around a focused input */
+    --primary-ring: rgba(14, 116, 144, 0.15);
+
+
+    /* ---------- Bright Cyan (on dark backgrounds only) ---------- */
+
+    --accent: #22D3EE;
+    --accent-light: #A5F3FC;
+
+
+    /* ---------- Navy (footer, sidebar, banners, and newsletter) ---------- */
+
+    --navy: #001848;
+    --navy-light: #003060;
+
+}
