@@ -371,8 +371,6 @@ if (checkoutForm) {
 
         const tax = discountedSubtotal * STORE_TAX_RATE;
 
-        const total = discountedSubtotal + tax + shipping;
-
 
         /* Round Amounts to 2 Decimals Before Saving */
 
