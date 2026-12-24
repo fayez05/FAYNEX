@@ -19,6 +19,8 @@ export default [
             "no-undef": "off",
             // The website sets a safe first value before each try block
             "no-useless-assignment": "off",
+            // The user sees a simple message, not the technical cause
+            "preserve-caught-error": "off",
             "no-unused-vars": ["error", { vars: "local", args: "none", caughtErrors: "none" }]
         }
     },

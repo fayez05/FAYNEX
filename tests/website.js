@@ -7,27 +7,37 @@
 import { test as base, expect } from "@playwright/test";
 import { startCoverage, saveCoverage } from "./coverage.js";
 
+// Icons come from another website: the tests should not depend on it
+export function skipIcons(browser) {
+    return browser.route(/cdnjs\.cloudflare\.com/, function (route) {
+        return route.fulfill({ contentType: "text/css", body: "" });
+    });
+}
+
 const test = base.extend({
 
     page: async function ({ page, baseURL }, use) {
 
         const problems = [];
 
-        // Icons come from another website: the tests should not depend on it
-        await page.route(/cdnjs\.cloudflare\.com/, function (route) {
-            return route.fulfill({ contentType: "text/css", body: "" });
-        });
+        await skipIcons(page);
 
         page.on("pageerror", error => problems.push(`JavaScript error: ${error.message}`));
 
         page.on("console", function (message) {
-            if (message.type() === "error") {
+            // Files that fail to load are checked below
+            const isLoadError = message.text().startsWith("Failed to load resource");
+
+            if (message.type() === "error" && !isLoadError) {
                 problems.push(`Console error: ${message.text()}`);
             }
         });
 
         page.on("response", function (response) {
-            if (response.url().startsWith(baseURL) && response.status() >= 400) {
+            // The API answers 4xx when it refuses wrong data
+            const firstProblem = response.url().includes("/api/") ? 500 : 400;
+
+            if (response.url().startsWith(baseURL) && response.status() >= firstProblem) {
                 problems.push(`Missing file: ${response.url()}`);
             }
         });
