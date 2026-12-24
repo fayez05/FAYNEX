@@ -230,44 +230,15 @@ site-footer {
 }
 
 
-/* Phones: smaller logo, so all the icons have space */
-
-@media (max-width:480px){
-
-    .logo img{
-        height: 52px;
-    }
-
-    .nav-icons{
-        gap: 18px;
-    }
-
-}
-
-@media (max-width:360px){
-
-    .logo img{
-        height: 42px;
-    }
-
-    .nav-icons{
-        gap: 16px;
-    }
-
-}
-
-
 /* ==============================
-   NAVBAR CART AND WISHLIST COUNT
+   NAVBAR CART COUNT
 ============================== */
 
-.nav-icons .cart-icon,
-.nav-icons .wishlist-icon {
+.nav-icons .cart-icon {
     position: relative;
 }
 
-.nav-icons .cart-count,
-.nav-icons .wishlist-count {
+.nav-icons .cart-count {
     position: absolute;
     top: -9px;
     right: -10px;
@@ -540,6 +511,19 @@ site-footer {
     font-size: 13px;
     line-height: 1.5;
     overflow-wrap: anywhere;
+}
+
+.notification-link {
+    display: inline-block;
+    margin-top: 8px;
+
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.notification-link:hover {
+    text-decoration: underline;
 }
 
 .notification-close {

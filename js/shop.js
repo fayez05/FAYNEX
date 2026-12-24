@@ -47,13 +47,6 @@ function initializeProductFilters() {
     const selectedCategory = urlParams.get("category");
     const searchTerm = urlParams.get("search");
 
-    // Wishlist mode: show only favorite products
-    let favoritesOnly = urlParams.get("favorites") === "true";
-
-    if (favoritesOnly) {
-        showWishlistBanner();
-    }
-
     // Select category from URL
     if (selectedCategory) {
         const categoryOption = Array.from(categoryFilter.options).find(
@@ -101,13 +94,7 @@ function initializeProductFilters() {
                 categoryValue === "all" ||
                 card.dataset.category === categoryValue;
 
-            const matchesFavorites =
-                !favoritesOnly ||
-                getFavorites().some(function (product) {
-                    return product.name.toLowerCase() === name;
-                });
-
-            return matchesSearch && matchesCategory && matchesFavorites;
+            return matchesSearch && matchesCategory;
         });
 
         return filteredCards.sort(function (a, b) {
@@ -353,23 +340,8 @@ function initializeProductFilters() {
             categoryFilter.value = "all";
             sortSelect.value = "default";
 
-            // Leave wishlist mode and show all products
-            if (favoritesOnly) {
-                window.location.href = "shop.html";
-                return;
-            }
-
             currentPage = 1;
             updateShop();
-        });
-    }
-
-    // In wishlist mode, hide a product right after it is removed from favorites
-    if (favoritesOnly) {
-        productsContainer.addEventListener("click", function (event) {
-            if (event.target.closest(".favorite-btn")) {
-                updateShop();
-            }
         });
     }
 
@@ -378,45 +350,7 @@ function initializeProductFilters() {
 }
 
 /* ==============================
-   2. WISHLIST BANNER
-============================== */
-
-function showWishlistBanner() {
-    const bannerTitle = document.querySelector(".shop-banner-content h1");
-    const bannerText = document.querySelector(".shop-banner-content p");
-
-    document.title = "FAYNEX | My Wishlist";
-
-    if (bannerTitle) {
-        bannerTitle.textContent = "My Wishlist";
-    }
-
-    if (bannerText) {
-        bannerText.textContent = "Products you saved to your favorites.";
-    }
-
-    // Change the empty message for the wishlist
-    const noProductsTitle = document.querySelector("#no-products h3");
-    const noProductsText = document.querySelector("#no-products p");
-    const clearFiltersButton = document.getElementById("clear-filters");
-
-    if (noProductsTitle) {
-        noProductsTitle.textContent = "Your Wishlist Is Empty";
-    }
-
-    if (noProductsText) {
-        noProductsText.textContent =
-            "Tap the heart on any product to save it here.";
-    }
-
-    if (clearFiltersButton) {
-        clearFiltersButton.textContent = "Browse All Products";
-    }
-}
-
-
-/* ==============================
-   3. INITIALIZE SHOP
+   2. INITIALIZE SHOP
 ============================== */
 
 document.addEventListener("DOMContentLoaded", function () {

@@ -8,7 +8,8 @@
    1. NOTIFICATIONS
 ================================================== */
 
-function showNotification(message, title = "Success", type = "success") {
+// link (optional): { text: "Login", href: "..." }
+function showNotification(message, title = "Success", type = "success", link = null) {
 
     // Remove any existing notification
     const oldNotification = document.querySelector(
@@ -49,6 +50,15 @@ function showNotification(message, title = "Success", type = "success") {
 
     content.append(heading, paragraph);
 
+    if (link) {
+        const linkElement = document.createElement("a");
+        linkElement.className = "notification-link";
+        linkElement.href = link.href;
+        linkElement.textContent = link.text;
+
+        content.appendChild(linkElement);
+    }
+
     const closeButton = document.createElement("button");
     closeButton.className = "notification-close";
     closeButton.setAttribute("aria-label", "Close notification");
@@ -62,10 +72,10 @@ function showNotification(message, title = "Success", type = "success") {
         notification.remove();
     });
 
-    // Automatically close after 3 seconds
+    // Automatically close after 3 seconds (6 when there is a link to click)
     setTimeout(function () {
         notification.remove();
-    }, 3000);
+    }, link ? 6000 : 3000);
 }
 
 
@@ -362,18 +372,7 @@ function saveFavorites(favorites) {
         "faynexFavorites",
         JSON.stringify(favorites)
     );
-
-    updateWishlistCount();
 }
-
-// Show the number of favorites on the navbar heart
-function updateWishlistCount() {
-    document.querySelectorAll(".wishlist-count").forEach(function (element) {
-        element.textContent = getFavorites().length;
-    });
-}
-
-document.addEventListener("DOMContentLoaded", updateWishlistCount);
 
 // Update favorite button appearance
 function updateFavoriteButton(button, isFavorite) {
@@ -416,8 +415,8 @@ function initializeFavoriteButtons() {
 
         if (!name) return;
 
-        // Restore saved favorite state
-        const favorites = getFavorites();
+        // Restore saved favorite state (guests have no favorites)
+        const favorites = getCurrentUser() ? getFavorites() : [];
 
         const isFavorite = favorites.some(function (product) {
             return product.name === name;
@@ -427,6 +426,22 @@ function initializeFavoriteButtons() {
 
         // Favorite button click
         button.addEventListener("click", function () {
+
+            // Only logged in users can save favorites
+            if (!getCurrentUser()) {
+
+                showNotification(
+                    "Please log in to save products to your wishlist.",
+                    "Login Required",
+                    "error",
+                    {
+                        text: "Login",
+                        href: COMPONENTS_ROOT + "pages/login.html"
+                    }
+                );
+
+                return;
+            }
 
             const currentFavorites = getFavorites();
 
