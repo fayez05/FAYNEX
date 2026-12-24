@@ -653,3 +653,17 @@
 .summary-item {
     gap: 12px;
 }
+
+
+/* ==============================
+   SMALL LAPTOPS AND TABLETS
+   No room for both: the summary goes under the products
+============================== */
+
+@media(max-width:1150px){
+
+    .cart-container {
+        grid-template-columns: 1fr;
+    }
+
+}
