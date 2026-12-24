@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-const IGNORED_FOLDERS = ["node_modules", ".git", "test-results", "playwright-report"];
+const IGNORED_FOLDERS = ["node_modules", ".git", "test-results", "playwright-report", "coverage"];
 
 
 /* ==================== All Files ==================== */

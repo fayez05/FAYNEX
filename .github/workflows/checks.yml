@@ -36,10 +36,14 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm test
-      - name: Save the report if a test fails
+      - name: Check that the tests run at least 70% of the code
+        run: npm run coverage
+      - name: Save the reports if a check fails
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: browser-report
-          path: playwright-report/
+          name: browser-reports
+          path: |
+            playwright-report/
+            coverage/
           retention-days: 7

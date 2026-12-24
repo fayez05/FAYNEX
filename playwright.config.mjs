@@ -4,6 +4,7 @@ const WEBSITE_URL = "http://127.0.0.1:4173";
 
 export default defineConfig({
     testDir: "tests",
+    globalSetup: "./tests/coverage.js",
     fullyParallel: true,
     forbidOnly: Boolean(process.env.CI),
     reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",

@@ -5,6 +5,7 @@
 ================================================== */
 
 import { test as base, expect } from "@playwright/test";
+import { startCoverage, saveCoverage } from "./coverage.js";
 
 const test = base.extend({
 
@@ -31,7 +32,11 @@ const test = base.extend({
             }
         });
 
+        const coverage = await startCoverage(page);
+
         await use(page);
+
+        await saveCoverage(page, coverage);
 
         expect(problems).toEqual([]);
     }
