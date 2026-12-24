@@ -516,6 +516,14 @@ document.addEventListener("DOMContentLoaded", function () {
     initializeFavoriteButtons();
     initializeSearch();
     initializeMobileMenu();
+
+    if (SERVER_DATA?.isUnavailable) {
+        showNotification(
+            "The store is not available right now. Please try again later.",
+            "Something Went Wrong",
+            "error"
+        );
+    }
 });
 
 
