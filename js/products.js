@@ -489,6 +489,8 @@ function createProductCard(product, detailsPath, imagesPath) {
 
     const card = document.createElement("div");
     card.className = "product-card";
+    card.dataset.productId = product.id;
+    card.dataset.imagesPath = imagesPath;
     card.dataset.category = product.category;
     card.dataset.date = product.createdAt || "";
     card.dataset.rating = getProductRatingSummary(product.id).average;
@@ -539,14 +541,6 @@ function createProductCard(product, detailsPath, imagesPath) {
     cartButton.className = "cart-btn";
     cartButton.textContent = isOutOfStock ? "Out of Stock" : "Add to Cart";
     cartButton.disabled = isOutOfStock;
-
-    // Colors or storage must be chosen on the product page first
-    const hasOptions = (product.colors || []).length > 0 || (product.storage || []).length > 0;
-
-    if (hasOptions && !isOutOfStock) {
-        cartButton.textContent = "Choose Options";
-        cartButton.dataset.optionsLink = link;
-    }
 
     const favoriteButton = document.createElement("button");
     favoriteButton.className = "favorite-btn";

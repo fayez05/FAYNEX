@@ -3,7 +3,7 @@
 ==================================================*/
 
 .contact-hero {
-    background: linear-gradient(135deg, #041e54, #2563EB);
+    background: linear-gradient(135deg, var(--navy), var(--primary));
     padding: 75px 8%;
     text-align: center;
     color: #fff;
@@ -16,7 +16,7 @@
 
 .contact-label {
     display: inline-block;
-    color: #BFDBFE;
+    color: var(--accent-light);
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 2px;
@@ -31,13 +31,13 @@
 }
 
 .contact-hero h1 span {
-    color: #93C5FD;
+    color: var(--accent-light);
 }
 
 .contact-hero p {
     font-size: 16px;
     line-height: 1.8;
-    color: #DBEAFE;
+    color: var(--accent-light);
     max-width: 600px;
     margin: 0 auto;
 }
@@ -65,7 +65,7 @@
 
 .section-label {
     display: inline-block;
-    color: #2563EB;
+    color: var(--primary);
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -100,8 +100,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #DBEAFE;
-    color: #2563EB;
+    background: var(--primary-light);
+    color: var(--primary);
     border-radius: 12px;
     font-size: 21px;
 }
@@ -195,9 +195,9 @@
 
 .form-group input:focus,
 .form-group textarea:focus {
-    border-color: #2563EB;
+    border-color: var(--primary);
     background: #fff;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    box-shadow: 0 0 0 3px var(--primary-ring);
 }
 
 
@@ -213,7 +213,7 @@
     padding: 14px 20px;
     border: none;
     border-radius: 9px;
-    background: #2563EB;
+    background: var(--primary);
     color: #fff;
     font-family: inherit;
     font-size: 15px;
@@ -224,7 +224,7 @@
 }
 
 .contact-submit-btn:hover {
-    background: #1D4ED8;
+    background: var(--primary-dark);
     transform: translateY(-2px);
 }
 

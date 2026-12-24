@@ -335,8 +335,9 @@ function initializeQuantityControls() {
    Uses shared functions from main.js
 ================================================== */
 
-// Returns true when the product was added
-function addCurrentProductToCart() {
+// Returns true when the product was added.
+// Buy Now does not add the quantity again if the product is already in the cart.
+function addCurrentProductToCart(isBuyNow = false) {
 
     const selectedColorImage = document.querySelector(".color-images img.selected");
     const selectedStorage = document.querySelector(".storage-buttons button.selected")
@@ -386,7 +387,9 @@ function addCurrentProductToCart() {
 
     if (existingProduct) {
 
-        existingProduct.quantity += quantity;
+        existingProduct.quantity = isBuyNow
+            ? Math.max(existingProduct.quantity, quantity)
+            : existingProduct.quantity + quantity;
 
     } else {
 
@@ -442,9 +445,9 @@ if (buyNowButton) {
 
     buyNowButton.addEventListener("click", function () {
 
-        // Go to the cart only if the product was added
-        if (addCurrentProductToCart()) {
-            window.location.assign("cart.html");
+        // Go to checkout only if the product was added
+        if (addCurrentProductToCart(true)) {
+            window.location.assign("checkout.html");
         }
 
     });

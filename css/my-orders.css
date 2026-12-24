@@ -1,15 +1,5 @@
 
-/* ==================== My Orders ==================== */
-
-.orders-section {
-    padding: 80px 8%;
-}
-
-.orders-section h1 {
-    text-align: center;
-    margin-bottom: 50px;
-    color: #111827;
-}
+/* ==================== My Orders (Profile page, Orders tab) ==================== */
 
 /* ==================== Orders Container ==================== */
 
@@ -77,8 +67,8 @@
 /* Shipped */
 
 .status.shipped {
-    background: #DBEAFE;
-    color: #1D4ED8;
+    background: var(--primary-light);
+    color: var(--primary-dark);
 }
 
 /* Delivered */
@@ -125,7 +115,7 @@
 .details-btn {
     display: inline-block;
     text-decoration: none;
-    background: #2563EB;
+    background: var(--primary);
     color: #FFFFFF;
     padding: 12px 24px;
     border: none;
@@ -136,7 +126,7 @@
 }
 
 .details-btn:hover {
-    background: #1D4ED8;
+    background: var(--primary-dark);
 }
 
 /* ==================== Empty Orders ==================== */
@@ -155,15 +145,6 @@
 /* ==================== Responsive Design ==================== */
 
 @media (max-width: 768px) {
-
-    .orders-section {
-        padding: 50px 5%;
-    }
-
-    .orders-section h1 {
-        margin-bottom: 35px;
-        font-size: 28px;
-    }
 
     .order-item {
         padding: 22px;
@@ -194,10 +175,6 @@
 }
 
 @media (max-width: 480px) {
-
-    .orders-section {
-        padding: 35px 4%;
-    }
 
     .order-item {
         padding: 18px;
@@ -299,8 +276,8 @@ body.order-modal-open {
 }
 
 .order-modal-close:hover {
-    background: #DBEAFE;
-    color: #2563EB;
+    background: var(--primary-light);
+    color: var(--primary);
 }
 
 /* Modal Body */
@@ -369,7 +346,7 @@ body.order-modal-open {
 }
 
 .order-modal-section-title i {
-    color: #2563EB;
+    color: var(--primary);
 }
 
 /* Products */
@@ -396,6 +373,33 @@ body.order-modal-open {
 .order-product-row:last-child {
     padding-bottom: 0;
     border-bottom: none;
+}
+
+.order-product-image {
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    background: #F8FAFC;
+    border-radius: 10px;
+}
+
+/* Shown when an order has no saved image */
+.order-product-no-image {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #94A3B8;
+    font-size: 26px;
+}
+
+.order-product-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.order-product-info p + p {
+    margin-top: 4px;
 }
 
 .order-product-info h4 {
@@ -453,7 +457,7 @@ body.order-modal-open {
 }
 
 .order-price-total strong:last-child {
-    color: #2563EB;
+    color: var(--primary);
 }
 
 /* Modal Footer */
@@ -471,7 +475,7 @@ body.order-modal-open {
     padding: 11px 25px;
     border: none;
     border-radius: 8px;
-    background: #2563EB;
+    background: var(--primary);
     color: #FFFFFF;
     font-size: 14px;
     font-weight: 600;
@@ -480,7 +484,7 @@ body.order-modal-open {
 }
 
 .order-modal-done:hover {
-    background: #1D4ED8;
+    background: var(--primary-dark);
 }
 
 /* Modal Responsive Design */

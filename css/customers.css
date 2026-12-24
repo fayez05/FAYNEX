@@ -57,7 +57,7 @@
 }
 
 .category-card.active{
-    background:#2563EB;
+    background:var(--primary);
     color:#fff;
 }
 
@@ -207,9 +207,9 @@
 
 .shipped-status{
 
-    background:#DBEAFE;
+    background:var(--primary-light);
 
-    color:#2563EB;
+    color:var(--primary);
 
 }
 
@@ -271,12 +271,12 @@
 }
 
 .pagination button:hover{
-    background:#2563EB;
+    background:var(--primary);
     color:#fff;
 }
 
 .pagination .active-page{
-    background:#2563EB;
+    background:var(--primary);
     color:#fff;
 }
 

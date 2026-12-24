@@ -8,7 +8,7 @@
     gap: 50px;
     padding: 80px 8%;
     min-height: 440px;
-    background: linear-gradient(135deg, #041e54, #2563EB);
+    background: linear-gradient(135deg, var(--navy), var(--primary));
     color: white;
     overflow: hidden;
 }
@@ -21,7 +21,7 @@
 .about-label {
     display: inline-block;
     margin-bottom: 20px;
-    color: #BFDBFE;
+    color: var(--accent-light);
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -35,7 +35,7 @@
 
 .about-hero-content h1 span {
     display: block;
-    color: #BFDBFE;
+    color: var(--accent-light);
 }
 
 .about-hero-content p {
@@ -53,7 +53,7 @@
     padding: 15px 25px;
     border-radius: 8px;
     background: white;
-    color: #2563EB;
+    color: var(--primary);
     text-decoration: none;
     font-size: 15px;
     font-weight: 600;
@@ -61,7 +61,7 @@
 }
 
 .about-shop-btn:hover {
-    background: #DBEAFE;
+    background: var(--primary-light);
     transform: translateY(-3px);
 }
 
@@ -121,7 +121,7 @@
 .section-label {
     display: inline-block;
     margin-bottom: 15px;
-    color: #2563EB;
+    color: var(--primary);
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 2px;

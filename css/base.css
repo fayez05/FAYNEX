@@ -1,3 +1,6 @@
+/* All website colors are in colors.css */
+@import url("colors.css");
+
 /* ==================== Reset ==================== */
 
 *{
@@ -17,6 +20,15 @@ a{
 
 ul{
     list-style: none;
+}
+
+
+/* ==================== Shared Components ==================== */
+
+/* The wrappers take no space, so the sticky navbar keeps working */
+site-navbar,
+site-footer {
+    display: contents;
 }
 
 
@@ -73,7 +85,7 @@ ul{
 
 .nav-links a:hover{
 
-    color: #2563EB;
+    color: var(--primary);
 
 }
 
@@ -87,7 +99,7 @@ ul{
     width: 0;
     height: 2px;
 
-    background-color: #2563EB;
+    background-color: var(--primary);
 
     transition: 0.3s;
 
@@ -121,7 +133,7 @@ ul{
 
 .nav-icons a:hover{
 
-    color: #2563EB;
+    color: var(--primary);
 
     transform: translateY(-3px);
 
@@ -239,7 +251,7 @@ ul{
     align-items: center;
     justify-content: center;
 
-    background-color: #2563EB;
+    background-color: var(--primary);
     color: white;
 
     font-size: 11px;
@@ -268,7 +280,7 @@ ul{
 
 .breadcrumb a{
 
-    color: #2563EB;
+    color: var(--primary);
 
     text-decoration: none;
 
@@ -302,7 +314,7 @@ ul{
 
 .footer{
 
-    background-color:#020617;
+    background-color:var(--navy);
 
     color:white;
 
@@ -328,7 +340,7 @@ ul{
 
     font-size:30px;
 
-    color:#2563EB;
+    color:var(--accent);
 
     margin-bottom:20px;
 
@@ -447,7 +459,7 @@ ul{
 
     background: #FFFFFF;
     border: 1px solid #E5E7EB;
-    border-left: 4px solid #2563EB;
+    border-left: 4px solid var(--primary);
     border-radius: 12px;
 
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
@@ -464,8 +476,8 @@ ul{
     height: 42px;
     flex-shrink: 0;
 
-    background: #DBEAFE;
-    color: #2563EB;
+    background: var(--primary-light);
+    color: var(--primary);
     border-radius: 50%;
 
     font-size: 18px;
@@ -499,6 +511,19 @@ ul{
     font-size: 13px;
     line-height: 1.5;
     overflow-wrap: anywhere;
+}
+
+.notification-link {
+    display: inline-block;
+    margin-top: 8px;
+
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.notification-link:hover {
+    text-decoration: underline;
 }
 
 .notification-close {
@@ -549,7 +574,7 @@ ul{
 }
 
 .favorite-btn.is-favorite {
-    color: #2563EB;
+    color: var(--primary);
 }
 
 
@@ -584,7 +609,7 @@ ul{
 }
 
 .nav-icons .search-toggle:hover {
-    color: #2563EB;
+    color: var(--primary);
     transform: translateY(-3px);
 }
 
@@ -647,14 +672,14 @@ ul{
 
     border: none;
     border-radius: 8px;
-    background: #2563EB;
+    background: var(--primary);
     color: #FFFFFF;
 
     cursor: pointer;
 }
 
 .search-form button:hover {
-    background: #1D4ED8;
+    background: var(--primary-dark);
 }
 
 @media (max-width: 480px) {
@@ -690,4 +715,171 @@ ul{
 .stars {
     color: #F59E0B;
     letter-spacing: 2px;
+}
+
+
+/* =========================================
+   PRODUCT OPTIONS WINDOW
+========================================= */
+
+body:has(.options-window[open]) {
+    overflow: hidden;
+}
+
+.options-window {
+    position: fixed;
+    inset: 0;
+    width: calc(100% - 40px);
+    max-width: 460px;
+    max-height: 90vh;
+    margin: auto;
+    border: none;
+    border-radius: 18px;
+    background: #FFFFFF;
+    color: #111827;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    overflow-y: auto;
+}
+
+/* Fills the whole window, so only a click outside closes it */
+.options-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 28px;
+}
+
+.options-window::backdrop {
+    background: rgba(17, 24, 39, 0.65);
+}
+
+.options-window [hidden] {
+    display: none;
+}
+
+/* ---------- Close Button ---------- */
+
+.options-window .options-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: #F3F4F6;
+    color: #374151;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.options-window .options-close:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* ---------- Product ---------- */
+
+.options-product {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-right: 36px;
+}
+
+.options-image {
+    flex-shrink: 0;
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: #F8FAFC;
+}
+
+.options-product h2 {
+    margin-bottom: 8px;
+    font-size: 21px;
+}
+
+.options-price {
+    color: var(--primary);
+    font-size: 22px;
+    font-weight: bold;
+}
+
+/* ---------- Colors and Storage ---------- */
+
+.options-group h3 {
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+.options-group h3 span {
+    color: #64748B;
+    font-weight: normal;
+}
+
+.options-colors,
+.options-storage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.options-group button {
+    border: 2px solid #CBD5E1;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #111827;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.options-group button:hover {
+    border-color: var(--primary);
+}
+
+.options-group button[aria-pressed="true"] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.options-colors button {
+    width: 64px;
+    height: 64px;
+    padding: 4px;
+}
+
+.options-colors img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.options-storage button {
+    padding: 11px 20px;
+    font-size: 15px;
+}
+
+/* ---------- Add to Cart ---------- */
+
+.options-window .options-add-btn {
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.options-window .options-add-btn:hover {
+    background: var(--primary-dark);
 }

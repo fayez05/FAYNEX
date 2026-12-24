@@ -8,7 +8,8 @@
    1. NOTIFICATIONS
 ================================================== */
 
-function showNotification(message, title = "Success", type = "success") {
+// link (optional): { text: "Login", href: "..." }
+function showNotification(message, title = "Success", type = "success", link = null) {
 
     // Remove any existing notification
     const oldNotification = document.querySelector(
@@ -49,6 +50,15 @@ function showNotification(message, title = "Success", type = "success") {
 
     content.append(heading, paragraph);
 
+    if (link) {
+        const linkElement = document.createElement("a");
+        linkElement.className = "notification-link";
+        linkElement.href = link.href;
+        linkElement.textContent = link.text;
+
+        content.appendChild(linkElement);
+    }
+
     const closeButton = document.createElement("button");
     closeButton.className = "notification-close";
     closeButton.setAttribute("aria-label", "Close notification");
@@ -62,10 +72,10 @@ function showNotification(message, title = "Success", type = "success") {
         notification.remove();
     });
 
-    // Automatically close after 3 seconds
+    // Automatically close after 3 seconds (6 when there is a link to click)
     setTimeout(function () {
         notification.remove();
-    }, 3000);
+    }, link ? 6000 : 3000);
 }
 
 
@@ -99,33 +109,33 @@ function saveCart(cart) {
 }
 
 
-// Add a product to the cart
-function addToCart(productCard) {
+// Image path of a saved product (cart or order), for the files inside pages/.
+// Products added from Home are saved as "images/...", others as "../images/..."
+function getSavedImageSrc(image) {
 
-    if (!productCard) return;
+    const savedImage = String(image || "");
 
-    const name = productCard.querySelector("h3")
-        ?.textContent.trim();
+    // No image, or an uploaded image saved as data
+    if (!savedImage || savedImage.startsWith("data:")) {
+        return savedImage;
+    }
 
-    const priceText = productCard.querySelector(".price")
-        ?.textContent.trim();
+    return "../images/" + savedImage.split("/").pop();
+}
 
-    const image = productCard.querySelector(".product-image img")
-        ?.getAttribute("src");
 
-    if (!name || !priceText) return;
-
-    const price = parseFloat(
-        priceText.replace(/[^0-9.]/g, "")
-    );
-
-    if (Number.isNaN(price)) return;
+// Add a product to the cart (color and storage only if the product has them)
+function addToCart(product, color, storage) {
 
     const cart = getCart();
 
-    // Find the same product in the cart
-    const existingProduct = cart.find(function (product) {
-        return product.name === name;
+    // Find the same product, color, and storage in the cart
+    const existingProduct = cart.find(function (item) {
+        return (
+            item.name === product.name &&
+            item.color === color?.name &&
+            item.storage === storage
+        );
     });
 
     if (existingProduct) {
@@ -134,19 +144,30 @@ function addToCart(productCard) {
 
     } else {
 
-        cart.push({
-            name: name,
-            price: price,
-            image: image || "",
+        const newCartItem = {
+            id: product.id,
+            name: product.name,
+            price: getStoragePrice(product, storage),
+            image: getProductImageSrc(color || product, "../images/"),
             quantity: 1
-        });
+        };
+
+        if (color) {
+            newCartItem.color = color.name;
+        }
+
+        if (storage) {
+            newCartItem.storage = storage;
+        }
+
+        cart.push(newCartItem);
 
     }
 
     saveCart(cart);
 
     showNotification(
-        name + " added to your cart.",
+        product.name + " added to your cart.",
         "Added to Cart"
     );
 }
@@ -165,19 +186,168 @@ function initializeCartButtons() {
 
         button.addEventListener("click", function () {
 
-            // Products with colors or storage: choose them on the product page
-            if (button.dataset.optionsLink) {
-                window.location.href = button.dataset.optionsLink;
-                return;
-            }
-
             const productCard = button.closest(".product-card");
+            const product = getProductById(productCard.dataset.productId);
 
-            addToCart(productCard);
+            if (!product) return;
+
+            const hasOptions =
+                (product.colors || []).length > 0 ||
+                (product.storage || []).length > 0;
+
+            // Products with colors or storage: choose them first
+            if (hasOptions) {
+                openOptionsWindow(product, productCard.dataset.imagesPath);
+            } else {
+                addToCart(product);
+            }
 
         });
 
     });
+}
+
+
+/* ---------- Product Options Window ---------- */
+
+// Opens when a product with colors or storage is added from its card
+function openOptionsWindow(product, imagesPath) {
+
+    const colors = product.colors || [];
+    const storageSizes = product.storage || [];
+
+    let selectedColor = colors[0];
+    let selectedStorage = storageSizes[0];
+
+    const optionsWindow = document.createElement("dialog");
+    optionsWindow.className = "options-window";
+    optionsWindow.setAttribute("aria-labelledby", "options-window-title");
+
+    optionsWindow.innerHTML = `
+        <div class="options-content">
+
+            <button type="button" class="options-close" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="options-product">
+                <img class="options-image" alt="">
+                <div>
+                    <h2 id="options-window-title"></h2>
+                    <p class="options-price"></p>
+                </div>
+            </div>
+
+            <div class="options-group" data-group="color">
+                <h3>Color: <span class="options-color-name"></span></h3>
+                <div class="options-colors"></div>
+            </div>
+
+            <div class="options-group" data-group="storage">
+                <h3>Storage</h3>
+                <div class="options-storage"></div>
+            </div>
+
+            <button type="button" class="options-add-btn">Add to Cart</button>
+
+        </div>
+    `;
+
+    const colorsContainer = optionsWindow.querySelector(".options-colors");
+    const storageContainer = optionsWindow.querySelector(".options-storage");
+
+    optionsWindow.querySelector("h2").textContent = product.name;
+    optionsWindow.querySelector('[data-group="color"]').hidden = colors.length === 0;
+    optionsWindow.querySelector('[data-group="storage"]').hidden = storageSizes.length === 0;
+
+
+    /* Color Buttons */
+
+    colors.forEach(function (color) {
+
+        const colorButton = document.createElement("button");
+        colorButton.type = "button";
+        colorButton.setAttribute("aria-label", color.name);
+
+        const colorImage = document.createElement("img");
+        colorImage.src = getProductImageSrc(color, imagesPath);
+        colorImage.alt = "";
+
+        colorButton.appendChild(colorImage);
+        colorsContainer.appendChild(colorButton);
+
+        colorButton.addEventListener("click", function () {
+            selectedColor = color;
+            updateOptionsWindow();
+        });
+    });
+
+
+    /* Storage Buttons */
+
+    storageSizes.forEach(function (storage) {
+
+        const storageButton = document.createElement("button");
+        storageButton.type = "button";
+        storageButton.textContent = storage;
+        storageContainer.appendChild(storageButton);
+
+        storageButton.addEventListener("click", function () {
+            selectedStorage = storage;
+            updateOptionsWindow();
+        });
+    });
+
+
+    // Show the selected options, their image, and their price
+    function updateOptionsWindow() {
+
+        optionsWindow.querySelector(".options-image").src =
+            getProductImageSrc(selectedColor || product, imagesPath);
+
+        optionsWindow.querySelector(".options-price").textContent =
+            formatCurrency(getStoragePrice(product, selectedStorage), 0);
+
+        optionsWindow.querySelector(".options-color-name").textContent =
+            selectedColor?.name || "";
+
+        Array.from(colorsContainer.children).forEach(function (button, index) {
+            button.setAttribute("aria-pressed", String(colors[index] === selectedColor));
+        });
+
+        Array.from(storageContainer.children).forEach(function (button, index) {
+            button.setAttribute("aria-pressed", String(storageSizes[index] === selectedStorage));
+        });
+    }
+
+
+    /* Add and Close */
+
+    optionsWindow.querySelector(".options-add-btn").addEventListener("click", function () {
+        optionsWindow.close();
+        addToCart(product, selectedColor, selectedStorage);
+    });
+
+    optionsWindow.querySelector(".options-close").addEventListener("click", function () {
+        optionsWindow.close();
+    });
+
+    // Close when clicking outside the window
+    optionsWindow.addEventListener("click", function (event) {
+        if (event.target === optionsWindow) {
+            optionsWindow.close();
+        }
+    });
+
+    // Also runs after the Escape key
+    optionsWindow.addEventListener("close", function () {
+        optionsWindow.remove();
+    });
+
+    updateOptionsWindow();
+
+    document.body.appendChild(optionsWindow);
+    optionsWindow.showModal();
 }
 
 
@@ -245,8 +415,8 @@ function initializeFavoriteButtons() {
 
         if (!name) return;
 
-        // Restore saved favorite state
-        const favorites = getFavorites();
+        // Restore saved favorite state (guests have no favorites)
+        const favorites = getCurrentUser() ? getFavorites() : [];
 
         const isFavorite = favorites.some(function (product) {
             return product.name === name;
@@ -256,6 +426,22 @@ function initializeFavoriteButtons() {
 
         // Favorite button click
         button.addEventListener("click", function () {
+
+            // Only logged in users can save favorites
+            if (!getCurrentUser()) {
+
+                showNotification(
+                    "Please log in to save products to your wishlist.",
+                    "Login Required",
+                    "error",
+                    {
+                        text: "Login",
+                        href: COMPONENTS_ROOT + "pages/login.html"
+                    }
+                );
+
+                return;
+            }
 
             const currentFavorites = getFavorites();
 
@@ -725,13 +911,13 @@ const STORE_CURRENCY = "JOD";
 // Jordan general sales tax (16%), used by Cart and Checkout
 const STORE_TAX_RATE = 0.16;
 
-// formatCurrency(1099) -> "JOD 1,099.00"
-// formatCurrency(1099, 0) -> "JOD 1,099"
+// formatCurrency(1099) -> "1,099.00 JOD"
+// formatCurrency(1099, 0) -> "1,099 JOD"
 function formatCurrency(value, decimals = 2) {
     const amount = Number(String(value ?? 0).replace(/[^0-9.-]/g, "")) || 0;
 
-    return STORE_CURRENCY + " " + amount.toLocaleString("en-US", {
+    return amount.toLocaleString("en-US", {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
-    });
+    }) + " " + STORE_CURRENCY;
 }

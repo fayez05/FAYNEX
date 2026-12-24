@@ -1,5 +1,19 @@
 
 /* ==============================
+   CHECK LOGIN
+============================== */
+
+// Orders need an account. login.js brings the user back here.
+function sendToCheckoutLogin() {
+    window.location.replace("login.html?checkout=true");
+}
+
+if (!getCurrentUser()) {
+    sendToCheckoutLogin();
+}
+
+
+/* ==============================
    1. CHECKOUT ELEMENTS
 ============================== */
 
@@ -376,6 +390,12 @@ if (checkoutForm) {
 
         const currentUser = getCurrentUser();
 
+        // Logged out in another tab
+        if (!currentUser) {
+            sendToCheckoutLogin();
+            return;
+        }
+
 
         /* Generate Sequential Order Number */
 
@@ -391,7 +411,7 @@ if (checkoutForm) {
 
             orderDate: new Date().toISOString(),
 
-            userId: currentUser ? currentUser.id : null,
+            userId: currentUser.id,
 
             customer: {
                 firstName,

@@ -55,14 +55,14 @@
 
 .step.active{
 
-    color: #2563EB;
+    color: var(--primary);
 
 }
 
 
 .step.active i{
 
-    background: #2563EB;
+    background: var(--primary);
 
     color: white;
 
@@ -186,7 +186,7 @@
 
 .order-info span{
 
-    color:#2563EB;
+    color:var(--primary);
 
     font-weight:bold;
 
@@ -224,7 +224,7 @@
 
 .orders-btn{
 
-    background:#2563EB;
+    background:var(--primary);
 
     color:white;
 
@@ -233,7 +233,7 @@
 
 .orders-btn:hover{
 
-    background:#1D4ED8;
+    background:var(--primary-dark);
 
 }
 

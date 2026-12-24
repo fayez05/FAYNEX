@@ -12,6 +12,14 @@ const registerPhone = document.getElementById("register-phone");
 const registerPassword = document.getElementById("register-password");
 const registerConfirmPassword = document.getElementById("register-confirm-password");
 
+// The user came from Checkout: keep the way back there
+const isCheckoutRegister =
+    new URLSearchParams(window.location.search).get("checkout") === "true";
+
+if (isCheckoutRegister) {
+    document.querySelector('a[href="login.html"]').href = "login.html?checkout=true";
+}
+
 
 /* ==============================
    2. PASSWORD MATCH CHECK
@@ -130,7 +138,8 @@ if (registerForm) {
 
         sessionStorage.setItem("faynexRegisteredEmail", email);
 
-        window.location.href = "login.html?registered=true";
+        window.location.href = "login.html?registered=true"
+            + (isCheckoutRegister ? "&checkout=true" : "");
 
     });
 

@@ -1,3 +1,6 @@
+/* All website colors are in colors.css */
+@import url("colors.css");
+
 /*==================================================
                 ADMIN DASHBOARD
 ==================================================*/
@@ -12,8 +15,10 @@
 /*================ Sidebar ================*/
 
 .sidebar{
+    /* Padding inside the width, so it does not cover the content */
+    box-sizing:border-box;
     width:270px;
-    background:#111827;
+    background:var(--navy);
     color:#fff;
     position:fixed;
     left:0;
@@ -58,12 +63,12 @@
 }
 
 .sidebar-menu a:hover{
-    background:#2563EB;
+    background:var(--primary);
     color:#fff;
 }
 
 .sidebar-menu .active a{
-    background:#2563EB;
+    background:var(--primary);
     color:#fff;
 }
 
@@ -89,7 +94,7 @@
 }
 
 .logout a:hover {
-    background: #1F2937;
+    background: var(--navy-light);
 }
 
 /*================ Main =================*/
@@ -274,7 +279,7 @@
     padding:18px;
     background:#fff;
     border:1px solid #E5E7EB;
-    border-left:4px solid #2563EB;
+    border-left:4px solid var(--primary);
     border-radius:12px;
     box-shadow:0 10px 30px rgba(0,0,0,.12);
 }
@@ -290,8 +295,8 @@
     width:42px;
     height:42px;
     flex-shrink:0;
-    background:#DBEAFE;
-    color:#2563EB;
+    background:var(--primary-light);
+    color:var(--primary);
     border-radius:50%;
     font-size:18px;
 }
@@ -359,8 +364,8 @@
     width:45px;
     height:45px;
     border-radius:50%;
-    background:#DBEAFE;
-    color:#2563EB;
+    background:var(--primary-light);
+    color:var(--primary);
     display:flex;
     align-items:center;
     justify-content:center;
@@ -447,8 +452,8 @@
 }
 
 .admin-modal-footer .modal-save-btn{
-    background:#2563EB;
-    border-color:#2563EB;
+    background:var(--primary);
+    border-color:var(--primary);
     color:#fff;
 }
 
@@ -539,7 +544,7 @@
     max-width:48px;
     min-height:4px;
     border-radius:8px 8px 0 0;
-    background:linear-gradient(180deg,#2563EB,#041e54);
+    background:linear-gradient(180deg,var(--primary),var(--navy));
 }
 
 .bar-label{
@@ -677,8 +682,8 @@ body{
 }
 
 .admin-section-title span{
-    background:#DBEAFE;
-    color:#2563EB;
+    background:var(--primary-light);
+    color:var(--primary);
     font-size:14px;
     padding:4px 12px;
     border-radius:20px;
@@ -688,6 +693,40 @@ body{
 
     .subscribers-table table{
         min-width:500px !important;
+    }
+
+}
+
+/* Small laptops and tablets: the search box shrinks and wide tables scroll inside
+   their card, so the page does not go past the screen */
+@media (max-width:1200px){
+
+    .dashboard-header{
+        column-gap:20px;
+    }
+
+    .dashboard-content,
+    .dashboard-header .header-tools,
+    .dashboard-header .search-box,
+    .dashboard-header .search-box input{
+        min-width:0;
+    }
+
+    .dashboard-header .add-btn{
+        flex-shrink:0;
+    }
+
+    .dashboard-content .products-table{
+        overflow-x:auto;
+    }
+
+}
+
+/* Phones: the search box is above the button, so keep its full height */
+@media (max-width:768px){
+
+    .dashboard-header .search-box{
+        flex:none;
     }
 
 }
