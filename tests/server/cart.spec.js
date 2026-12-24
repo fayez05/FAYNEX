@@ -77,6 +77,43 @@ test("a change is not lost when the customer leaves the page fast", async functi
 });
 
 
+/* ==================== Two Tabs ==================== */
+
+test("two open tabs do not delete the products of each other", async function ({ page, database }) {
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+
+    // Both tabs open before anything is in the cart
+    const secondTab = await page.context().newPage();
+
+    await page.goto(watchPage);
+    await secondTab.goto(new URL("/pages/product-details.html?id=playstation-6", page.url()).href);
+
+    await page.locator(".add-cart-btn").click();
+    await expect.poll(() => database.cartItem.count()).toBe(1);
+    await secondTab.locator(".add-cart-btn").click();
+    await expect.poll(() => database.cartItem.count()).toBe(2);
+
+    // The second tab learns about the product of the first one
+    await expect(secondTab.locator(".cart-count").first()).toHaveText("2");
+});
+
+test("a product the store refuses does not stay in the cart", async function ({ page, database }) {
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+    await page.goto(watchPage);
+
+    // The admin deletes the product while the page is open
+    await database.product.delete({ where: { id: "apple-watch-ultra" } });
+    await page.locator(".add-cart-btn").click();
+
+    await expect(page.getByText("This product is not available anymore.")).toBeVisible();
+    await expect(page.locator(".cart-count").first()).toHaveText("0");
+});
+
+
 /* ==================== Wishlist ==================== */
 
 test("each account has its own wishlist", async function ({ page, database }) {

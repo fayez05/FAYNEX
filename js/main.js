@@ -88,8 +88,9 @@ function showNotification(message, title = "Success", type = "success", link = n
 function getCart() {
 
     if (SERVER_DATA?.user) {
-        return SERVER_DATA.cart;
+        return structuredClone(SERVER_DATA.cart);
     }
+
     try {
         return JSON.parse(
             localStorage.getItem("faynexCart")
@@ -103,8 +104,7 @@ function getCart() {
 function saveCart(cart) {
 
     if (SERVER_DATA?.user) {
-        SERVER_DATA.cart = cart;
-        saveToAccount("cart");
+        saveToAccount("cart", cart);
     } else {
         localStorage.setItem(
             "faynexCart",
@@ -368,8 +368,9 @@ function openOptionsWindow(product, imagesPath) {
 function getFavorites() {
 
     if (SERVER_DATA) {
-        return SERVER_DATA.wishlist;
+        return structuredClone(SERVER_DATA.wishlist);
     }
+
     try {
         return JSON.parse(
             localStorage.getItem("faynexFavorites")
@@ -383,10 +384,10 @@ function getFavorites() {
 function saveFavorites(favorites) {
 
     if (SERVER_DATA) {
-        SERVER_DATA.wishlist = favorites;
-        saveToAccount("wishlist");
+        saveToAccount("wishlist", favorites);
         return;
     }
+
     localStorage.setItem(
         "faynexFavorites",
         JSON.stringify(favorites)
@@ -1028,96 +1029,157 @@ async function runFormTask(form, errorTitle, task) {
 
 /* ==============================
    11. SAVE THE CART AND WISHLIST TO THE ACCOUNT
-   Each change is also kept in this tab until the server
-   answers. If the customer opens another page too fast,
-   that page sends it again (sendUnsavedChanges).
+   Only the changed products are sent, so two open pages do
+   not delete the products of each other. Each change is also
+   kept in this tab until the server answers. If the customer
+   opens another page too fast, that page sends it again.
 ============================== */
 
-const ACCOUNT_LISTS = {
-    cart: {
-        path: "cart",
-        // The server knows the names and prices
-        getRequest: cart => ({
-            items: cart.map(({ id, color, storage, quantity }) => ({ id, color, storage, quantity }))
-        })
-    },
-    wishlist: {
-        path: "wishlist",
-        getRequest: products => ({ productIds: products.map(product => product.id) })
-    }
-};
+// The name of each list in the answer of the server
+const ACCOUNT_LISTS = { cart: "items", wishlist: "products" };
 
-// Changes are sent one after another, so the last one wins
+// The same product with another color is another item
+function getItemKey({ id, color, storage }) {
+    return JSON.stringify([id, color || "", storage || ""]);
+}
+
+// Removed products have quantity 0. The wishlist has no quantities.
+function getListChanges(oldList, newList) {
+
+    const changes = {};
+
+    oldList.forEach(function (item) {
+        changes[getItemKey(item)] = { ...item, quantity: 0 };
+    });
+
+    newList.forEach(function (item) {
+        const key = getItemKey(item);
+        const oldItem = oldList.find(product => getItemKey(product) === key);
+        const quantity = item.quantity ?? 1;
+
+        if (oldItem && (oldItem.quantity ?? 1) === quantity) {
+            delete changes[key];
+        } else {
+            changes[key] = { ...item, quantity };
+        }
+    });
+
+    return changes;
+}
+
+
+/* Changes the Server Does Not Have Yet */
+
+function getUnsavedChanges(listName) {
+
+    const unsaved = JSON.parse(sessionStorage.getItem("faynexUnsaved-" + listName) || "null");
+
+    // They can be from another customer who was logged in before
+    return unsaved?.userId === SERVER_DATA.user?.id ? unsaved?.changes ?? {} : {};
+}
+
+function keepUnsavedChanges(listName, changes) {
+    sessionStorage.setItem("faynexUnsaved-" + listName, JSON.stringify({
+        userId: SERVER_DATA.user.id,
+        changes
+    }));
+}
+
+function addChangesToList(list, changes) {
+
+    const newList = list
+        .map(item => ({ ...item, ...changes[getItemKey(item)] }))
+        .filter(item => item.quantity !== 0);
+
+    const oldKeys = list.map(getItemKey);
+
+    Object.entries(changes).forEach(function ([key, item]) {
+        if (item.quantity > 0 && !oldKeys.includes(key)) {
+            newList.push(item);
+        }
+    });
+
+    return newList;
+}
+
+
+/* Send the Changes */
+
+// They are sent one after another, so the last one wins
 let lastSave = Promise.resolve();
 
 function waitForSaves() {
     return lastSave;
 }
 
-function saveToAccount(listName) {
+function saveToAccount(listName, newList) {
 
-    const { path, getRequest } = ACCOUNT_LISTS[listName];
-    const storageKey = "faynexUnsaved-" + listName;
-
-    const unsavedChange = JSON.stringify({
-        userId: SERVER_DATA.user.id,
-        list: SERVER_DATA[listName]
+    keepUnsavedChanges(listName, {
+        ...getUnsavedChanges(listName),
+        ...getListChanges(SERVER_DATA[listName], newList)
     });
 
-    sessionStorage.setItem(storageKey, unsavedChange);
-
-    lastSave = lastSave.then(async function () {
-
-        // A newer change is waiting, and it has everything
-        if (sessionStorage.getItem(storageKey) !== unsavedChange) {
-            return;
-        }
-
-        try {
-            await sendToServer("PUT", path, getRequest(JSON.parse(unsavedChange).list));
-        } catch (error) {
-            showNotification(error.message, "Not Saved", "error");
-
-            // No connection: keep the change, the next page tries again
-            if (!error.code) {
-                return;
-            }
-        }
-
-        if (sessionStorage.getItem(storageKey) === unsavedChange) {
-            sessionStorage.removeItem(storageKey);
-        }
-    });
+    SERVER_DATA[listName] = newList;
+    lastSave = lastSave.then(() => sendChanges(listName));
 }
 
-function sendUnsavedChanges() {
+async function sendChanges(listName) {
 
-    if (!SERVER_DATA) {
+    const sentChanges = getUnsavedChanges(listName);
+    const fieldName = ACCOUNT_LISTS[listName];
+    let result;
+
+    // The change before this one already sent everything
+    if (Object.keys(sentChanges).length === 0) {
         return;
     }
 
-    Object.keys(ACCOUNT_LISTS).forEach(function (listName) {
+    try {
+        // The server knows the names and prices
+        const items = Object.values(sentChanges).map(function ({ id, color, storage, quantity }) {
+            return { id, color, storage, quantity };
+        });
 
-        const storageKey = "faynexUnsaved-" + listName;
-        const unsavedChange = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+        result = await sendToServer("PATCH", listName, { [fieldName]: items });
+    } catch (error) {
 
-        if (!unsavedChange) {
+        showNotification(error.message, "Not Saved", "error");
+
+        // No connection: keep the changes, the next page tries again
+        if (!error.code) {
             return;
         }
 
-        // Another customer logged in
-        if (unsavedChange.userId !== SERVER_DATA.user?.id) {
-            sessionStorage.removeItem(storageKey);
-            return;
-        }
+        // Refused: show what is really saved
+        result = await sendToServer("GET", listName).catch(() => null);
+    }
 
-        SERVER_DATA[listName] = unsavedChange.list;
-        saveToAccount(listName);
-    });
+    // Keep only what the customer changed while sending
+    const newChanges = Object.fromEntries(
+        Object.entries(getUnsavedChanges(listName)).filter(function ([key, item]) {
+            return item.quantity !== sentChanges[key]?.quantity;
+        })
+    );
+
+    keepUnsavedChanges(listName, newChanges);
+
+    // The answer also has the changes from other pages and devices
+    if (result) {
+        SERVER_DATA[listName] = addChangesToList(result[fieldName], newChanges);
+        updateCartCount();
+    }
 }
 
 // Run now, before the page shows the cart
-sendUnsavedChanges();
+if (SERVER_DATA?.user) {
+    Object.keys(ACCOUNT_LISTS).forEach(function (listName) {
+        SERVER_DATA[listName] = addChangesToList(SERVER_DATA[listName], getUnsavedChanges(listName));
+        lastSave = lastSave.then(() => sendChanges(listName));
+    });
+}
+
+
+/* Guest Cart */
 
 // After login: add the guest cart to the account
 async function moveGuestCartToAccount() {
@@ -1131,7 +1193,9 @@ async function moveGuestCartToAccount() {
     }
 
     if (guestCart.length > 0) {
-        await sendToServer("POST", "cart/merge", ACCOUNT_LISTS.cart.getRequest(guestCart));
+        await sendToServer("POST", "cart/merge", {
+            items: guestCart.map(({ id, color, storage, quantity }) => ({ id, color, storage, quantity }))
+        });
     }
 
     localStorage.removeItem("faynexCart");
