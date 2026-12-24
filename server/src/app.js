@@ -11,6 +11,7 @@ import { db } from "./db.js";
 import { ApiError, handleErrors } from "./errors.js";
 import { accountRouter } from "./routes/account.js";
 import { cartRouter } from "./routes/cart.js";
+import { ordersRouter } from "./routes/orders.js";
 import { productsRouter } from "./routes/products.js";
 import { getNotFoundScriptHash, websiteRouter } from "./routes/website.js";
 import { loadUser, refuseOtherWebsites } from "./sessions.js";
@@ -47,6 +48,7 @@ app.use("/api", refuseOtherWebsites, loadUser);
 app.use("/api", productsRouter);
 app.use("/api", accountRouter);
 app.use("/api", cartRouter);
+app.use("/api", ordersRouter);
 
 app.use("/api", function () {
     throw new ApiError(404, "NOT_FOUND", "This API route does not exist.");
