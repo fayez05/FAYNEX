@@ -1145,6 +1145,23 @@ function saveToAccount(listName, newList) {
     lastSave = lastSave.then(() => sendChanges(listName));
 }
 
+// The page must show the same products and prices as the order
+function showNewList(listName, newList) {
+
+    const getContent = list => JSON.stringify(list.map(function (item) {
+        return [getItemKey(item), item.quantity, item.price];
+    }));
+
+    const isDifferent = getContent(SERVER_DATA[listName]) !== getContent(newList);
+
+    SERVER_DATA[listName] = newList;
+
+    if (listName === "cart" && isDifferent) {
+        updateCartCount();
+        document.dispatchEvent(new Event("faynex:cart-changed"));
+    }
+}
+
 async function sendChanges(listName) {
 
     const sentChanges = getUnsavedChanges(listName);
@@ -1187,8 +1204,7 @@ async function sendChanges(listName) {
 
     // The answer also has the changes from other pages and devices
     if (result) {
-        SERVER_DATA[listName] = addChangesToList(result[fieldName], newChanges);
-        updateCartCount();
+        showNewList(listName, addChangesToList(result[fieldName], newChanges));
     }
 }
 
