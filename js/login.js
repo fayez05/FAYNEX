@@ -8,6 +8,10 @@ const loginForm = document.getElementById("login-form");
 const loginEmail = document.getElementById("login-email");
 const loginPassword = document.getElementById("login-password");
 
+// The user came from Checkout: return there after login
+const isCheckoutLogin =
+    new URLSearchParams(window.location.search).get("checkout") === "true";
+
 
 /* ==============================
    2. AFTER REGISTER MESSAGE
@@ -16,6 +20,12 @@ const loginPassword = document.getElementById("login-password");
 document.addEventListener("DOMContentLoaded", function () {
 
     const urlParams = new URLSearchParams(window.location.search);
+
+    // A new account must return to Checkout too
+    if (isCheckoutLogin) {
+        document.querySelector('a[href="register.html"]').href =
+            "register.html?checkout=true";
+    }
 
     // Message after logout
     if (urlParams.get("loggedout") === "true") {
@@ -30,6 +40,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (urlParams.get("registered") !== "true") {
+
+        if (isCheckoutLogin) {
+            showNotification(
+                "Please log in or create an account to complete your order.",
+                "Login Required",
+                "error"
+            );
+        }
+
         return;
     }
 
@@ -107,9 +126,11 @@ if (loginForm) {
         setCurrentUser(user);
 
 
-        /* Go to Profile Page */
+        /* Go to Checkout or Profile Page */
 
-        window.location.href = "profile.html";
+        window.location.href = isCheckoutLogin
+            ? "checkout.html"
+            : "profile.html";
 
     });
 
