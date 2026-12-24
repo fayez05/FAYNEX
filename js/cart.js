@@ -214,16 +214,41 @@ function renderCart() {
             <td>${formatPrice(price)}</td>
 
             <td>
-                <input
-                    type="number"
-                    class="cart-quantity"
-                    data-index="${index}"
-                    value="${quantity}"
-                    min="1"
-                    ${maxQuantity !== null ? `max="${maxQuantity}"` : ""}
-                    step="1"
-                    aria-label="Product quantity"
-                >
+                <div class="cart-quantity-box">
+
+                    <button
+                        type="button"
+                        class="quantity-btn"
+                        data-index="${index}"
+                        data-change="-1"
+                        aria-label="Decrease quantity"
+                        ${quantity <= 1 ? "disabled" : ""}
+                    >
+                        <i class="fa-solid fa-minus"></i>
+                    </button>
+
+                    <input
+                        type="number"
+                        class="cart-quantity"
+                        data-index="${index}"
+                        value="${quantity}"
+                        min="1"
+                        ${maxQuantity !== null ? `max="${maxQuantity}"` : ""}
+                        step="1"
+                        aria-label="Product quantity"
+                    >
+
+                    <button
+                        type="button"
+                        class="quantity-btn"
+                        data-index="${index}"
+                        data-change="1"
+                        aria-label="Increase quantity"
+                    >
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+
+                </div>
             </td>
 
             <td>${formatPrice(price * quantity)}</td>
@@ -354,7 +379,49 @@ function updateCartSummary(subtotal) {
    7. CHANGE PRODUCT QUANTITY
 ============================== */
 
+function setCartQuantity(index, newQuantity) {
+
+    const cart = getCart();
+
+    if (!cart[index]) {
+        return;
+    }
+
+
+    let quantity = Math.max(
+        1,
+        Math.floor(Number(newQuantity) || 1)
+    );
+
+
+    // Don't allow more than the available stock
+    const maxQuantity = getMaxQuantity(cart, index);
+
+    if (maxQuantity !== null && quantity > maxQuantity) {
+
+        quantity = maxQuantity;
+
+        showNotification(
+            `Only ${maxQuantity} available for ${cart[index].name}.`,
+            "Limited Stock",
+            "error"
+        );
+
+    }
+
+
+    cart[index].quantity = quantity;
+
+    saveCart(cart);
+
+    renderCart();
+
+}
+
+
 if (cartItemsBody) {
+
+    /* Typing a Number */
 
     cartItemsBody.addEventListener("change", function (event) {
 
@@ -362,43 +429,56 @@ if (cartItemsBody) {
             return;
         }
 
-
-        const index = Number(event.target.dataset.index);
-
-        let quantity = Math.max(
-            1,
-            Math.floor(Number(event.target.value) || 1)
+        setCartQuantity(
+            Number(event.target.dataset.index),
+            event.target.value
         );
 
+    });
 
-        const cart = getCart();
 
-        if (!cart[index]) {
+    /* Minus and Plus Buttons */
+
+    // Keep the focus in the number field, so a number that was just
+    // typed is not saved (and the row redrawn) before the click
+    cartItemsBody.addEventListener("mousedown", function (event) {
+
+        if (event.target.closest(".quantity-btn")) {
+            event.preventDefault();
+        }
+
+    });
+
+    cartItemsBody.addEventListener("click", function (event) {
+
+        const quantityButton = event.target.closest(".quantity-btn");
+
+        if (!quantityButton) {
             return;
         }
 
+        const { index, change } = quantityButton.dataset;
 
-        // Don't allow more than the available stock
-        const maxQuantity = getMaxQuantity(cart, index);
+        const quantityField = quantityButton.parentElement
+            .querySelector(".cart-quantity");
 
-        if (maxQuantity !== null && quantity > maxQuantity) {
+        const usedKeyboard = document.activeElement === quantityButton;
 
-            quantity = maxQuantity;
+        // Write the new number in the field first: redrawing the rows makes
+        // the browser save what is in it
+        quantityField.value = Math.max(
+            1,
+            (Number(quantityField.value) || 1) + Number(change)
+        );
 
-            showNotification(
-                `Only ${maxQuantity} available for ${cart[index].name}.`,
-                "Limited Stock",
-                "error"
-            );
+        setCartQuantity(Number(index), quantityField.value);
 
+        // The rows were redrawn: return keyboard users to the same button
+        if (usedKeyboard) {
+            cartItemsBody.querySelector(
+                `.quantity-btn[data-index="${index}"][data-change="${change}"]`
+            )?.focus();
         }
-
-
-        cart[index].quantity = quantity;
-
-        saveCart(cart);
-
-        renderCart();
 
     });
 

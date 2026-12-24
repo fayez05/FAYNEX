@@ -357,13 +357,15 @@
 }
 
 
-.step:hover{
+/* Only previous steps are links, so the next step never lights up */
+
+a.step:hover{
 
     color: var(--primary);
 
 }
 
-.step:hover i{
+a.step:hover i{
 
     background: var(--primary);
 
