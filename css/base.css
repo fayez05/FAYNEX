@@ -20,6 +20,15 @@ ul{
 }
 
 
+/* ==================== Shared Components ==================== */
+
+/* The wrappers take no space, so the sticky navbar keeps working */
+site-navbar,
+site-footer {
+    display: contents;
+}
+
+
 /* ==================== Navbar ==================== */
 
 .navbar {
