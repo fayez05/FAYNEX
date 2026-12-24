@@ -99,6 +99,21 @@ function saveCart(cart) {
 }
 
 
+// Image path of a saved product (cart or order), for the files inside pages/.
+// Products added from Home are saved as "images/...", others as "../images/..."
+function getSavedImageSrc(image) {
+
+    const savedImage = String(image || "");
+
+    // No image, or an uploaded image saved as data
+    if (!savedImage || savedImage.startsWith("data:")) {
+        return savedImage;
+    }
+
+    return "../images/" + savedImage.split("/").pop();
+}
+
+
 // Add a product to the cart
 function addToCart(productCard) {
 

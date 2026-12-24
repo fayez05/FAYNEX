@@ -245,7 +245,7 @@ function renderCart() {
             ".cart-product-image"
         );
 
-        productImage.src = product.image || "";
+        productImage.src = getSavedImageSrc(product.image);
         productImage.alt = product.name || "Product";
 
 

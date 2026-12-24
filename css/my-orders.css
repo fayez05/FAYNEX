@@ -398,6 +398,33 @@ body.order-modal-open {
     border-bottom: none;
 }
 
+.order-product-image {
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    background: #F8FAFC;
+    border-radius: 10px;
+}
+
+/* Shown when an order has no saved image */
+.order-product-no-image {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #94A3B8;
+    font-size: 26px;
+}
+
+.order-product-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.order-product-info p + p {
+    margin-top: 4px;
+}
+
 .order-product-info h4 {
     margin: 0 0 6px;
     color: #111827;

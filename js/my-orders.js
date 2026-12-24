@@ -322,12 +322,36 @@ function showOrderDetails(order) {
                 getOrderProductPrice(product)
             );
 
+            const image = getSavedImageSrc(product.image);
+
+            // Color and storage are shown only if the product has them
+            const productDetails = [
+                product.color ? `Color: ${product.color}` : "",
+                product.storage ? `Storage: ${product.storage}` : "",
+                `Quantity: ${quantity}`,
+                `Price: ${formatOrderPrice(price)}`
+            ].filter(Boolean);
+
             return `
                 <div class="order-product-row">
 
+                    ${
+                        image
+                            ? `<img
+                                class="order-product-image"
+                                src="${escapeOrderHTML(image)}"
+                                alt="${escapeOrderHTML(productName)}"
+                            >`
+                            : `<div class="order-product-image order-product-no-image">
+                                <i class="fa-solid fa-box"></i>
+                            </div>`
+                    }
+
                     <div class="order-product-info">
                         <h4>${escapeOrderHTML(productName)}</h4>
-                        <p>Quantity: ${quantity}</p>
+                        ${productDetails.map(detail =>
+                            `<p>${escapeOrderHTML(detail)}</p>`
+                        ).join("")}
                     </div>
 
                     <div class="order-product-price">
@@ -749,6 +773,9 @@ function applyOrderCancel(orderNumber) {
     changeProductsStock(order.products, +1);
 
     renderMyOrders();
+
+    // Tell the Profile page to refresh its recent orders
+    document.dispatchEvent(new CustomEvent("faynex:orders-changed"));
 
     showNotification(
         `Order #${orderNumber} has been cancelled.`,

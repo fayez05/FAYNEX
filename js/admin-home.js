@@ -132,10 +132,10 @@ function renderTopProducts() {
 
     list.innerHTML = topProducts.map(function (product) {
 
-        // Cart images are saved with "../images/" so they work from the dashboard too
+        // Fix the image path if the product was added from Home (main.js)
         return `
             <div class="product-item">
-                <img src="${escapeAdminHTML(product.image)}" alt="${escapeAdminHTML(product.name)}">
+                <img src="${escapeAdminHTML(getSavedImageSrc(product.image))}" alt="${escapeAdminHTML(product.name)}">
                 <div class="product-info">
                     <h4>${escapeAdminHTML(product.name)}</h4>
                     <span>${product.quantity} Sales</span>
