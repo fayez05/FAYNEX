@@ -1,0 +1,281 @@
+import request from "supertest";
+import { beforeEach, expect, test } from "vitest";
+import { app } from "../src/app.js";
+import { db } from "../src/db.js";
+import { createFirstAdmin } from "../src/users.js";
+import { createAdmin, createCustomer, customer } from "./customers.js";
+import { resetDatabase } from "./reset-database.js";
+
+beforeEach(resetDatabase);
+
+const watchId = "apple-watch-ultra";
+const phoneId = "iphone-17-pro-max";
+const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+
+const form = {
+    name: "Test Phone", category: "smartphones", brand: "Test", originalPrice: 200, discount: 10,
+    stock: 5, status: "Active", description: "A phone.", image: "FAYNEX-logo.png", colors: []
+};
+
+const settings = {
+    storeName: "FAYNEX", storeEmail: "shop@example.com", storePhone: "0790000000",
+    storeAddress: "Irbid", storeWebsite: ""
+};
+
+async function placeOrder() {
+
+    const browser = await createCustomer();
+
+    await browser.put("/api/cart").send({ items: [{ id: watchId, quantity: 2 }] }).expect(200);
+    await browser.post("/api/orders").send({
+        customer,
+        shippingAddress: { country: "Jordan", governorate: "Amman", streetAddress: "Street 1" },
+        paymentMethod: "CashOnDelivery",
+        expectedSubtotal: 1298
+    }).expect(201);
+}
+
+const getStock = async () => (await db.product.findUniqueOrThrow({ where: { id: watchId } })).stock;
+
+
+/* ==================== Who Can Enter ==================== */
+
+test("every admin route is closed for guests and customers", async function () {
+
+    const buyer = await createCustomer();
+
+    const routes = [
+        ["get", "/dashboard"], ["get", "/audit-log"], ["post", "/images"], ["post", "/products"],
+        ["put", `/products/${watchId}`], ["delete", `/products/${watchId}`],
+        ["put", "/orders/FYN-1/status"], ["post", "/messages/read"], ["put", "/settings"]
+    ];
+
+    for (const [method, path] of routes) {
+        await request(app)[method](`/api/admin${path}`).expect(401);
+        await buyer[method](`/api/admin${path}`).expect(403);
+    }
+
+    expect(await db.product.count({ where: { id: watchId } })).toBe(1);
+});
+
+test("the dashboard pages are only for the admin", async function () {
+
+    const buyer = await createCustomer();
+    const admin = await createAdmin();
+    const page = "/dashboard/dashboard.html";
+
+    await request(app).get(page).expect(302).expect("Location", "/pages/login.html");
+    await request(app).get("/DASHBOARD/dashboard.html").expect(302);
+    await buyer.get(page).expect(302);
+    await admin.get(page).expect(200);
+
+    // The data of all customers is only for the admin too
+    const data = "/js/server-data.js?page=dashboard";
+
+    expect((await buyer.get(data).buffer()).text).not.toContain('"subscribers"');
+    expect((await admin.get(data).buffer()).text).toContain('"subscribers"');
+    expect((await admin.get("/js/server-data.js").buffer()).text).not.toContain('"subscribers"');
+});
+
+test("a customer cannot become an admin", async function () {
+
+    const { body } = await request(app).post("/api/auth/register")
+        .send({ ...customer, role: "Admin", isAdmin: true }).expect(201);
+
+    expect(body.user.isAdmin).toBe(false);
+
+    const buyer = await createCustomer({ email: "second@example.com" });
+
+    await buyer.put("/api/account").send({ ...customer, email: "second@example.com", role: "Admin" }).expect(200);
+    await buyer.get("/api/admin/dashboard").expect(403);
+});
+
+test("registering with the admin email first does not help", async function () {
+
+    const attacker = await createCustomer({ email: "admin@example.com" });
+
+    await createFirstAdmin("admin@example.com", "Test-admin-password");
+    await attacker.get("/api/admin/dashboard").expect(401);
+    await request(app).post("/api/auth/login")
+        .send({ email: "admin@example.com", password: customer.password }).expect(401);
+});
+
+
+/* ==================== Products ==================== */
+
+test("adds a product, and the server calculates its price", async function () {
+
+    const admin = await createAdmin();
+    const first = await admin.post("/api/admin/products").send({ ...form, price: 1, sku: "ONE" }).expect(201);
+    const second = await admin.post("/api/admin/products").send({ ...form, sku: "TWO" }).expect(201);
+
+    expect(first.body.product).toMatchObject({ id: "test-phone", price: 180, originalPrice: 200, stock: 5 });
+    expect(second.body.product.id).toBe("test-phone-2");
+    await admin.post("/api/admin/products").send({ ...form, sku: "TWO" }).expect(409);
+});
+
+test("refuses wrong products", async function () {
+
+    const admin = await createAdmin();
+
+    for (const change of [
+        { name: " " }, { originalPrice: 0 }, { originalPrice: "200" }, { discount: 95 }, { stock: -1 },
+        { status: "Deleted" }, { category: "nothing" }, { image: "../server/.env" },
+        { image: "https://example.com/a.jpg" }, { image: 'a.jpg" onerror="alert(1)' }
+    ]) {
+        await admin.post("/api/admin/products").send({ ...form, ...change }).expect(400);
+    }
+});
+
+test("a new price moves the storage prices too", async function () {
+
+    const admin = await createAdmin();
+    const { body } = await admin.put(`/api/admin/products/${phoneId}`)
+        .send({ ...form, originalPrice: 999, discount: 0 }).expect(200);
+
+    expect(body.product.storagePrices).toEqual({ "256GB": 999, "512GB": 1199, "1TB": 1399 });
+});
+
+test("orders placed while the form is open are not lost", async function () {
+
+    const admin = await createAdmin();
+
+    // The admin opened the form with 20, a customer bought 2, the admin adds 10
+    await placeOrder();
+    await admin.put(`/api/admin/products/${watchId}`)
+        .send({ ...form, stock: 30, previousStock: 20 }).expect(200);
+
+    expect(await getStock()).toBe(28);
+});
+
+test("deletes a product, and old orders keep it", async function () {
+
+    const admin = await createAdmin();
+
+    await placeOrder();
+    await admin.delete(`/api/admin/products/${watchId}`).expect(204);
+    await admin.delete(`/api/admin/products/${watchId}`).expect(404);
+
+    const { body } = await admin.get("/api/admin/dashboard").expect(200);
+
+    expect(body.orders[0].products[0].name).toBe("Apple Watch Ultra");
+
+    // Cancelling must work without the product
+    await admin.put("/api/admin/orders/FYN-1/status").send({ status: "Cancelled" }).expect(200);
+});
+
+
+/* ==================== Images ==================== */
+
+test("uploads an image and shows it", async function () {
+
+    const admin = await createAdmin();
+    const { body } = await admin.post("/api/admin/images").type("image/jpeg").send(jpeg).expect(201);
+    const image = await request(app).get(body.image).expect(200).expect("Content-Type", "image/jpeg");
+
+    expect(image.body.equals(jpeg)).toBe(true);
+    await admin.post("/api/admin/products").send({ ...form, image: body.image }).expect(201);
+});
+
+test("refuses files that are not images", async function () {
+
+    const admin = await createAdmin();
+
+    await admin.post("/api/admin/images").type("image/jpeg").send(Buffer.from("<script>")).expect(400);
+    await admin.post("/api/admin/images").type("image/svg+xml").send("<svg/>").expect(400);
+    await admin.post("/api/admin/images").type("image/jpeg").send(Buffer.alloc(3 * 1024 * 1024)).expect(413);
+    await request(app).get("/uploads/nothing").expect(404);
+});
+
+
+/* ==================== Orders ==================== */
+
+test("cancelling returns the stock, and undoing it takes the stock again", async function () {
+
+    const admin = await createAdmin();
+    const setStatus = status => admin.put("/api/admin/orders/FYN-1/status").send({ status });
+
+    await placeOrder();
+    await setStatus("Cancelled").expect(200);
+    await setStatus("Cancelled").expect(200);
+    expect(await getStock()).toBe(20);
+
+    await setStatus("Shipped").expect(200);
+    expect(await getStock()).toBe(18);
+
+    // Undoing is not possible if somebody else bought the products
+    await setStatus("Cancelled").expect(200);
+    await db.product.update({ where: { id: watchId }, data: { stock: 1 } });
+    await setStatus("Pending").expect(409);
+    expect(await getStock()).toBe(1);
+
+    await setStatus("Lost").expect(400);
+    await admin.put("/api/admin/orders/FYN-9/status").send({ status: "Shipped" }).expect(404);
+});
+
+
+/* ==================== Messages, Newsletter, Settings ==================== */
+
+test("messages and subscribers arrive in the dashboard", async function () {
+
+    const admin = await createAdmin();
+    const message = { name: "Sara", email: "sara@example.com", subject: "Hello", message: "A question" };
+
+    await request(app).post("/api/messages").send(message).expect(204);
+    await request(app).post("/api/messages").send({ ...message, message: " " }).expect(400);
+    await request(app).post("/api/subscribers").send({ email: "Sara@Example.com" }).expect(204);
+    await request(app).post("/api/subscribers").send({ email: "sara@example.com" }).expect(409);
+    await request(app).post("/api/subscribers").send({ email: "wrong" }).expect(400);
+
+    const { body } = await admin.get("/api/admin/dashboard").expect(200);
+
+    expect(body.messages).toMatchObject([{ ...message, status: "New" }]);
+    expect(body.subscribers).toMatchObject([{ email: "sara@example.com" }]);
+
+    await admin.post("/api/admin/messages/read").send({ ids: [body.messages[0].id] }).expect(204);
+    expect((await admin.get("/api/admin/dashboard")).body.messages[0].status).toBe("Read");
+});
+
+test("the settings appear in the store", async function () {
+
+    const admin = await createAdmin();
+
+    await admin.put("/api/admin/settings").send(settings).expect(200);
+    await admin.put("/api/admin/settings").send({ ...settings, storeEmail: "wrong" }).expect(400);
+
+    expect((await request(app).get("/js/server-data.js").buffer()).text).toContain("shop@example.com");
+});
+
+
+/* ==================== Customers and Audit Log ==================== */
+
+test("the customers list has no admins and no passwords", async function () {
+
+    const admin = await createAdmin();
+
+    await createCustomer();
+
+    const { body, text } = await admin.get("/api/admin/dashboard").expect(200);
+
+    expect(body.users.map(user => user.email)).toEqual([customer.email]);
+    expect(text).not.toMatch(/password/i);
+});
+
+test("the audit log keeps who changed what", async function () {
+
+    const admin = await createAdmin();
+
+    await placeOrder();
+    await admin.put("/api/admin/orders/FYN-1/status").send({ status: "Shipped" }).expect(200);
+    await admin.delete(`/api/admin/products/${phoneId}`).expect(204);
+
+    // A change that failed is not in the log
+    await admin.delete("/api/admin/products/nothing").expect(404);
+
+    const { body } = await admin.get("/api/admin/audit-log").expect(200);
+
+    expect(body.logs).toMatchObject([
+        { admin: "admin@example.com", action: "product.delete", target: phoneId },
+        { action: "order.status", target: "FYN-1", changes: { status: { from: "Pending", to: "Shipped" } } }
+    ]);
+});

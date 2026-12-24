@@ -95,6 +95,18 @@ export function requireUser(req, res, next) {
 }
 
 
+export function requireAdmin(req, res, next) {
+    requireUser(req, res, function () {
+
+        if (req.user.role !== "Admin") {
+            throw new ApiError(403, "ADMIN_ONLY", "Only the store admin can do this.");
+        }
+
+        next();
+    });
+}
+
+
 /* ==================== Requests From Other Websites ==================== */
 
 // A second protection with the cookie option above: a page on

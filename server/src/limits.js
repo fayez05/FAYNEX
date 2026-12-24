@@ -43,3 +43,9 @@ export const registerLimit = createLimit({
     windowMs: 60 * MINUTE,
     limit: config.NODE_ENV === "test" ? 1000 : 20
 });
+
+// Messages and newsletter emails, because no login is needed
+export const contactLimit = createLimit({
+    windowMs: 60 * MINUTE,
+    limit: config.NODE_ENV === "test" ? 1000 : 10
+});

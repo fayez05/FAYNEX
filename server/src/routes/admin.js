@@ -1,0 +1,84 @@
+import express, { Router } from "express";
+import { z } from "zod";
+import { addProduct, deleteProduct, editProduct, productSchema } from "../admin-products.js";
+import { getAuditLog, saveToAuditLog } from "../audit-log.js";
+import { markMessagesAsRead, readMessagesSchema } from "../contact.js";
+import { getDashboardData } from "../dashboard.js";
+import { validate } from "../errors.js";
+import { saveImage } from "../images.js";
+import { changeOrderStatus } from "../orders.js";
+import { requireAdmin } from "../sessions.js";
+import { saveSettings, settingsSchema } from "../settings.js";
+
+export const adminRouter = Router();
+
+// Every route in this file is for the admin only
+adminRouter.use(requireAdmin);
+
+
+/* ==================== Read ==================== */
+
+adminRouter.get("/dashboard", async function (req, res) {
+    res.json(await getDashboardData());
+});
+
+adminRouter.get("/audit-log", async function (req, res) {
+    res.json({ logs: await getAuditLog() });
+});
+
+
+/* ==================== Products ==================== */
+
+adminRouter.post("/images", express.raw({ type: "image/jpeg", limit: "2mb" }), async function (req, res) {
+    res.status(201).json({ image: await saveImage(req.body) });
+});
+
+adminRouter.post("/products", async function (req, res) {
+    const product = await addProduct(req.user.id, validate(productSchema, req.body));
+
+    res.status(201).json({ product });
+});
+
+adminRouter.put("/products/:id", async function (req, res) {
+    const product = await editProduct(req.user.id, req.params.id, validate(productSchema, req.body));
+
+    res.json({ product });
+});
+
+adminRouter.delete("/products/:id", async function (req, res) {
+    await deleteProduct(req.user.id, req.params.id);
+    res.status(204).end();
+});
+
+
+/* ==================== Orders ==================== */
+
+const statusSchema = z.object({
+    status: z.enum(["Pending", "Processing", "Shipped", "Delivered", "Cancelled"])
+});
+
+adminRouter.put("/orders/:orderNumber/status", async function (req, res) {
+
+    const { orderNumber } = req.params;
+    const { status } = validate(statusSchema, req.body);
+
+    const order = await changeOrderStatus(orderNumber, status, function (oldOrder, transaction) {
+        return saveToAuditLog(transaction, req.user.id, "order.status", orderNumber, {
+            status: { from: oldOrder.status, to: status }
+        });
+    });
+
+    res.json({ order });
+});
+
+
+/* ==================== Messages and Settings ==================== */
+
+adminRouter.post("/messages/read", async function (req, res) {
+    await markMessagesAsRead(validate(readMessagesSchema, req.body).ids);
+    res.status(204).end();
+});
+
+adminRouter.put("/settings", async function (req, res) {
+    res.json({ settings: await saveSettings(req.user.id, validate(settingsSchema, req.body)) });
+});
