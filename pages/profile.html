@@ -16,12 +16,16 @@
 
 
     <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/shop.css">
+    <link rel="stylesheet" href="../css/my-orders.css">
     <link rel="stylesheet" href="../css/profile.css">
 
 
     <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
+    <!-- Shared Navbar & Footer -->
+    <script src="../js/components.js"></script>
 
 </head>
 
@@ -32,87 +36,7 @@
 
 <!-- ==================== Navbar ==================== -->
 
-<nav class="navbar">
-
-        <!-- Logo -->
-        <div class="logo">
-            <a href="../index.html">
-                <img src="../images/FAYNEX-logo.png" alt="FAYNEX Logo">
-            </a>
-        </div>
-
-
-        <!-- Menu Links -->
-        <ul class="nav-links">
-
-            <li><a href="../index.html">Home</a></li>
-            <li><a href="shop.html">Shop</a></li>
-            <li><a href="categories-customers.html">Categories</a></li>
-            <li><a href="about.html">About</a></li>
-            <li><a href="contact.html">Contact</a></li>
-
-        </ul>
-
-
-        <!-- Icons -->
-        <div class="nav-icons">
-
-            <!-- Search -->
-            <div class="search-container">
-
-                <button class="search-toggle" type="button"
-                    aria-label="Open search" aria-expanded="false">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
-
-                <form class="search-form"
-                    action="shop.html" method="GET" hidden>
-
-                    <input
-                        type="search"
-                        name="search"
-                        placeholder="Search products..."
-                        aria-label="Search products"
-                        autocomplete="off"
-                    >
-
-                    <button type="submit" aria-label="Submit search">
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-
-                </form>
-
-            </div>
-
-
-            <!-- Cart -->
-            <a href="cart.html" class="cart-icon" aria-label="Shopping Cart">
-
-                <i class="fa-solid fa-cart-shopping"></i>
-
-                <span class="cart-count">0</span>
-
-            </a>
-
-
-            <!-- Profile -->
-            <a href="login.html" aria-label="My Account">
-                <i class="fa-solid fa-user"></i>
-            </a>
-
-        </div>
-
-
-        <!-- Mobile Menu Button -->
-        <button class="menu-toggle" type="button"
-            aria-label="Toggle navigation" aria-expanded="false">
-
-            <i class="fa-solid fa-bars"></i>
-
-        </button>
-
-
-    </nav>
+<site-navbar></site-navbar>
 
 
 
@@ -136,17 +60,17 @@
 
             <div class="profile-menu">
 
-                <a href="#profile-info" id="edit-profile-link">
+                <a href="#settings">
                     <i class="fa-solid fa-user-pen"></i>
                     Edit Profile
                 </a>
 
-                <a href="my-orders.html">
+                <a href="#orders">
                     <i class="fa-solid fa-box"></i>
                     My Orders
                 </a>
 
-                <a href="shop.html?favorites=true" id="wishlist-link">
+                <a href="#wishlist">
                     <i class="fa-solid fa-heart"></i>
                     Wishlist
                 </a>
@@ -161,171 +85,251 @@
         </div>
 
 
-        <!-- Profile Information -->
+        <div class="profile-main">
 
-        <div class="profile-info" id="profile-info">
+            <!-- ==================== Profile Tabs ==================== -->
 
-            <h1>My Profile</h1>
+            <div class="profile-tabs" role="tablist" aria-label="My account">
 
-            <!-- ==================== Profile Statistics ==================== -->
+                <button type="button" class="profile-tab active" role="tab"
+                    id="tab-profile" data-tab="profile"
+                    aria-controls="panel-profile" aria-selected="true">
+                    <i class="fa-solid fa-user"></i>
+                    Profile
+                </button>
 
-            <div class="profile-stats">
-
-                <div class="stat-box">
-
+                <button type="button" class="profile-tab" role="tab"
+                    id="tab-orders" data-tab="orders" tabindex="-1"
+                    aria-controls="panel-orders" aria-selected="false">
                     <i class="fa-solid fa-box"></i>
+                    Orders
+                </button>
 
-                    <h3 id="stat-orders">0</h3>
-
-                    <p>Orders</p>
-
-                </div>
-
-
-                <div class="stat-box">
-
+                <button type="button" class="profile-tab" role="tab"
+                    id="tab-wishlist" data-tab="wishlist" tabindex="-1"
+                    aria-controls="panel-wishlist" aria-selected="false">
                     <i class="fa-solid fa-heart"></i>
+                    Wishlist
+                </button>
 
-                    <h3 id="stat-wishlist">0</h3>
+                <button type="button" class="profile-tab" role="tab"
+                    id="tab-settings" data-tab="settings" tabindex="-1"
+                    aria-controls="panel-settings" aria-selected="false">
+                    <i class="fa-solid fa-gear"></i>
+                    Settings
+                </button>
 
-                    <p>Wishlist</p>
+            </div>
+
+
+            <!-- ==================== Profile Tab ==================== -->
+
+            <div class="profile-info" id="panel-profile" data-tab-panel="profile"
+                role="tabpanel" aria-labelledby="tab-profile">
+
+                <h1>My Profile</h1>
+
+                <!-- ==================== Profile Statistics ==================== -->
+
+                <div class="profile-stats">
+
+                    <div class="stat-box">
+
+                        <i class="fa-solid fa-box"></i>
+
+                        <h3 id="stat-orders">0</h3>
+
+                        <p>Orders</p>
+
+                    </div>
+
+
+                    <div class="stat-box">
+
+                        <i class="fa-solid fa-heart"></i>
+
+                        <h3 id="stat-wishlist">0</h3>
+
+                        <p>Wishlist</p>
+
+                    </div>
+
+
+                    <div class="stat-box">
+
+                        <i class="fa-solid fa-cart-shopping"></i>
+
+                        <h3 id="stat-cart">0</h3>
+
+                        <p>Cart</p>
+
+                    </div>
+
+
+                    <div class="stat-box">
+
+                        <i class="fa-solid fa-star"></i>
+
+                        <h3 id="stat-reviews">0</h3>
+
+                        <p>Reviews</p>
+
+                    </div>
 
                 </div>
 
-
-                <div class="stat-box">
-
-                    <i class="fa-solid fa-cart-shopping"></i>
-
-                    <h3 id="stat-cart">0</h3>
-
-                    <p>Cart</p>
-
-                </div>
+                <hr>
 
 
-                <div class="stat-box">
+                <!-- ==================== Profile Details ==================== -->
 
-                    <i class="fa-solid fa-star"></i>
+                <div id="profile-details">
 
-                    <h3 id="stat-reviews">0</h3>
+                    <div class="info-item">
 
-                    <p>Reviews</p>
+                        <strong>First Name</strong>
+
+                        <span id="info-first-name">-</span>
+
+                    </div>
+
+                    <div class="info-item">
+
+                        <strong>Last Name</strong>
+
+                        <span id="info-last-name">-</span>
+
+                    </div>
+
+                    <div class="info-item">
+
+                        <strong>Email</strong>
+
+                        <span id="info-email">-</span>
+
+                    </div>
+
+                    <div class="info-item">
+
+                        <strong>Phone</strong>
+
+                        <span id="info-phone">-</span>
+
+                    </div>
 
                 </div>
 
             </div>
 
-            <hr>
 
+            <!-- ==================== Orders Tab ==================== -->
 
-            <!-- ==================== Profile Details ==================== -->
+            <div class="profile-info" id="panel-orders" data-tab-panel="orders"
+                role="tabpanel" aria-labelledby="tab-orders" hidden>
 
-            <div id="profile-details">
+                <h1>My Orders</h1>
 
-                <div class="info-item">
-
-                    <strong>First Name</strong>
-
-                    <span id="info-first-name">-</span>
-
-                </div>
-
-                <div class="info-item">
-
-                    <strong>Last Name</strong>
-
-                    <span id="info-last-name">-</span>
-
-                </div>
-
-                <div class="info-item">
-
-                    <strong>Email</strong>
-
-                    <span id="info-email">-</span>
-
-                </div>
-
-                <div class="info-item">
-
-                    <strong>Phone</strong>
-
-                    <span id="info-phone">-</span>
-
-                </div>
+                <!-- Filled by my-orders.js -->
+                <div class="orders-container" id="orders-container"></div>
 
             </div>
 
 
-            <!-- ==================== Edit Profile Form ==================== -->
+            <!-- ==================== Wishlist Tab ==================== -->
 
-            <form class="profile-edit-form" id="profile-edit-form" hidden>
+            <div class="profile-info" id="panel-wishlist" data-tab-panel="wishlist"
+                role="tabpanel" aria-labelledby="tab-wishlist" hidden>
 
-                <div class="profile-form-grid">
+                <h1>My Wishlist</h1>
 
-                    <div class="profile-form-group">
+                <!-- Filled by profile.js -->
+                <div class="products-container" id="wishlist-container"></div>
 
-                        <label for="edit-first-name">First Name</label>
+                <p class="empty-wishlist" id="empty-wishlist" hidden>
+                    Your wishlist is empty.
+                    <a href="shop.html">Browse products</a>
+                </p>
 
-                        <input type="text" id="edit-first-name" name="firstName"
-                            autocomplete="given-name" required>
+            </div>
+
+
+            <!-- ==================== Settings Tab ==================== -->
+
+            <div class="profile-info" id="panel-settings" data-tab-panel="settings"
+                role="tabpanel" aria-labelledby="tab-settings" hidden>
+
+                <h1>Account Settings</h1>
+
+                <!-- ==================== Edit Profile Form ==================== -->
+
+                <form class="profile-edit-form" id="profile-edit-form">
+
+                    <div class="profile-form-grid">
+
+                        <div class="profile-form-group">
+
+                            <label for="edit-first-name">First Name</label>
+
+                            <input type="text" id="edit-first-name" name="firstName"
+                                autocomplete="given-name" required>
+
+                        </div>
+
+                        <div class="profile-form-group">
+
+                            <label for="edit-last-name">Last Name</label>
+
+                            <input type="text" id="edit-last-name" name="lastName"
+                                autocomplete="family-name" required>
+
+                        </div>
+
+                        <div class="profile-form-group">
+
+                            <label for="edit-email">Email</label>
+
+                            <input type="email" id="edit-email" name="email"
+                                autocomplete="email" required>
+
+                        </div>
+
+                        <div class="profile-form-group">
+
+                            <label for="edit-phone">Phone</label>
+
+                            <input type="tel" id="edit-phone" name="phone"
+                                pattern="(07[789])[0-9]{7}|\+9627[789][0-9]{7}"
+                                title="Enter a valid Jordanian phone number, e.g. 079******* or +96279*******"
+                                autocomplete="tel" required>
+
+                        </div>
 
                     </div>
 
-                    <div class="profile-form-group">
+                    <div class="profile-form-actions">
 
-                        <label for="edit-last-name">Last Name</label>
+                        <button type="button" class="profile-cancel-btn" id="profile-cancel-btn">
+                            Cancel
+                        </button>
 
-                        <input type="text" id="edit-last-name" name="lastName"
-                            autocomplete="family-name" required>
-
-                    </div>
-
-                    <div class="profile-form-group">
-
-                        <label for="edit-email">Email</label>
-
-                        <input type="email" id="edit-email" name="email"
-                            autocomplete="email" required>
+                        <button type="submit" class="profile-save-btn">
+                            Save Changes
+                        </button>
 
                     </div>
 
-                    <div class="profile-form-group">
+                </form>
 
-                        <label for="edit-phone">Phone</label>
-
-                        <input type="tel" id="edit-phone" name="phone"
-                            pattern="(07[789])[0-9]{7}|\+9627[789][0-9]{7}"
-                            title="Enter a valid Jordanian phone number, e.g. 079******* or +96279*******"
-                            autocomplete="tel" required>
-
-                    </div>
-
-                </div>
-
-                <div class="profile-form-actions">
-
-                    <button type="button" class="profile-cancel-btn" id="profile-cancel-btn">
-                        Cancel
-                    </button>
-
-                    <button type="submit" class="profile-save-btn">
-                        Save Changes
-                    </button>
-
-                </div>
-
-            </form>
+            </div>
 
         </div>
 
     </div>
 
 
-    <!-- ==================== Recent Orders ==================== -->
+    <!-- ==================== Recent Orders (Profile Tab) ==================== -->
 
-    <div class="recent-orders">
+    <div class="recent-orders" data-tab-panel="profile">
 
         <h2>Recent Orders</h2>
 
@@ -366,96 +370,12 @@
 
 <!-- ==================== Footer Section ==================== -->
 
-<footer class="footer">
-
-
-    <div class="footer-container">
-
-
-        <!-- Logo & About -->
-
-        <div class="footer-box">
-
-            <h2>
-                FAYNEX
-            </h2>
-
-            <p>
-                Your trusted store for the latest
-                electronics and smart devices.
-            </p>
-
-        </div>
-
-
-
-        <!-- Quick Links -->
-
-        <div class="footer-box">
-
-            <h3>
-                Quick Links
-            </h3>
-
-
-            <ul>
-                <li><a href="../index.html">Home</a></li>
-                <li><a href="shop.html">Shop</a></li>
-                <li><a href="categories-customers.html">Categories</a></li>
-                <li><a href="about.html">About</a></li>
-                <li><a href="contact.html">Contact</a></li>
-            </ul>
-
-        </div>
-
-
-
-
-        <!-- Contact -->
-
-        <div class="footer-box">
-
-            <h3>
-                Contact Us
-            </h3>
-
-
-            <p>
-                Email: info@faynex.com
-            </p>
-
-
-            <p>
-                Phone: +962 7XX XXX XXX
-            </p>
-
-
-            <p>
-                Amman, Jordan
-            </p>
-
-        </div>
-
-
-
-    </div>
-
-
-
-    <div class="footer-bottom">
-
-        <p>
-            © 2026 FAYNEX. All Rights Reserved.
-        </p>
-
-    </div>
-
-
-</footer>
+<site-footer></site-footer>
 
     <!-- JavaScript -->
     <script src="../js/main.js"></script>
     <script src="../js/products.js"></script>
+    <script src="../js/my-orders.js"></script>
     <script src="../js/profile.js"></script>
 
     

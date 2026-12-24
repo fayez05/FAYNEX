@@ -10,13 +10,11 @@ const statWishlist = document.getElementById("stat-wishlist");
 const statCart = document.getElementById("stat-cart");
 const statReviews = document.getElementById("stat-reviews");
 
-const profileDetails = document.getElementById("profile-details");
 const infoFirstName = document.getElementById("info-first-name");
 const infoLastName = document.getElementById("info-last-name");
 const infoEmail = document.getElementById("info-email");
 const infoPhone = document.getElementById("info-phone");
 
-const editProfileLink = document.getElementById("edit-profile-link");
 const profileEditForm = document.getElementById("profile-edit-form");
 const profileCancelButton = document.getElementById("profile-cancel-btn");
 const editFirstName = document.getElementById("edit-first-name");
@@ -27,6 +25,12 @@ const editPhone = document.getElementById("edit-phone");
 const logoutLink = document.getElementById("logout-link");
 
 const recentOrdersBody = document.getElementById("recent-orders-body");
+
+const profileTabs = document.querySelectorAll(".profile-tab");
+const profilePanels = document.querySelectorAll("[data-tab-panel]");
+
+const wishlistContainer = document.getElementById("wishlist-container");
+const emptyWishlist = document.getElementById("empty-wishlist");
 
 
 /* ==============================
@@ -102,7 +106,7 @@ function renderProfileStats(user) {
     }, 0);
 
     statOrders.textContent = getUserOrders(user).length;
-    statWishlist.textContent = getFavorites().length;
+    statWishlist.textContent = getWishlistProducts().length;
     statCart.textContent = cartQuantity;
 
     // Reviews this customer wrote (saved by the Product Details page)
@@ -191,43 +195,77 @@ function renderRecentOrders(user) {
 
 
 /* ==============================
-   7. EDIT PROFILE
+   7. WISHLIST TAB
 ============================== */
 
-// Show or hide the edit form
-function toggleEditForm(isEditing) {
+// Favorite products that are still in the store
+function getWishlistProducts() {
 
-    profileEditForm.hidden = !isEditing;
-    profileDetails.hidden = isEditing;
+    const favorites = getFavorites();
 
-    if (isEditing) {
-
-        const user = getCurrentUser();
-
-        editFirstName.value = user.firstName;
-        editLastName.value = user.lastName;
-        editEmail.value = user.email;
-        editPhone.value = user.phone || "";
-
-        editFirstName.focus();
-
-    }
-}
-
-
-if (editProfileLink) {
-
-    editProfileLink.addEventListener("click", function () {
-        toggleEditForm(true);
+    return getVisibleProducts().filter(function (product) {
+        return favorites.some(favorite => favorite.name === product.name);
     });
 
 }
 
 
+function renderWishlist() {
+
+    const products = getWishlistProducts();
+
+    wishlistContainer.innerHTML = "";
+
+    // Same product cards as the Shop page (products.js)
+    products.forEach(function (product) {
+        wishlistContainer.appendChild(
+            createProductCard(product, "product-details.html", "../images/")
+        );
+    });
+
+    emptyWishlist.hidden = products.length > 0;
+
+    // Connect the new cards' buttons (main.js)
+    initializeCartButtons();
+    initializeFavoriteButtons();
+
+}
+
+
+wishlistContainer.addEventListener("click", function (event) {
+
+    // Remove the card right after it is removed from favorites
+    if (event.target.closest(".favorite-btn")) {
+        renderWishlist();
+    }
+
+    // The wishlist or the cart may have changed
+    renderProfileStats(getCurrentUser());
+
+});
+
+
+/* ==============================
+   8. EDIT PROFILE (Settings Tab)
+============================== */
+
+// Fill the form with the saved data
+function fillEditForm(user) {
+
+    editFirstName.value = user.firstName;
+    editLastName.value = user.lastName;
+    editEmail.value = user.email;
+    editPhone.value = user.phone || "";
+
+}
+
+
+// Cancel: remove unsaved changes and return to the Profile tab
 if (profileCancelButton) {
 
     profileCancelButton.addEventListener("click", function () {
-        toggleEditForm(false);
+        fillEditForm(getCurrentUser());
+        openProfileTab("profile");
     });
 
 }
@@ -335,8 +373,10 @@ if (profileEditForm) {
         renderProfile(updatedUser);
         renderProfileStats(updatedUser);
         renderRecentOrders(updatedUser);
+        renderMyOrders();
+        fillEditForm(updatedUser);
 
-        toggleEditForm(false);
+        openProfileTab("profile");
 
         showNotification(
             "Your profile has been updated.",
@@ -349,7 +389,7 @@ if (profileEditForm) {
 
 
 /* ==============================
-   8. LOGOUT
+   9. LOGOUT
 ============================== */
 
 if (logoutLink) {
@@ -368,8 +408,89 @@ if (logoutLink) {
 
 
 /* ==============================
-   9. INITIALIZE PROFILE PAGE
+   10. TABS
+   The open tab is saved in the link (profile.html#orders),
+   so refresh, the Back button, and shared links work.
 ============================== */
+
+// Get the tab name from the link, or "profile" by default
+function getTabFromLink() {
+
+    const tabName = window.location.hash.slice(1);
+
+    const tabExists = [...profileTabs].some(function (tab) {
+        return tab.dataset.tab === tabName;
+    });
+
+    return tabExists ? tabName : "profile";
+
+}
+
+
+// Show one tab and hide the others
+function showProfileTab(tabName) {
+
+    profileTabs.forEach(function (tab) {
+
+        const isActive = tab.dataset.tab === tabName;
+
+        tab.classList.toggle("active", isActive);
+        tab.setAttribute("aria-selected", String(isActive));
+        tab.tabIndex = isActive ? 0 : -1;
+
+    });
+
+    profilePanels.forEach(function (panel) {
+        panel.hidden = panel.dataset.tabPanel !== tabName;
+    });
+
+}
+
+
+// Changing the link opens the tab (hashchange below)
+function openProfileTab(tabName) {
+    window.location.hash = tabName;
+}
+
+
+profileTabs.forEach(function (tab, index) {
+
+    tab.addEventListener("click", function () {
+        openProfileTab(tab.dataset.tab);
+    });
+
+    // Move between tabs with the arrow keys
+    tab.addEventListener("keydown", function (event) {
+
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") {
+            return;
+        }
+
+        const step = event.key === "ArrowRight" ? 1 : -1;
+        const nextTab = profileTabs[(index + step + profileTabs.length) % profileTabs.length];
+
+        nextTab.focus();
+        openProfileTab(nextTab.dataset.tab);
+
+    });
+
+});
+
+
+window.addEventListener("hashchange", function () {
+    showProfileTab(getTabFromLink());
+});
+
+
+/* ==============================
+   11. INITIALIZE PROFILE PAGE
+============================== */
+
+// An order was cancelled from the Orders tab (my-orders.js)
+document.addEventListener("faynex:orders-changed", function () {
+    renderRecentOrders(getCurrentUser());
+});
+
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -380,5 +501,9 @@ document.addEventListener("DOMContentLoaded", function () {
     renderProfile(profileUser);
     renderProfileStats(profileUser);
     renderRecentOrders(profileUser);
+    renderWishlist();
+    fillEditForm(profileUser);
+
+    showProfileTab(getTabFromLink());
 
 });

@@ -22,6 +22,9 @@
 
 .profile-card{
 
+    /* Don't stretch next to a long orders list */
+    align-self: start;
+
     background: white;
 
     border-radius: 20px;
@@ -120,6 +123,113 @@
 }
 
 
+/* ---------- Profile Tabs ---------- */
+
+.profile-main{
+
+    /* Let wide content shrink inside the grid */
+    min-width: 0;
+
+}
+
+
+.profile-tabs{
+
+    display: flex;
+
+    gap: 8px;
+
+    padding: 8px;
+
+    margin-bottom: 20px;
+
+    background: white;
+
+    border-radius: 15px;
+
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+
+}
+
+
+.profile-tab{
+
+    flex: 1;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 14px 10px;
+
+    font-family: inherit;
+
+    font-size: 16px;
+
+    color: #64748B;
+
+    background: none;
+
+    border: none;
+
+    border-radius: 10px;
+
+    cursor: pointer;
+
+    transition: .3s;
+
+}
+
+
+.profile-tab:hover{
+
+    background: #F8FAFC;
+
+    color: #2563EB;
+
+}
+
+
+.profile-tab.active{
+
+    background: #2563EB;
+
+    color: white;
+
+}
+
+
+/* ---------- Wishlist Tab ---------- */
+
+#wishlist-container{
+
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+
+}
+
+
+.empty-wishlist{
+
+    padding: 40px 20px;
+
+    text-align: center;
+
+    color: #6B7280;
+
+}
+
+
+.empty-wishlist a{
+
+    color: #2563EB;
+
+}
+
+
 /* ---------- Profile Information ---------- */
 
 .profile-info{
@@ -131,9 +241,6 @@
     padding: 40px;
 
     box-shadow: 0 5px 20px rgba(0,0,0,0.08);
-
-    /* Keep the section below the sticky navbar */
-    scroll-margin-top: 100px;
 
 }
 
@@ -252,11 +359,46 @@
 
 /* ---------- Profile Responsive ---------- */
 
+/* Tablets: the card goes above the tabs */
+
+@media(max-width:992px){
+
+    .profile-container{
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+}
+
+
 @media(max-width:768px){
 
     .profile-container{
 
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+
+    /* Icon above the text, so the four tabs fit on phones */
+
+    .profile-tab{
+
+        flex-direction: column;
+
+        gap: 6px;
+
+        padding: 10px 4px;
+
+        font-size: 13px;
+
+    }
+
+
+    .profile-info{
+
+        padding: 25px 20px;
 
     }
 
