@@ -65,7 +65,7 @@ function initializeAdminSidebar() {
    2. FORMAT HELPERS
 ================================================== */
 
-// JOD 1,234.50 (shared format from main.js)
+// 1,234.50 JOD (shared format from main.js)
 function formatAdminPrice(value) {
     return formatCurrency(value);
 }

@@ -641,7 +641,7 @@
 
 /* ==============================
    PRICES IN JOD
-   Keep "JOD 1,099.00" on one line
+   Keep "1,099.00 JOD" on one line
 ============================== */
 
 .cart-items td:nth-child(2),

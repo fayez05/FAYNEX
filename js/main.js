@@ -911,13 +911,13 @@ const STORE_CURRENCY = "JOD";
 // Jordan general sales tax (16%), used by Cart and Checkout
 const STORE_TAX_RATE = 0.16;
 
-// formatCurrency(1099) -> "JOD 1,099.00"
-// formatCurrency(1099, 0) -> "JOD 1,099"
+// formatCurrency(1099) -> "1,099.00 JOD"
+// formatCurrency(1099, 0) -> "1,099 JOD"
 function formatCurrency(value, decimals = 2) {
     const amount = Number(String(value ?? 0).replace(/[^0-9.-]/g, "")) || 0;
 
-    return STORE_CURRENCY + " " + amount.toLocaleString("en-US", {
+    return amount.toLocaleString("en-US", {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
-    });
+    }) + " " + STORE_CURRENCY;
 }
