@@ -6,7 +6,7 @@
 import cookieParser from "cookie-parser";
 import express from "express";
 import helmet from "helmet";
-import { isProduction } from "./config.js";
+import { config, isProduction } from "./config.js";
 import { db } from "./db.js";
 import { ApiError, handleErrors } from "./errors.js";
 import { accountRouter } from "./routes/account.js";
@@ -19,6 +19,9 @@ import { getNotFoundScriptHash, websiteRouter } from "./routes/website.js";
 import { loadUser, refuseOtherWebsites } from "./sessions.js";
 
 export const app = express();
+
+// The limits need the address of the visitor, not of the host's proxy
+app.set("trust proxy", config.TRUST_PROXY);
 
 
 /* ==================== Security Headers ==================== */
