@@ -840,6 +840,10 @@ async function logoutUser() {
 
 // Get all saved orders
 function getAllOrders() {
+
+    if (SERVER_DATA) {
+        return SERVER_DATA.orders;
+    }
     try {
         const orders = JSON.parse(localStorage.getItem("faynexOrders") || "[]");
         return Array.isArray(orders) ? orders : [];

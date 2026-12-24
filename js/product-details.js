@@ -581,7 +581,24 @@ function getOrderStatusName(order) {
 }
 
 
+// Save the new list, then show it. The server sends its own list back.
+async function saveReviews(reviews, method, review) {
+
+    if (SERVER_DATA) {
+        const result = await sendToServer(method, `products/${currentProduct.id}/review`, review);
+
+        saveAllReviews(result.reviews);
+    } else {
+        saveAllReviews(reviews);
+    }
+
+    renderReviews();
+    renderReviewForm();
+}
+
 function initializeReviews() {
+
+    const reviewForm = document.getElementById("review-form");
 
     document.querySelectorAll("#star-input button").forEach(function (button) {
         button.addEventListener("click", function () {
@@ -590,7 +607,7 @@ function initializeReviews() {
     });
 
     // Save review
-    document.getElementById("review-form").addEventListener("submit", function (event) {
+    reviewForm.addEventListener("submit", function (event) {
 
         event.preventDefault();
 
@@ -630,15 +647,15 @@ function initializeReviews() {
             date: new Date().toISOString()
         });
 
-        saveAllReviews(reviews);
+        runFormTask(reviewForm, "Review Not Saved", async function () {
 
-        renderReviews();
-        renderReviewForm();
+            await saveReviews(reviews, "PUT", { rating: selectedReviewRating, comment });
 
-        showNotification(
-            isUpdate ? "Your review has been updated." : "Thank you for your review!",
-            isUpdate ? "Review Updated" : "Review Added"
-        );
+            showNotification(
+                isUpdate ? "Your review has been updated." : "Thank you for your review!",
+                isUpdate ? "Review Updated" : "Review Added"
+            );
+        });
     });
 
     // Delete my review
@@ -654,12 +671,10 @@ function initializeReviews() {
             return !(review.productId === currentProduct.id && review.userId === currentUser.id);
         });
 
-        saveAllReviews(reviews);
-
-        renderReviews();
-        renderReviewForm();
-
-        showNotification("Your review has been deleted.", "Review Deleted");
+        runFormTask(reviewForm, "Review Not Deleted", async function () {
+            await saveReviews(reviews, "DELETE");
+            showNotification("Your review has been deleted.", "Review Deleted");
+        });
     });
 }
 

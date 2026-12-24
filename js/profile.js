@@ -112,17 +112,8 @@ function renderProfileStats(user) {
     statCart.textContent = cartQuantity;
 
     // Reviews this customer wrote (saved by the Product Details page)
-    let reviews = [];
-
-    try {
-        reviews = JSON.parse(localStorage.getItem("faynexReviews") || "[]");
-    } catch (error) {
-        reviews = [];
-    }
-
-    statReviews.textContent = Array.isArray(reviews)
-        ? reviews.filter(review => review.userId === user.id).length
-        : 0;
+    statReviews.textContent = getAllReviews()
+        .filter(review => review.userId === user.id).length;
 
 }
 

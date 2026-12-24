@@ -293,6 +293,12 @@ function getStoreProducts() {
 
 // Save all products
 function saveStoreProducts(products) {
+
+    // The database is changed by the API, this updates the open page
+    if (SERVER_DATA) {
+        SERVER_DATA.products = products;
+        return;
+    }
     localStorage.setItem("faynexProducts", JSON.stringify(products));
     localStorage.setItem("faynexProductsVersion", PRODUCTS_DATA_VERSION);
 }
@@ -351,11 +357,16 @@ function getStoragePrice(product, storageSize) {
 
 /* ==============================
    5. PRODUCT REVIEWS
-   Saved in localStorage ("faynexReviews").
+   Saved in the database, or in localStorage
+   ("faynexReviews") in the demo.
    Ratings are calculated from real reviews only.
 ============================== */
 
 function getAllReviews() {
+
+    if (SERVER_DATA) {
+        return SERVER_DATA.reviews;
+    }
     try {
         const reviews = JSON.parse(localStorage.getItem("faynexReviews") || "[]");
         return Array.isArray(reviews) ? reviews : [];
@@ -365,6 +376,11 @@ function getAllReviews() {
 }
 
 function saveAllReviews(reviews) {
+
+    if (SERVER_DATA) {
+        SERVER_DATA.reviews = reviews;
+        return;
+    }
     localStorage.setItem("faynexReviews", JSON.stringify(reviews));
 }
 
@@ -423,6 +439,7 @@ function renderRatingSummary(element, productId) {
    6. PRODUCT STOCK
    Checkout takes items from the stock,
    a cancelled order gives them back.
+   With the server, the database does the same.
 ============================== */
 
 // direction: -1 = take from stock, +1 = give back

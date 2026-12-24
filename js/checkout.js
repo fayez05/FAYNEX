@@ -221,6 +221,24 @@ function updateCheckoutSummary(subtotal) {
 
 const checkoutForm = document.getElementById("checkout-form");
 
+function getCheckoutSubtotal(cart) {
+    return cart.reduce(function (sum, product) {
+        return sum + getCheckoutPrice(product.price) * (Number(product.quantity) || 1);
+    }, 0);
+}
+
+// The server checks the stock, calculates the total, and empties the cart
+function sendOrderToServer(order) {
+    return runFormTask(checkoutForm, "Order Not Placed", async function () {
+
+        await waitForSaves();
+        await sendToServer("POST", "orders", order);
+
+        localStorage.removeItem("faynexCoupon");
+        window.location.href = "order-complete.html";
+    });
+}
+
 
 if (checkoutForm) {
 
@@ -337,6 +355,22 @@ if (checkoutForm) {
         const paymentMethod = selectedPayment
             ? selectedPayment.parentElement.textContent.trim()
             : "Credit / Debit Card";
+
+
+        /* Send the Order to the Server */
+
+        // The card details are never sent
+        if (SERVER_DATA) {
+            sendOrderToServer({
+                customer: { firstName, lastName, email, phone },
+                shippingAddress: { country, governorate, streetAddress, apartment, zipCode },
+                paymentMethod: selectedPayment?.value === "cod" ? "CashOnDelivery" : "Card",
+                coupon: localStorage.getItem("faynexCoupon") || "",
+                expectedSubtotal: getCheckoutSubtotal(cart)
+            });
+
+            return;
+        }
 
 
         /* Calculate Order Totals */

@@ -12,16 +12,19 @@ const orderStatusElement = document.getElementById("order-status");
    2. GET SAVED ORDER
 ============================== */
 
-const savedOrder = localStorage.getItem("faynexLastOrder");
+// With the server, the newest order of the customer
+const lastOrder = SERVER_DATA
+    ? SERVER_DATA.orders[0]
+    : JSON.parse(localStorage.getItem("faynexLastOrder") || "null");
 
 
 /* ==============================
    3. DISPLAY ORDER INFORMATION
 ============================== */
 
-if (savedOrder) {
+if (lastOrder) {
 
-    const order = JSON.parse(savedOrder);
+    const order = lastOrder;
 
 
     /* Display Order Number */

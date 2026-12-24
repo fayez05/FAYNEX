@@ -554,13 +554,8 @@ document.addEventListener("keydown", event => {
 
 // ==================== Load Orders ====================
 
-function renderMyOrders() {
-    const currentUser = getCurrentUser();
-
-    if (!ordersContainer || !currentUser) {
-        return;
-    }
-
+// The demo saves the orders in this browser
+function getDemoOrders() {
     let orders = [];
 
     try {
@@ -597,6 +592,18 @@ function renderMyOrders() {
     } catch (error) {
         console.error("Could not read the latest order:", error);
     }
+
+    return orders;
+}
+
+function renderMyOrders() {
+    const currentUser = getCurrentUser();
+
+    if (!ordersContainer || !currentUser) {
+        return;
+    }
+
+    let orders = SERVER_DATA ? SERVER_DATA.orders : getDemoOrders();
 
     // Users see only their own orders
     const userOrderNumbers = getUserOrders(currentUser).map(order => order.orderNumber);
@@ -732,7 +739,43 @@ function cancelCustomerOrder(orderNumber) {
 }
 
 
+// Refresh the page after an order was cancelled
+function showOrderCancelled(order) {
+
+    // Put the products back in stock (products.js)
+    changeProductsStock(order.products, +1);
+
+    renderMyOrders();
+
+    // Tell the Profile page to refresh its recent orders
+    document.dispatchEvent(new CustomEvent("faynex:orders-changed"));
+
+    showNotification(
+        `Order #${order.orderNumber} has been cancelled.`,
+        "Order Cancelled"
+    );
+}
+
+async function cancelOrderOnServer(orderNumber) {
+    try {
+        const { order } = await sendToServer("POST", `orders/${orderNumber}/cancel`);
+
+        SERVER_DATA.orders = SERVER_DATA.orders.map(function (item) {
+            return item.orderNumber === orderNumber ? order : item;
+        });
+
+        showOrderCancelled(order);
+    } catch (error) {
+        showNotification(error.message, "Cannot Cancel", "error");
+    }
+}
+
 function applyOrderCancel(orderNumber) {
+
+    if (SERVER_DATA) {
+        cancelOrderOnServer(orderNumber);
+        return;
+    }
 
     const orders = JSON.parse(localStorage.getItem("faynexOrders") || "[]");
     const order = orders.find(item => item.orderNumber === orderNumber);
@@ -760,18 +803,7 @@ function applyOrderCancel(orderNumber) {
         localStorage.setItem("faynexLastOrder", JSON.stringify(order));
     }
 
-    // Put the products back in stock (products.js)
-    changeProductsStock(order.products, +1);
-
-    renderMyOrders();
-
-    // Tell the Profile page to refresh its recent orders
-    document.dispatchEvent(new CustomEvent("faynex:orders-changed"));
-
-    showNotification(
-        `Order #${orderNumber} has been cancelled.`,
-        "Order Cancelled"
-    );
+    showOrderCancelled(order);
 }
 
 
