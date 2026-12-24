@@ -13,7 +13,7 @@ FAYNEX covers the full shopping journey: browse products, choose a color and sto
 The store works in two ways:
 
 - **Demo:** the [live demo](https://fayez05.github.io/FAYNEX/) has no server, so all data is saved in the browser with `localStorage`.
-- **With the server:** the data comes from a PostgreSQL database. Everything the customer uses is done, and the dashboard is next.
+- **With the server:** the data comes from a PostgreSQL database. The prices, stock, and permissions are checked on the server.
 
 ## Features
 
@@ -89,6 +89,8 @@ docker compose up --build
 
 The first start creates the database and fills it with the products. The data stays after a restart. Press `Ctrl+C` to stop.
 
+To open the dashboard on your computer, log in with `admin@example.com` and the password `admin-password`. The live site refuses this password.
+
 ### API
 
 | Route | Sends |
@@ -108,6 +110,21 @@ The first start creates the database and fills it with the products. The data st
 | `POST /api/orders/:number/cancel` | Cancels a pending order |
 | `GET /api/reviews` | All reviews |
 | `PUT` or `DELETE /api/products/:id/review` | The customer's own review |
+| `POST /api/messages` | A message from the Contact page |
+| `POST /api/subscribers` | A newsletter email |
+
+These routes are for the admin only:
+
+| Route | What it does |
+|---|---|
+| `GET /api/admin/dashboard` | All products, orders, customers, messages, and subscribers |
+| `POST /api/admin/products` | Adds a product |
+| `PUT` or `DELETE /api/admin/products/:id` | Edits or deletes a product |
+| `POST /api/admin/images` | Uploads a product image |
+| `PUT /api/admin/orders/:number/status` | Changes the order status, and the stock with it |
+| `POST /api/admin/messages/read` | Marks messages as read |
+| `PUT /api/admin/settings` | Changes the store settings |
+| `GET /api/admin/audit-log` | Who changed what, and when |
 
 Every error has the same shape: `{ "error": { "code": "NOT_FOUND", "message": "..." } }`
 

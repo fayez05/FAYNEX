@@ -1,5 +1,5 @@
 import { test, expect } from "./website.js";
-import { createCustomerWithOrder, getStock } from "./customer.js";
+import { createCustomerWithOrder, getStock, logInAsCustomer, openDashboard } from "./customer.js";
 
 /* ==================== Products ==================== */
 
@@ -7,7 +7,7 @@ test("the admin adds, edits, and deletes a product", async function ({ page }) {
 
     /* Add */
 
-    await page.goto("/dashboard/add-product.html");
+    await openDashboard(page, "add-product.html");
     await page.locator("#product-name").fill("Test Phone");
     await page.locator("#product-category").selectOption("smartphones");
     await page.locator("#product-price").fill("200");
@@ -32,6 +32,8 @@ test("the admin adds, edits, and deletes a product", async function ({ page }) {
     await page.getByLabel("Edit Test Phone").click();
     await expect(page.locator("#product-name")).toHaveValue("Test Phone");
     await page.locator("#product-status").selectOption("Hidden");
+    await expect(page.locator("#product-image-preview")).toHaveJSProperty("complete", true);
+    expect(await page.locator("#product-image-preview").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
     await page.locator("#product-form .save-btn").click();
     await expect(page).toHaveURL(/products\.html/);
 
@@ -56,7 +58,7 @@ test("the admin changes an order and the customer sees it", async function ({ pa
 
     await createCustomerWithOrder(page);
 
-    await page.goto("/dashboard/orders.html");
+    await openDashboard(page, "orders.html");
     await page.locator("#orders-body .view-btn").click();
     await expect(page.locator("#admin-modal")).toContainText("752.84 JOD");
     await page.getByRole("button", { name: "Close" }).last().click();
@@ -69,12 +71,13 @@ test("the admin changes an order and the customer sees it", async function ({ pa
 
     // Cancelling returns the stock, and undoing it takes the stock again
     await changeStatus("Cancelled");
-    expect(await getStock(page, "apple-watch-ultra")).toBe(20);
+    await expect.poll(() => getStock(page, "apple-watch-ultra")).toBe(20);
 
     await changeStatus("Shipped");
-    expect(await getStock(page, "apple-watch-ultra")).toBe(19);
+    await expect.poll(() => getStock(page, "apple-watch-ultra")).toBe(19);
     await expect(page.locator("#count-shipped")).toHaveText(/^1 /);
 
+    await logInAsCustomer(page);
     await page.goto("/pages/profile.html#orders");
     await expect(page.locator(".order-item .status")).toHaveText("Shipped");
 });
@@ -86,7 +89,65 @@ test("the admin sees the customer details", async function ({ page }) {
 
     await createCustomerWithOrder(page);
 
-    await page.goto("/dashboard/customers.html");
+    await openDashboard(page, "customers.html");
     await page.getByLabel("View Ahmad Test").click();
     await expect(page.locator("#admin-modal")).toContainText("test@example.com");
+});
+
+
+/* ==================== Prices ==================== */
+
+test("a new price also moves the prices of the storage sizes", async function ({ page }) {
+
+    await openDashboard(page, "add-product.html?id=samsung-galaxy-s26");
+    await page.locator("#product-price").fill("599");
+    await page.locator("#product-form .save-btn").click();
+    await expect(page).toHaveURL(/products\.html/);
+
+    await page.goto("/pages/product-details.html?id=samsung-galaxy-s26");
+    await expect(page.locator(".product-right .price")).toHaveText("599 JOD");
+    await page.getByRole("button", { name: "512GB" }).click();
+    await expect(page.locator(".product-right .price")).toHaveText("689 JOD");
+});
+
+
+/* ==================== Messages, Newsletter, Settings ==================== */
+
+test("the admin reads the messages and sees the subscribers", async function ({ page }) {
+
+    await page.goto("/pages/contact.html");
+    await page.locator("#contact-name").fill("Sara Test");
+    await page.locator("#contact-email").fill("sara@example.com");
+    await page.locator("#contact-subject").fill("Delivery");
+    await page.locator("#contact-message").fill("When will it arrive?");
+    await page.locator("#contact-form [type=submit]").click();
+    await expect(page.getByText("We received your message")).toBeVisible();
+
+    await page.goto("/index.html");
+
+    for (const answer of ["Thank you for subscribing", "This email is already subscribed"]) {
+        await page.locator("#newsletter-email").fill("sara@example.com");
+        await page.locator("#newsletter-subscribe").click();
+        await expect(page.getByText(answer)).toBeVisible();
+    }
+
+    await openDashboard(page, "dashboard.html");
+    await expect(page.locator("#messages-count")).toHaveText("1");
+    await page.locator("#messages-btn").click();
+    await expect(page.locator("#admin-modal")).toContainText("When will it arrive?");
+    await expect(page.locator("#messages-count")).toBeHidden();
+
+    await page.goto("/dashboard/customers.html");
+    await expect(page.locator("#subscribers-body")).toContainText("sara@example.com");
+});
+
+test("the store shows the new settings", async function ({ page }) {
+
+    await openDashboard(page, "settings.html");
+    await page.locator("#settings-phone").fill("0790000000");
+    await page.locator("#settings-form [type=submit]").click();
+    await expect(page.getByText("Your store settings have been saved.")).toBeVisible();
+
+    await page.goto("/index.html");
+    await expect(page.locator(".footer")).toContainText("Phone: 0790000000");
 });

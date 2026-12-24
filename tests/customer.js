@@ -64,6 +64,29 @@ export async function createCustomerWithOrder(page) {
 }
 
 
+/* ==================== Admin ==================== */
+
+// The demo dashboard is open. With the server it needs an admin account.
+export async function openDashboard(page, file) {
+
+    if (process.env.WITH_SERVER) {
+        const { createFirstAdmin } = await import("../server/src/users.js");
+        const admin = { email: "admin@example.com", password: customer.password };
+
+        await createFirstAdmin(admin.email, admin.password);
+        expect((await page.request.post("/api/auth/login", { data: admin })).ok()).toBe(true);
+    }
+
+    await page.goto(`/dashboard/${file}`);
+}
+
+export async function logInAsCustomer(page) {
+    if (process.env.WITH_SERVER) {
+        expect((await page.request.post("/api/auth/login", { data: customer })).ok()).toBe(true);
+    }
+}
+
+
 /* ==================== Product Stock ==================== */
 
 export function getStock(page, productId) {
