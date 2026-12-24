@@ -15,6 +15,8 @@
 /*================ Sidebar ================*/
 
 .sidebar{
+    /* Padding inside the width, so it does not cover the content */
+    box-sizing:border-box;
     width:270px;
     background:var(--navy);
     color:#fff;
