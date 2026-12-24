@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { test, expect } from "./database.js";
 import { createCustomerWithOrder, customer, openDashboard } from "../customer.js";
 import { createFirstAdmin } from "../../server/src/users.js";
@@ -46,4 +47,33 @@ test("every dashboard page shows the data of the database", async function ({ pa
     await page.locator("#order-status-select").selectOption("Pending");
     await page.getByRole("button", { name: "Save Status" }).click();
     await expect(page.getByText("Apple Watch Ultra is out of stock.")).toBeVisible();
+});
+
+
+/* ==================== Every Page ==================== */
+
+test("every page opens with real data", async function ({ page, database }) {
+
+    await createCustomerWithOrder(page);
+    await database.contactMessage.create({
+        data: { name: "Sara", email: "sara@example.com", subject: "Hello", message: "A question" }
+    });
+    await database.subscriber.create({ data: { email: "sara@example.com" } });
+
+    const customerPages = readdirSync("pages").map(file => `/pages/${file}`);
+    const dashboardPages = readdirSync("dashboard").map(file => `/dashboard/${file}`);
+
+    // The shared setup fails the test if a page has an error
+    for (const path of ["/", ...customerPages]) {
+        await page.goto(path);
+        await expect(page).toHaveTitle(/FAYNEX/);
+    }
+
+    await openDashboard(page, "dashboard.html");
+
+    for (const path of dashboardPages) {
+        await page.goto(path);
+        await expect(page).toHaveURL(new RegExp(path.replace(".", "\\.")));
+        await expect(page.locator(".sidebar")).toBeVisible();
+    }
 });

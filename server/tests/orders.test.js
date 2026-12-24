@@ -18,7 +18,7 @@ const orderData = {
 };
 
 async function fillCart(browser, quantity = 1, id = watchId) {
-    await browser.put("/api/cart").send({ items: [{ id, quantity }] }).expect(200);
+    await browser.patch("/api/cart").send({ items: [{ id, quantity }] }).expect(200);
 }
 
 async function getStock(id = watchId) {
@@ -66,7 +66,7 @@ test("a price from the browser never changes the total", async function () {
 
     const browser = await createCustomer();
 
-    await browser.put("/api/cart").send({ items: [{ id: watchId, quantity: 1, price: 1 }] }).expect(200);
+    await browser.patch("/api/cart").send({ items: [{ id: watchId, quantity: 1, price: 1 }] }).expect(200);
 
     // Lying about the subtotal stops the order
     const { body } = await browser.post("/api/orders")
@@ -167,8 +167,8 @@ test("customers with the same products in another order do not block each other"
     const second = await createCustomer({ email: "second@example.com" });
     const items = [{ id: watchId, quantity: 1 }, { id: "playstation-6", quantity: 1 }];
 
-    await first.put("/api/cart").send({ items }).expect(200);
-    await second.put("/api/cart").send({ items: items.toReversed() }).expect(200);
+    await first.patch("/api/cart").send({ items }).expect(200);
+    await second.patch("/api/cart").send({ items: items.toReversed() }).expect(200);
 
     const data = { ...orderData, expectedSubtotal: 1198 };
     const answers = await Promise.all([first, second].map(browser => browser.post("/api/orders").send(data)));

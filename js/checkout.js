@@ -154,19 +154,8 @@ function renderCheckout() {
 
 function updateCheckoutSummary(subtotal) {
 
-    const savedCoupon = localStorage.getItem("faynexCoupon");
-
-    const discount = savedCoupon === "FAYNEX10"
-        ? subtotal * 0.10
-        : 0;
-
-    const discountedSubtotal = subtotal - discount;
-
-    const shipping = 0;
-
-    const tax = discountedSubtotal * STORE_TAX_RATE;
-
-    const total = discountedSubtotal + tax + shipping;
+    const { discount, shipping, tax, total } =
+        getOrderTotals(subtotal, localStorage.getItem("faynexCoupon"));
 
 
     if (checkoutSubtotal) {
@@ -375,43 +364,8 @@ if (checkoutForm) {
 
         /* Calculate Order Totals */
 
-        const subtotal = cart.reduce(function (sum, product) {
-
-            const price = getCheckoutPrice(product.price);
-
-            const quantity = Math.max(
-                1,
-                Math.floor(Number(product.quantity) || 1)
-            );
-
-            return sum + price * quantity;
-
-        }, 0);
-
-
-        const savedCoupon = localStorage.getItem("faynexCoupon");
-
-        const discount = savedCoupon === "FAYNEX10"
-            ? subtotal * 0.10
-            : 0;
-
-        const discountedSubtotal = subtotal - discount;
-
-        const shipping = 0;
-
-        const tax = discountedSubtotal * STORE_TAX_RATE;
-
-
-        /* Round Amounts to 2 Decimals Before Saving */
-
-        function roundPrice(value) {
-            return Math.round(value * 100) / 100;
-        }
-
-        const roundedSubtotal = roundPrice(subtotal);
-        const roundedDiscount = roundPrice(discount);
-        const roundedTax = roundPrice(tax);
-        const roundedTotal = roundPrice(roundedSubtotal - roundedDiscount + roundedTax + shipping);
+        const { subtotal, discount, shipping, tax, total } =
+            getOrderTotals(getCheckoutSubtotal(cart), localStorage.getItem("faynexCoupon"));
 
 
         /* Link the Order to the Logged In User */
@@ -460,11 +414,11 @@ if (checkoutForm) {
 
             products: cart,
 
-            subtotal: roundedSubtotal,
-            discount: roundedDiscount,
+            subtotal,
+            discount,
             shipping,
-            tax: roundedTax,
-            total: roundedTotal,
+            tax,
+            total,
 
             status: "Pending"
 

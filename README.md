@@ -103,9 +103,9 @@ To open the dashboard on your computer, log in with `admin@example.com` and the 
 | `POST /api/auth/login`, `POST /api/auth/logout` | Starts or ends the session cookie |
 | `GET /api/account`, `PUT /api/account` | The account of the logged in customer |
 | `PUT /api/account/password` | Changes the password |
-| `GET /api/cart`, `PUT /api/cart` | The cart of the logged in customer |
+| `GET /api/cart`, `PATCH /api/cart` | The cart of the logged in customer |
 | `POST /api/cart/merge` | Adds the guest cart after login |
-| `GET /api/wishlist`, `PUT /api/wishlist` | The wishlist of the logged in customer |
+| `GET /api/wishlist`, `PATCH /api/wishlist` | The wishlist of the logged in customer |
 | `GET /api/orders`, `POST /api/orders` | The orders of the logged in customer, or a new order |
 | `POST /api/orders/:number/cancel` | Cancels a pending order |
 | `GET /api/reviews` | All reviews |
