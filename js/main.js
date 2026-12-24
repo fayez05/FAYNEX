@@ -746,8 +746,8 @@ document.addEventListener("DOMContentLoaded", updateCartCount);
    7. USER ACCOUNT
 ============================== */
 
-// Note: accounts are saved in this browser only (demo).
-// A real store needs a Backend for accounts and passwords.
+// With the server, accounts are saved in the database.
+// In the demo, they are saved in this browser only.
 
 // Get all registered users
 function getUsers() {
@@ -775,6 +775,10 @@ function findUserByEmail(email) {
 
 // Get the logged in user
 function getCurrentUser() {
+
+    if (SERVER_DATA) {
+        return SERVER_DATA.user;
+    }
     try {
         return JSON.parse(localStorage.getItem("faynexCurrentUser") || "null");
     } catch (error) {
@@ -784,6 +788,12 @@ function getCurrentUser() {
 
 // Save the logged in user (without the password)
 function setCurrentUser(user) {
+
+    // The server already knows the user from the cookie
+    if (SERVER_DATA) {
+        SERVER_DATA.user = user;
+        return;
+    }
     const currentUser = {
         id: user.id,
         firstName: user.firstName,
@@ -797,7 +807,13 @@ function setCurrentUser(user) {
 }
 
 // Log the user out
-function logoutUser() {
+async function logoutUser() {
+
+    if (SERVER_DATA) {
+        await sendToServer("POST", "auth/logout");
+        SERVER_DATA.user = null;
+        return;
+    }
     localStorage.removeItem("faynexCurrentUser");
 }
 
@@ -928,4 +944,60 @@ function formatCurrency(value, decimals = 2) {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
     }) + " " + STORE_CURRENCY;
+}
+
+
+/* ==============================
+   10. SERVER REQUESTS
+   Only used when the server is running (SERVER_DATA)
+============================== */
+
+// Sends a change to the API and returns its answer.
+// Throws an error with a message that can be shown to the user.
+async function sendToServer(method, path, data) {
+
+    let response;
+    let result;
+
+    try {
+        response = await fetch("/api/" + path, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: data ? JSON.stringify(data) : undefined
+        });
+
+        // 204 = done, and there is nothing to send back
+        result = response.status === 204 ? {} : await response.json();
+    } catch {
+        throw new Error("Could not reach the store. Please check your connection and try again.");
+    }
+
+    if (!response.ok) {
+        const error = new Error(result.error.message);
+        error.code = result.error.code;
+        throw error;
+    }
+
+    return result;
+}
+
+// Runs a form task once at a time, and shows its error if it fails
+async function runFormTask(form, errorTitle, task) {
+
+    const submitButton = form.querySelector('[type="submit"]');
+
+    // Already sending: ignore the second click
+    if (submitButton.disabled) {
+        return;
+    }
+
+    submitButton.disabled = true;
+
+    try {
+        await task();
+    } catch (error) {
+        showNotification(error.message, errorTitle, "error");
+    } finally {
+        submitButton.disabled = false;
+    }
 }

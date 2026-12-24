@@ -321,6 +321,37 @@
 
                 </form>
 
+
+                <!-- ==================== Change Password Form ==================== -->
+
+                <h2 class="profile-form-title">Change Password</h2>
+
+                <form class="profile-edit-form" id="password-form">
+
+                    <div class="profile-form-grid">
+
+                        <div class="profile-form-group">
+                            <label for="current-password">Current Password</label>
+                            <input type="password" id="current-password" name="currentPassword"
+                                autocomplete="current-password" required>
+                        </div>
+
+                        <div class="profile-form-group">
+                            <label for="new-password">New Password</label>
+                            <input type="password" id="new-password" name="newPassword"
+                                autocomplete="new-password" minlength="8" required>
+                        </div>
+
+                    </div>
+
+                    <div class="profile-form-actions">
+                        <button type="submit" class="profile-save-btn">
+                            Change Password
+                        </button>
+                    </div>
+
+                </form>
+
             </div>
 
         </div>
