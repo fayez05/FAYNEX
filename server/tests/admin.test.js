@@ -26,7 +26,7 @@ async function placeOrder() {
 
     const browser = await createCustomer();
 
-    await browser.put("/api/cart").send({ items: [{ id: watchId, quantity: 2 }] }).expect(200);
+    await browser.patch("/api/cart").send({ items: [{ id: watchId, quantity: 2 }] }).expect(200);
     await browser.post("/api/orders").send({
         customer,
         shippingAddress: { country: "Jordan", governorate: "Amman", streetAddress: "Street 1" },
