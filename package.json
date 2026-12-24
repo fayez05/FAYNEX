@@ -1,0 +1,17 @@
+{
+  "name": "faynex",
+  "private": true,
+  "description": "Checks for the FAYNEX store. The website itself has nothing to build.",
+  "scripts": {
+    "lint": "eslint .",
+    "links": "node tests/check-links.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "http-server": "^14.1.1"
+  }
+}
