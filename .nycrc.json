@@ -1,0 +1,10 @@
+{
+  "include": ["js/**/*.js"],
+  "all": true,
+  "reporter": ["text", "html"],
+  "check-coverage": true,
+  "lines": 70,
+  "statements": 0,
+  "functions": 0,
+  "branches": 0
+}

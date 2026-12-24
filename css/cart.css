@@ -350,6 +350,15 @@
 }
 
 
+/* Hide the Discount Line Without a Coupon */
+
+.summary-item[hidden]{
+
+    display: none;
+
+}
+
+
 .total{
 
     font-size: 22px;
