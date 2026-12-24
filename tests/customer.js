@@ -33,11 +33,15 @@ export async function registerAndLogIn(page) {
 
 /* ==================== Place an Order ==================== */
 
-// Starts from the Checkout page
-export async function placeOrder(page) {
-
+export async function fillAddress(page) {
     await page.locator("#checkout-form select").nth(1).selectOption("Amman");
     await page.getByPlaceholder("Street Address").fill("Street 1");
+}
+
+// Starts from the Checkout page, and pays on delivery
+export async function placeOrder(page) {
+
+    await fillAddress(page);
     await page.locator("input[name=payment][value=cod]").check();
     await page.locator(".place-order").click();
 

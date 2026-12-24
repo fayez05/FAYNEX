@@ -1,5 +1,5 @@
 import { test, expect } from "./website.js";
-import { createCustomerWithOrder, getStock, placeOrder, registerAndLogIn } from "./customer.js";
+import { createCustomerWithOrder, fillAddress, getStock, placeOrder, registerAndLogIn } from "./customer.js";
 
 /* ==================== Shopping Journey ==================== */
 
@@ -69,6 +69,62 @@ test("the cart changes the quantity and uses the coupon", async function ({ page
 });
 
 
+/* ==================== Search and Filters ==================== */
+
+test("the shop searches, filters, and sorts products", async function ({ page }) {
+
+    const products = page.locator(".products-container .product-card:visible");
+    const names = products.locator("h3");
+
+    await page.goto("/pages/shop.html");
+    await expect(products).toHaveCount(8);
+
+
+    /* Search */
+
+    await page.locator("#product-search").fill("samsung");
+    await expect(names).toHaveText(["Samsung Galaxy S26", "Samsung OLED TV"]);
+
+    await page.locator("#product-search").fill("nothing like this");
+    await expect(products).toHaveCount(0);
+    await expect(page.locator("#no-products")).toBeVisible();
+
+    await page.locator("#clear-filters").click();
+    await expect(products).toHaveCount(8);
+
+
+    /* Category and Price */
+
+    await page.locator("#category-filter").selectOption("gaming");
+    await page.locator("#sort-products").selectOption("price-low");
+    await expect(names).toHaveText(["PlayStation 6", "ASUS ROG Strix"]);
+
+    await page.locator("#sort-products").selectOption("price-high");
+    await expect(names).toHaveText(["ASUS ROG Strix", "PlayStation 6"]);
+
+
+    /* Pages */
+
+    await page.locator("#category-filter").selectOption("all");
+    await page.locator("#products-per-page").selectOption("4");
+    await expect(names.first()).toHaveText("MacBook Pro M5");
+    await expect(products).toHaveCount(4);
+
+    await page.locator("#next-page").click();
+    await expect(names.last()).toHaveText("Sony WH-1000XM6");
+    await expect(products).toHaveCount(4);
+});
+
+
+test("a category link opens the shop with its products", async function ({ page }) {
+
+    await page.goto("/pages/shop.html?category=laptops");
+
+    await expect(page.locator(".products-container .product-card:visible h3"))
+        .toHaveText(["MacBook Pro M5"]);
+});
+
+
 /* ==================== Options Window ==================== */
 
 test("a product with options asks for them before the cart", async function ({ page }) {
@@ -90,6 +146,54 @@ test("a product with options asks for them before the cart", async function ({ p
     await page.goto("/pages/cart.html");
     expect(parseFloat((await page.locator("#cart-subtotal").textContent()).replace(",", "")))
         .toBe(parseFloat(price.replace(",", "")));
+});
+
+
+/* ==================== Pay With a Card ==================== */
+
+test("a wrong card is refused and a correct card places the order", async function ({ page }) {
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+    await page.goto("/pages/product-details.html?id=apple-watch-ultra");
+    await page.locator(".add-cart-btn").click();
+    await page.goto("/pages/checkout.html");
+    await fillAddress(page);
+
+    const nextYear = String(new Date().getFullYear() + 1).slice(2);
+
+    async function pay({ number = "4242424242424242", expiry = `12${nextYear}`, cvv = "123" }) {
+        await page.locator("#cardholder-name").fill("Ahmad Test");
+        await page.locator("#card-number").fill(number);
+        await page.locator("#card-expiry").fill(expiry);
+        await page.locator("#card-cvv").fill(cvv);
+        await page.locator(".place-order").click();
+    }
+
+    async function expectRefused(field) {
+        await expect(page.locator(`${field}:invalid`)).toHaveCount(1);
+        await expect(page).toHaveURL(/checkout\.html/);
+        expect(await page.evaluate(() => localStorage.getItem("faynexOrders"))).toBeNull();
+    }
+
+    await pay({ number: "4242424242424241" });
+    await expectRefused("#card-number");
+
+    await pay({ expiry: "0120" });
+    await expectRefused("#card-expiry");
+
+    await pay({ cvv: "12" });
+    await expectRefused("#card-cvv");
+
+    // This number is only for tests, it is not a real card
+    await pay({});
+    await expect(page.locator("#order-number")).toHaveText("#FYN-1");
+
+    // The card must never be saved
+    const savedData = await page.evaluate(() => JSON.stringify(localStorage));
+
+    expect(savedData).toContain("Credit / Debit Card");
+    expect(savedData.replace(/ /g, "")).not.toContain("4242424242424242");
 });
 
 
