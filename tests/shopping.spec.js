@@ -19,6 +19,7 @@ test("a guest creates an account and places an order", async function ({ page })
 
     await expect(page).toHaveURL(/checkout\.html/);
     await expect(page.locator("#checkout-total")).toHaveText("752.84 JOD");
+    await expect(page.locator("#checkout-discount-row")).toBeHidden();
     await placeOrder(page);
 
     await page.getByRole("link", { name: "View My Orders" }).click();
@@ -45,10 +46,12 @@ test("the cart changes the quantity and uses the coupon", async function ({ page
     await page.locator("#coupon-code").fill("WRONG");
     await page.locator("#apply-coupon").click();
     await expect(page.locator("#cart-total")).toHaveText("1,505.68 JOD");
+    await expect(page.locator("#discount-row")).toBeHidden();
 
     // 1,298.00 - 10% + 16% tax
     await page.locator("#coupon-code").fill("FAYNEX10");
     await page.locator("#apply-coupon").click();
+    await expect(page.locator("#discount-row")).toBeVisible();
     await expect(page.locator("#cart-discount")).toHaveText("-129.80 JOD");
     await expect(page.locator("#cart-total")).toHaveText("1,355.11 JOD");
 
