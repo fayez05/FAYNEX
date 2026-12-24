@@ -84,6 +84,8 @@ jobs:
       - run: npx playwright install --with-deps --only-shell chromium
       - name: Test the website with the server
         run: npm run test:server
+      - name: Build the Docker image of the live store
+        run: docker build .
       - name: Save the report if a check fails
         if: failure()
         uses: actions/upload-artifact@v7
