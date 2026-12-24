@@ -78,9 +78,13 @@ document.addEventListener("DOMContentLoaded", function () {
 ============================== */
 
 function openPageAfterLogin() {
-    window.location.href = isCheckoutLogin
-        ? "checkout.html"
-        : "profile.html";
+    if (isCheckoutLogin) {
+        window.location.href = "checkout.html";
+    } else if (getCurrentUser()?.isAdmin) {
+        window.location.href = "../dashboard/dashboard.html";
+    } else {
+        window.location.href = "profile.html";
+    }
 }
 
 if (loginForm) {

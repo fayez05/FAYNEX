@@ -310,9 +310,10 @@ function getVisibleProducts() {
     });
 }
 
-// Image path: uploaded images are saved as data, others are files
+// Image path: uploaded images are saved as data in the demo, or as
+// "/uploads/..." with the server. Others are files of the images folder.
 function getProductImageSrc(product, imagesPath) {
-    return String(product.image || "").startsWith("data:")
+    return /^(data:|\/uploads\/)/.test(product.image || "")
         ? product.image
         : imagesPath + product.image;
 }

@@ -459,7 +459,46 @@ function renderBarChart(container, data) {
 
 
 /* ==================================================
-   8. INITIALIZE ADMIN
+   8. SERVER CHANGES
 ================================================== */
 
-document.addEventListener("DOMContentLoaded", initializeAdminSidebar);
+// Shows the error if the server refuses a change.
+// Returns true only if the change was saved.
+async function runAdminTask(errorTitle, task) {
+    try {
+        await task();
+        return true;
+    } catch (error) {
+        showNotification(error.message, errorTitle, "error");
+        return false;
+    }
+}
+
+// The demo has no admin account, so its link only opens the Login page
+function initializeAdminLogout() {
+
+    const logoutLink = document.querySelector(".sidebar .logout a");
+
+    if (!SERVER_DATA || !logoutLink) {
+        return;
+    }
+
+    logoutLink.addEventListener("click", async function (event) {
+
+        event.preventDefault();
+
+        if (await runAdminTask("Not Logged Out", logoutUser)) {
+            window.location.href = "../pages/login.html?loggedout=true";
+        }
+    });
+}
+
+
+/* ==================================================
+   9. INITIALIZE ADMIN
+================================================== */
+
+document.addEventListener("DOMContentLoaded", function () {
+    initializeAdminSidebar();
+    initializeAdminLogout();
+});

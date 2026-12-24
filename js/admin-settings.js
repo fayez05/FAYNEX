@@ -1,7 +1,8 @@
 
 /* ==================================================
    FAYNEX - ADMIN SETTINGS
-   Saved in localStorage ("faynexSettings").
+   Saved in the database, or in localStorage
+   ("faynexSettings") in the demo.
    main.js shows the email, phone and address
    in the footer of the store pages.
 ================================================== */
@@ -57,6 +58,17 @@ settingsForm.addEventListener("submit", function (event) {
 
     if (!settings.storeName || !settings.storePhone || !settings.storeAddress) {
         showNotification("Please fill in all required fields.", "Missing Information", "error");
+        return;
+    }
+
+    if (SERVER_DATA) {
+        runFormTask(settingsForm, "Settings Not Saved", async function () {
+            const result = await sendToServer("PUT", "admin/settings", settings);
+
+            SERVER_DATA.settings = result.settings;
+            showNotification("Your store settings have been saved.", "Settings Saved");
+        });
+
         return;
     }
 

@@ -156,12 +156,19 @@ function confirmDeleteProduct(productId) {
             {
                 text: "Delete",
                 className: "modal-delete-btn",
-                onClick: function () {
+                onClick: async function () {
+
+                    closeAdminModal();
+
+                    if (SERVER_DATA && !await runAdminTask("Not Deleted", function () {
+                        return sendToServer("DELETE", "admin/products/" + productId);
+                    })) {
+                        return;
+                    }
 
                     const products = getStoreProducts().filter(item => item.id !== productId);
 
                     saveStoreProducts(products);
-                    closeAdminModal();
                     renderProductCounts();
                     renderProductsTable();
 
