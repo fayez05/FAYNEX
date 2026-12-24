@@ -99,6 +99,34 @@ test("two open tabs do not delete the products of each other", async function ({
     await expect(secondTab.locator(".cart-count").first()).toHaveText("2");
 });
 
+test("the cart and checkout pages show what the other tab added", async function ({ page, database }) {
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+    await page.goto(watchPage);
+    await page.locator(".add-cart-btn").click();
+    await expect.poll(() => database.cartItem.count()).toBe(1);
+
+    const checkoutTab = await page.context().newPage();
+
+    await checkoutTab.goto(new URL("/pages/checkout.html", page.url()).href);
+    await expect(checkoutTab.locator("#checkout-subtotal")).toHaveText("649.00 JOD");
+    await page.goto("/pages/cart.html");
+
+    // Another device adds a product
+    const { id: userId } = await database.user.findFirstOrThrow();
+
+    await database.cartItem.create({ data: { userId, productId: "playstation-6", quantity: 1 } });
+
+    // 2 x 649 + 549
+    await page.getByLabel("Increase quantity").first().click();
+    await expect(page.locator("#cart-subtotal")).toHaveText("1,847.00 JOD");
+
+    // 3 x 649 + 549
+    await checkoutTab.evaluate("saveCart([{ ...getCart()[0], quantity: 3 }])");
+    await expect(checkoutTab.locator("#checkout-subtotal")).toHaveText("2,496.00 JOD");
+});
+
 test("a product the store refuses does not stay in the cart", async function ({ page, database }) {
 
     await page.goto("/pages/register.html");

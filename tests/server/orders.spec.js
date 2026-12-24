@@ -19,7 +19,9 @@ test("changing a price in the browser does not change the order", async function
     await registerAndLogIn(page);
     await openCheckout(page);
 
-    // What a customer could do with the browser tools
+    // What a customer could do with the browser tools. The answer of the
+    // last save has the real price, so wait for it first.
+    await page.evaluate("waitForSaves()");
     await page.evaluate("SERVER_DATA.cart[0].price = 1; renderCheckout()");
     await expect(page.locator("#checkout-total")).toHaveText("1.16 JOD");
 
