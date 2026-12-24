@@ -98,6 +98,17 @@ class SiteNavbar extends HTMLElement {
                     </div>
 
 
+                    <!-- Wishlist (Shop page with favorites only) -->
+                    <a href="${COMPONENTS_ROOT}pages/shop.html?favorites=true"
+                        class="wishlist-icon" aria-label="My Wishlist">
+
+                        <i class="fa-solid fa-heart"></i>
+
+                        <span class="wishlist-count">0</span>
+
+                    </a>
+
+
                     <!-- Cart -->
                     <a href="${COMPONENTS_ROOT}pages/cart.html" class="cart-icon" aria-label="Shopping Cart">
 

@@ -362,7 +362,18 @@ function saveFavorites(favorites) {
         "faynexFavorites",
         JSON.stringify(favorites)
     );
+
+    updateWishlistCount();
 }
+
+// Show the number of favorites on the navbar heart
+function updateWishlistCount() {
+    document.querySelectorAll(".wishlist-count").forEach(function (element) {
+        element.textContent = getFavorites().length;
+    });
+}
+
+document.addEventListener("DOMContentLoaded", updateWishlistCount);
 
 // Update favorite button appearance
 function updateFavoriteButton(button, isFavorite) {
