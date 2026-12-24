@@ -1,4 +1,5 @@
 import { test, expect, openNewDevice } from "./database.js";
+import { calculateTotals } from "../../server/src/prices.js";
 import { fillAddress, placeOrder, registerAndLogIn } from "../customer.js";
 
 const watchId = "apple-watch-ultra";
@@ -32,6 +33,23 @@ test("changing a price in the browser does not change the order", async function
     await page.reload();
     await placeOrder(page);
     expect(Number((await database.order.findFirstOrThrow()).total)).toBe(752.84);
+});
+
+
+test("the page and the server calculate the same totals", async function ({ page }) {
+
+    await page.goto("/pages/cart.html");
+
+    // Prices with fils and a coupon are the hard ones to round
+    const prices = Array.from({ length: 3000 }, (_, index) => (index * 7 + 1) / 100);
+
+    for (const coupon of ["", "FAYNEX10"]) {
+        const totals = await page.evaluate(function ([prices, coupon]) {
+            return prices.map(price => window.getOrderTotals(price, coupon));
+        }, [prices, coupon]);
+
+        expect(totals).toEqual(prices.map(price => calculateTotals([{ price, quantity: 1 }], coupon)));
+    }
 });
 
 

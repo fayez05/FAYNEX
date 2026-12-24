@@ -17,7 +17,7 @@ test("the cart is the same on another device", async function () {
 
     const browser = await createCustomer();
 
-    await browser.put("/api/cart").send({ items: [watch, phone] }).expect(200);
+    await browser.patch("/api/cart").send({ items: [watch, phone] }).expect(200);
 
     const { body } = await (await logIn()).get("/api/cart").expect(200);
 
@@ -31,7 +31,7 @@ test("the price always comes from the database", async function () {
 
     const browser = await createCustomer();
 
-    await browser.put("/api/cart").send({ items: [{ ...watch, price: 1 }] }).expect(200);
+    await browser.patch("/api/cart").send({ items: [{ ...watch, price: 1 }] }).expect(200);
     await db.product.update({ where: { id: watch.id }, data: { price: 700 } });
 
     const { body } = await browser.get("/api/cart").expect(200);
@@ -44,7 +44,7 @@ test("each account has its own cart", async function () {
     const first = await createCustomer();
     const second = await createCustomer({ email: "second@example.com" });
 
-    await first.put("/api/cart").send({ items: [watch] }).expect(200);
+    await first.patch("/api/cart").send({ items: [watch] }).expect(200);
 
     const { body } = await second.get("/api/cart").expect(200);
 
@@ -55,7 +55,7 @@ test("the guest cart is added to the saved cart", async function () {
 
     const browser = await createCustomer();
 
-    await browser.put("/api/cart").send({ items: [watch] }).expect(200);
+    await browser.patch("/api/cart").send({ items: [watch] }).expect(200);
 
     const { body } = await browser.post("/api/cart/merge").send({
         items: [{ ...watch, quantity: 1 }, phone, { id: "deleted-product", quantity: 1 }]
@@ -68,16 +68,16 @@ test("refuses wrong items and keeps the old cart", async function () {
 
     const browser = await createCustomer();
 
-    await browser.put("/api/cart").send({ items: [watch] }).expect(200);
+    await browser.patch("/api/cart").send({ items: [watch] }).expect(200);
 
     for (const item of [
         { id: "nothing", quantity: 1 },
-        { ...watch, quantity: 0 },
+        { ...watch, quantity: -1 },
         { ...watch, quantity: 1.5 },
         { ...phone, color: "Pink" },
         { ...phone, storage: undefined }
     ]) {
-        await browser.put("/api/cart").send({ items: [item] }).expect(400);
+        await browser.patch("/api/cart").send({ items: [item] }).expect(400);
     }
 
     const { body } = await browser.get("/api/cart").expect(200);
@@ -85,12 +85,37 @@ test("refuses wrong items and keeps the old cart", async function () {
     expect(body.items).toHaveLength(1);
 });
 
+test("two open pages do not delete the products of each other", async function () {
+
+    const browser = await createCustomer();
+
+    await browser.patch("/api/cart").send({ items: [watch] }).expect(200);
+    await browser.patch("/api/cart").send({ items: [phone] }).expect(200);
+
+    const { body } = await browser.patch("/api/cart").send({ items: [{ ...watch, quantity: 0 }] }).expect(200);
+
+    expect(body.items.map(item => item.id)).toEqual([phone.id]);
+});
+
+test("a product with options that are not sold anymore can be removed", async function () {
+
+    const browser = await createCustomer();
+
+    await browser.patch("/api/cart").send({ items: [phone] }).expect(200);
+    await db.product.update({ where: { id: phone.id }, data: { colors: [] } });
+
+    // It does not stop other products
+    await browser.patch("/api/cart").send({ items: [watch] }).expect(200);
+    await browser.patch("/api/cart").send({ items: [{ ...phone, quantity: 0 }] }).expect(200);
+    expect(await db.cartItem.count()).toBe(1);
+});
+
 test("saving from many pages at the same time never breaks the cart", async function () {
 
     const browser = await createCustomer();
 
     const answers = await Promise.all([1, 2, 3, 4, 5].map(function (quantity) {
-        return browser.put("/api/cart").send({ items: [{ ...watch, quantity }] });
+        return browser.patch("/api/cart").send({ items: [{ ...watch, quantity }] });
     }));
 
     expect(answers.map(answer => answer.status)).toEqual([200, 200, 200, 200, 200]);
@@ -105,8 +130,10 @@ test("saves the wishlist of each account", async function () {
     const first = await createCustomer();
     const second = await createCustomer({ email: "second@example.com" });
 
-    await first.put("/api/wishlist").send({ productIds: [watch.id, phone.id, "nothing"] }).expect(200);
-    await first.put("/api/wishlist").send({ productIds: [phone.id] }).expect(200);
+    await first.patch("/api/wishlist").send({
+        products: [{ id: watch.id, quantity: 1 }, { id: phone.id, quantity: 1 }, { id: "nothing", quantity: 1 }]
+    }).expect(200);
+    await first.patch("/api/wishlist").send({ products: [{ id: watch.id, quantity: 0 }] }).expect(200);
 
     expect((await first.get("/api/wishlist")).body.products).toEqual([{ id: phone.id, name: "iPhone 17 Pro Max" }]);
     expect((await second.get("/api/wishlist")).body.products).toEqual([]);
@@ -114,6 +141,6 @@ test("saves the wishlist of each account", async function () {
 
 test("guests must log in first", async function () {
     await request(app).get("/api/cart").expect(401);
-    await request(app).put("/api/cart").send({ items: [watch] }).expect(401);
-    await request(app).put("/api/wishlist").send({ productIds: [] }).expect(401);
+    await request(app).patch("/api/cart").send({ items: [watch] }).expect(401);
+    await request(app).patch("/api/wishlist").send({ products: [] }).expect(401);
 });

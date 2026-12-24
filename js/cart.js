@@ -325,17 +325,7 @@ function renderCart() {
 
 function updateCartSummary(subtotal) {
 
-    const discount = appliedCoupon === "FAYNEX10"
-        ? subtotal * 0.10
-        : 0;
-
-    const discountedSubtotal = subtotal - discount;
-
-    const shipping = 0;
-
-    const tax = discountedSubtotal * STORE_TAX_RATE;
-
-    const total = discountedSubtotal + tax + shipping;
+    const { discount, shipping, tax, total } = getOrderTotals(subtotal, appliedCoupon);
 
 
     if (subtotalElement) {
