@@ -162,6 +162,12 @@ test("a wrong card is refused and a correct card places the order", async functi
 
     const nextYear = String(new Date().getFullYear() + 1).slice(2);
 
+    let sentData = "";
+
+    page.on("request", request => {
+        sentData += request.postData() ?? "";
+    });
+
     async function pay({ number = "4242424242424242", expiry = `12${nextYear}`, cvv = "123" }) {
         await page.locator("#cardholder-name").fill("Ahmad Test");
         await page.locator("#card-number").fill(number);
@@ -189,11 +195,14 @@ test("a wrong card is refused and a correct card places the order", async functi
     await pay({});
     await expect(page.locator("#order-number")).toHaveText("#FYN-1");
 
-    // The card must never be saved
-    const savedData = await page.evaluate(() => JSON.stringify(localStorage));
+    // The card must never be saved or sent
+    const savedData = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
 
-    expect(savedData).toContain("Credit / Debit Card");
-    expect(savedData.replace(/ /g, "")).not.toContain("4242424242424242");
+    expect((savedData + sentData).replace(/ /g, "")).not.toContain("4242424242424242");
+
+    await page.goto("/pages/profile.html#orders");
+    await page.locator(".details-btn").click();
+    await expect(page.locator("#order-details-modal")).toContainText("Credit / Debit Card");
 });
 
 

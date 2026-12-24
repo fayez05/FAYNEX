@@ -1,14 +1,12 @@
-/* Server tests: the shared setup, with a clean database before each test */
+/* Server tests: the shared setup, with the database */
 
 import { test as base, expect, skipIcons } from "../website.js";
 import { db } from "../../server/src/db.js";
-import { resetDatabase } from "../../server/tests/reset-database.js";
 
 const test = base.extend({
-    database: [async function ({}, use) {
-        await resetDatabase();
+    database: async function ({}, use) {
         await use(db);
-    }, { auto: true }]
+    }
 });
 
 // A second browser with its own login, like another device
