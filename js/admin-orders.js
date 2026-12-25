@@ -235,7 +235,30 @@ function openStatusEditor(orderNumber) {
 }
 
 
-function saveOrderStatus(orderNumber, newStatus) {
+function saveDemoOrders(orders, orderNumber, newStatus) {
+
+    localStorage.setItem("faynexOrders", JSON.stringify(orders));
+
+    // Keep the last order (confirmation page) in sync
+    try {
+        const lastOrder = JSON.parse(localStorage.getItem("faynexLastOrder") || "null");
+
+        if (lastOrder && lastOrder.orderNumber === orderNumber) {
+            localStorage.setItem("faynexLastOrder", JSON.stringify({ ...lastOrder, status: newStatus }));
+        }
+    } catch (error) {
+        // Nothing to update
+    }
+}
+
+async function saveOrderStatus(orderNumber, newStatus) {
+
+    // The server changes the order and the stock together
+    if (SERVER_DATA && !await runAdminTask("Status Not Changed", function () {
+        return sendToServer("PUT", `admin/orders/${orderNumber}/status`, { status: newStatus });
+    })) {
+        return;
+    }
 
     const oldOrder = findOrder(orderNumber);
     const oldStatus = oldOrder ? getOrderStatus(oldOrder) : null;
@@ -255,17 +278,10 @@ function saveOrderStatus(orderNumber, newStatus) {
             : order;
     });
 
-    localStorage.setItem("faynexOrders", JSON.stringify(orders));
-
-    // Keep the last order (confirmation page) in sync
-    try {
-        const lastOrder = JSON.parse(localStorage.getItem("faynexLastOrder") || "null");
-
-        if (lastOrder && lastOrder.orderNumber === orderNumber) {
-            localStorage.setItem("faynexLastOrder", JSON.stringify({ ...lastOrder, status: newStatus }));
-        }
-    } catch (error) {
-        // Nothing to update
+    if (SERVER_DATA) {
+        SERVER_DATA.orders = orders;
+    } else {
+        saveDemoOrders(orders, orderNumber, newStatus);
     }
 
     closeAdminModal();

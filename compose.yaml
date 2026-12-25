@@ -24,6 +24,8 @@ services:
     build: .
     environment:
       DATABASE_URL: postgresql://faynex:faynex@database:5432/faynex
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: admin-password
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

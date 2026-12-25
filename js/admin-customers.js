@@ -174,9 +174,11 @@ function openCustomerDetails(email) {
    Saved by the Newsletter form on the Home page
 ============================== */
 
-function renderSubscribers() {
+function getSubscribers() {
 
-    const tableBody = document.getElementById("subscribers-body");
+    if (SERVER_DATA) {
+        return SERVER_DATA.subscribers;
+    }
 
     let subscribers = [];
 
@@ -189,6 +191,15 @@ function renderSubscribers() {
     if (!Array.isArray(subscribers)) {
         subscribers = [];
     }
+
+    return subscribers;
+}
+
+function renderSubscribers() {
+
+    const tableBody = document.getElementById("subscribers-body");
+
+    const subscribers = getSubscribers();
 
     document.getElementById("subscribers-count").textContent = subscribers.length;
 

@@ -75,8 +75,8 @@ function fillProductForm(product) {
 
 /* ==============================
    3. IMAGE UPLOAD
-   The image is made smaller, then saved as text (data URL),
-   because the store has no server to upload files to.
+   The image is made smaller here. The server saves it as a
+   file, and the demo saves it as text (data URL).
 ============================== */
 
 function resizeImage(file, maxSize = 600) {
@@ -116,6 +116,16 @@ function resizeImage(file, maxSize = 600) {
     });
 }
 
+
+// Turns the data URL into a file, to send it to the server
+function createImageFile(imageData) {
+
+    const bytes = Uint8Array.from(atob(imageData.split(",")[1]), function (character) {
+        return character.charCodeAt(0);
+    });
+
+    return new Blob([bytes], { type: "image/jpeg" });
+}
 
 productImageInput.addEventListener("change", async function () {
 
@@ -171,6 +181,118 @@ function createProductId(name, products) {
 }
 
 
+// Every storage size keeps its extra price when the main price changes
+function getNewStoragePrices(newPrice) {
+
+    const oldPrices = Object.entries(editingProduct?.storagePrices || {});
+
+    return Object.fromEntries(oldPrices.map(function ([size, price]) {
+        const movedPrice = price + newPrice - editingProduct.price;
+
+        return [size, Math.max(1, Math.round(movedPrice * 100)) / 100];
+    }));
+}
+
+async function saveProductForm({ name, description, originalPrice, discount, finalPrice }) {
+
+    /* Image (new image, or keep the old one) */
+
+    let image = selectedImageData || editingProduct?.image;
+
+    if (SERVER_DATA && selectedImageData) {
+        const result = await sendToServer("POST", "admin/images", createImageFile(selectedImageData));
+
+        image = result.image;
+    }
+
+
+    /* Colors (all colors use the main image) */
+
+    const colorCheckboxes = Array.from(productForm.querySelectorAll('input[name="colors"]'));
+    const formColorNames = colorCheckboxes.map(checkbox => checkbox.value);
+
+    // Keep old colors that have no checkbox in the form (e.g. Gold)
+    const extraColors = (editingProduct?.colors || []).filter(function (color) {
+        return !formColorNames.includes(color.name);
+    });
+
+    const checkedColors = colorCheckboxes
+        .filter(checkbox => checkbox.checked)
+        .map(function (checkbox) {
+            const oldColor = (editingProduct?.colors || []).find(color => color.name === checkbox.value);
+            // A color that used the old main image gets the new one
+            const hasOwnImage = oldColor && oldColor.image !== editingProduct.image;
+
+            return { name: checkbox.value, image: hasOwnImage ? oldColor.image : image };
+        });
+
+    // Keep the original order of the old colors
+    const colors = (editingProduct?.colors || [])
+        .filter(color => extraColors.includes(color) || checkedColors.some(item => item.name === color.name))
+        .map(color => checkedColors.find(item => item.name === color.name) || color)
+        .concat(checkedColors.filter(item => !(editingProduct?.colors || []).some(color => color.name === item.name)));
+
+
+    /* Build Product */
+
+    const products = getStoreProducts();
+
+    const productData = {
+        ...(editingProduct || {}),
+        id: editingProduct ? editingProduct.id : createProductId(name, products),
+        name,
+        category: productCategoryInput.value,
+        categoryName: getCategoryName(productCategoryInput.value),
+        brand: productBrandInput.value.trim(),
+        price: finalPrice,
+        originalPrice,
+        discount,
+        stock: Math.max(0, Math.floor(Number(productStockInput.value) || 0)),
+        sku: productSkuInput.value.trim() || "SKU-" + Date.now().toString().slice(-6),
+        status: productStatusInput.value,
+        description,
+        image,
+        colors,
+        storage: editingProduct?.storage || [],
+        storagePrices: getNewStoragePrices(finalPrice),
+        features: editingProduct?.features || [],
+        rating: editingProduct?.rating || 0,
+        reviews: editingProduct?.reviews || 0,
+        createdAt: editingProduct?.createdAt || new Date().toISOString().slice(0, 10)
+    };
+
+
+    /* Save on the Server */
+
+    // It calculates the final price and the id itself
+    if (SERVER_DATA) {
+        await sendToServer(
+            editingProduct ? "PUT" : "POST",
+            editingProduct ? "admin/products/" + editingProduct.id : "admin/products",
+            { ...productData, previousStock: editingProduct?.stock }
+        );
+
+        return;
+    }
+
+
+    /* Save in the Demo */
+
+    if (editingProduct) {
+        const index = products.findIndex(product => product.id === editingProduct.id);
+        products[index] = productData;
+    } else {
+        products.push(productData);
+    }
+
+    try {
+        saveStoreProducts(products);
+    } catch (error) {
+        // Browser storage is full (usually because of large images)
+        throw new Error("The browser storage is full. Try a smaller image.", { cause: error });
+    }
+}
+
 productForm.addEventListener("submit", function (event) {
 
     event.preventDefault();
@@ -203,87 +325,14 @@ productForm.addEventListener("submit", function (event) {
     const finalPrice = Math.round(originalPrice * (1 - discount / 100) * 100) / 100;
 
 
-    /* Image (new image, or keep the old one) */
+    runFormTask(productForm, "Could Not Save", async function () {
 
-    const image = selectedImageData || editingProduct?.image;
+        await saveProductForm({ name, description, originalPrice, discount, finalPrice });
 
+        sessionStorage.setItem("faynexSavedProduct", name);
 
-    /* Colors (all colors use the main image) */
-
-    const colorCheckboxes = Array.from(productForm.querySelectorAll('input[name="colors"]'));
-    const formColorNames = colorCheckboxes.map(checkbox => checkbox.value);
-
-    // Keep old colors that have no checkbox in the form (e.g. Gold)
-    const extraColors = (editingProduct?.colors || []).filter(function (color) {
-        return !formColorNames.includes(color.name);
+        window.location.href = "products.html";
     });
-
-    const checkedColors = colorCheckboxes
-        .filter(checkbox => checkbox.checked)
-        .map(function (checkbox) {
-            const oldColor = (editingProduct?.colors || []).find(color => color.name === checkbox.value);
-            return { name: checkbox.value, image: oldColor?.image || image };
-        });
-
-    // Keep the original order of the old colors
-    const colors = (editingProduct?.colors || [])
-        .filter(color => extraColors.includes(color) || checkedColors.some(item => item.name === color.name))
-        .map(color => checkedColors.find(item => item.name === color.name) || color)
-        .concat(checkedColors.filter(item => !(editingProduct?.colors || []).some(color => color.name === item.name)));
-
-
-    /* Build Product */
-
-    const products = getStoreProducts();
-
-    const productData = {
-        ...(editingProduct || {}),
-        id: editingProduct ? editingProduct.id : createProductId(name, products),
-        name,
-        category: productCategoryInput.value,
-        categoryName: getCategoryName(productCategoryInput.value),
-        brand: productBrandInput.value.trim(),
-        price: finalPrice,
-        originalPrice,
-        discount,
-        stock: Math.max(0, Math.floor(Number(productStockInput.value) || 0)),
-        sku: productSkuInput.value.trim() || "SKU-" + Date.now().toString().slice(-6),
-        status: productStatusInput.value,
-        description,
-        image,
-        colors,
-        storage: editingProduct?.storage || [],
-        features: editingProduct?.features || [],
-        rating: editingProduct?.rating || 0,
-        reviews: editingProduct?.reviews || 0,
-        createdAt: editingProduct?.createdAt || new Date().toISOString().slice(0, 10)
-    };
-
-
-    /* Save */
-
-    if (editingProduct) {
-        const index = products.findIndex(product => product.id === editingProduct.id);
-        products[index] = productData;
-    } else {
-        products.push(productData);
-    }
-
-    try {
-        saveStoreProducts(products);
-    } catch (error) {
-        // Browser storage is full (usually because of large images)
-        showNotification(
-            "The browser storage is full. Try a smaller image.",
-            "Could Not Save",
-            "error"
-        );
-        return;
-    }
-
-    sessionStorage.setItem("faynexSavedProduct", name);
-
-    window.location.href = "products.html";
 });
 
 

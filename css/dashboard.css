@@ -160,6 +160,11 @@
     font-size:11px;
 }
 
+/* No new messages */
+.notification-btn span[hidden]{
+    display:none;
+}
+
 .admin-profile{
     background:#fff;
     display:flex;

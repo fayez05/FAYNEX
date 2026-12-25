@@ -19,6 +19,11 @@ function isThisMonth(date) {
 
 // Read customer messages from the Contact page
 function getContactMessages() {
+
+    if (SERVER_DATA) {
+        return SERVER_DATA.messages;
+    }
+
     try {
         const messages = JSON.parse(localStorage.getItem("faynexMessages") || "[]");
         return Array.isArray(messages) ? messages : [];
@@ -213,7 +218,14 @@ function openMessagesModal() {
         return { ...message, status: "Read" };
     });
 
-    localStorage.setItem("faynexMessages", JSON.stringify(readMessages));
+    if (SERVER_DATA) {
+        SERVER_DATA.messages = readMessages;
+        runAdminTask("Not Saved", function () {
+            return sendToServer("POST", "admin/messages/read", { ids: messages.map(message => message.id) });
+        });
+    } else {
+        localStorage.setItem("faynexMessages", JSON.stringify(readMessages));
+    }
 
     renderMessagesCount();
 }

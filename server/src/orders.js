@@ -82,7 +82,7 @@ export function formatOrder(order) {
 }
 
 // "FYN-12" -> 12
-export function getOrderId(orderNumber) {
+function getOrderId(orderNumber) {
 
     const id = Number(/^FYN-(\d{1,9})$/.exec(orderNumber)?.[1]);
 
@@ -133,8 +133,8 @@ export async function changeStock(transaction, items, direction) {
 
         if (product.stock + change < 0) {
             throw new ApiError(409, "NOT_ENOUGH_STOCK", product.stock === 0
-                ? `${product.name} is out of stock. Please remove it from your cart.`
-                : `Only ${product.stock} of ${product.name} left in stock. Please lower the quantity.`);
+                ? `${product.name} is out of stock.`
+                : `Only ${product.stock} of ${product.name} left in stock.`);
         }
 
         await transaction.product.update({
@@ -214,6 +214,13 @@ export function placeOrder(userId, { customer, shippingAddress, paymentMethod, c
 
 /* ==================== Read ==================== */
 
+export async function getAllOrders() {
+
+    const orders = await db.order.findMany({ include: orderDetails, orderBy: { id: "desc" } });
+
+    return orders.map(formatOrder);
+}
+
 export async function getUserOrders(userId) {
 
     const orders = await db.order.findMany({
@@ -228,15 +235,22 @@ export async function getUserOrders(userId) {
 
 /* ==================== Change the Status ==================== */
 
-// canChange: checks the order while it is locked
-export function changeOrderStatus(id, status, canChange) {
+// beforeChange: runs while the order is locked, and can stop the change
+export function changeOrderStatus(orderNumber, status, beforeChange) {
+
+    const id = getOrderId(orderNumber);
+
     return db.$transaction(async function (transaction) {
 
         await transaction.$queryRaw`SELECT 1 FROM "Order" WHERE "id" = ${id} FOR UPDATE`;
 
         const order = await transaction.order.findUnique({ where: { id }, include: orderDetails });
 
-        canChange(order);
+        if (!order) {
+            throw new ApiError(404, "NOT_FOUND", "This order does not exist.");
+        }
+
+        await beforeChange(order, transaction);
 
         // Cancelling gives the products back, and undoing it takes them again
         if (order.status !== "Cancelled" && status === "Cancelled") {
@@ -260,10 +274,10 @@ export function changeOrderStatus(id, status, canChange) {
 }
 
 export function cancelMyOrder(userId, orderNumber) {
-    return changeOrderStatus(getOrderId(orderNumber), "Cancelled", function (order) {
+    return changeOrderStatus(orderNumber, "Cancelled", function (order) {
 
         // The same answer for the order of another customer
-        if (order?.userId !== userId) {
+        if (order.userId !== userId) {
             throw new ApiError(404, "NOT_FOUND", "This order does not exist.");
         }
 

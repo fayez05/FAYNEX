@@ -2,6 +2,7 @@
 
 import request from "supertest";
 import { app } from "../src/app.js";
+import { createFirstAdmin } from "../src/users.js";
 
 export const customer = {
     firstName: "Ahmad",
@@ -28,4 +29,12 @@ export async function createCustomer(changes) {
     await request(app).post("/api/auth/register").send(newCustomer).expect(201);
 
     return logIn(newCustomer);
+}
+
+const admin = { email: "admin@example.com", password: "Test-admin-password" };
+
+export async function createAdmin() {
+    await createFirstAdmin(admin.email, admin.password);
+
+    return logIn(admin);
 }

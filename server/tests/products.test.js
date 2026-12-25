@@ -84,7 +84,7 @@ test("gives the pages their data", async function () {
 
     const { text } = await request(app).get("/js/server-data.js").expect(200);
 
-    expect(text).toMatch(/^const SERVER_DATA = \{"products":\[/);
+    expect(text).toMatch(/^const SERVER_DATA = \{.*"products":\[\{/);
     expect(text).not.toContain("</script>");
 });
 

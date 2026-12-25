@@ -99,6 +99,20 @@ export async function changePassword(user, { currentPassword, newPassword }) {
 }
 
 
+// If a customer already uses this email, the account gets the new password
+// and is logged out everywhere. So nobody becomes admin by registering first.
+export async function createFirstAdmin(email, password) {
+
+    const account = { passwordHash: await hashPassword(password), role: "Admin" };
+
+    await db.user.upsert({
+        where: { email },
+        create: { email, firstName: "Store", lastName: "Admin", phone: "", ...account },
+        update: { ...account, sessions: { deleteMany: {} } }
+    });
+}
+
+
 /* ==================== Log In ==================== */
 
 const unusedHash = await hashPassword("nobody has this password");
@@ -116,4 +130,17 @@ export async function checkLogin({ email, password }) {
     }
 
     return user;
+}
+
+
+/* ==================== Customers ==================== */
+
+export async function getCustomers() {
+
+    const users = await db.user.findMany({
+        where: { role: "Customer" },
+        orderBy: { createdAt: "asc" }
+    });
+
+    return users.map(formatUser);
 }

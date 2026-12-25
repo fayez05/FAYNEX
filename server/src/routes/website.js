@@ -8,10 +8,13 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import express, { Router } from "express";
 import { getCart, getWishlist } from "../cart.js";
+import { getDashboardData } from "../dashboard.js";
+import { getImage } from "../images.js";
 import { getUserOrders } from "../orders.js";
 import { getCategories, getProducts } from "../products.js";
 import { getReviews } from "../reviews.js";
 import { loadUser } from "../sessions.js";
+import { getSettings } from "../settings.js";
 import { formatUser } from "../users.js";
 
 const WEBSITE_FOLDER = path.resolve(import.meta.dirname, "../../..");
@@ -25,9 +28,10 @@ export const websiteRouter = Router();
 
 /* ==================== Data for the Pages ==================== */
 
-async function getServerData({ user }) {
+async function getServerData({ user, query }) {
 
-    const [products, categories, reviews, cart, wishlist, orders] = await Promise.all([
+    const [settings, products, categories, reviews, cart, wishlist, orders] = await Promise.all([
+        getSettings(),
         getProducts(),
         getCategories(),
         getReviews(),
@@ -36,7 +40,15 @@ async function getServerData({ user }) {
         user ? getUserOrders(user.id) : []
     ]);
 
-    return { products, categories, reviews, user: user && formatUser(user), cart, wishlist, orders };
+    const data = {
+        settings, products, categories, reviews,
+        user: user && formatUser(user), cart, wishlist, orders
+    };
+
+    // The dashboard also gets the data of all customers
+    return query.page === "dashboard" && user?.role === "Admin"
+        ? { ...data, ...await getDashboardData() }
+        : data;
 }
 
 // This replaces the empty js/server-data.js file. The pages load it before
@@ -51,7 +63,7 @@ websiteRouter.get("/js/server-data.js", async function (req, res) {
     } catch (error) {
         console.error(error);
         data = {
-            products: [], categories: [], reviews: [], user: null,
+            settings: {}, products: [], categories: [], reviews: [], user: null,
             cart: [], wishlist: [], orders: [], isUnavailable: true
         };
     }
@@ -78,12 +90,38 @@ function doNotKeepPages(res, filePath) {
     }
 }
 
+// Only the admin can open the dashboard. Its data has its own check.
+websiteRouter.use("/dashboard", async function (req, res, next) {
+
+    await loadUser(req);
+
+    if (req.user?.role !== "Admin") {
+        res.redirect("/pages/login.html");
+        return;
+    }
+
+    next();
+});
+
 PUBLIC_FOLDERS.forEach(function (folder) {
     websiteRouter.use(`/${folder}`, express.static(path.join(WEBSITE_FOLDER, folder), {
         index: false,
         redirect: false,
         setHeaders: doNotKeepPages
     }));
+});
+
+// Every new image has a new id, so the browser can keep it
+websiteRouter.get("/uploads/:id", async function (req, res, next) {
+
+    const image = await getImage(req.params.id);
+
+    if (!image) {
+        next();
+        return;
+    }
+
+    res.set("Cache-Control", "public, max-age=31536000, immutable").type("image/jpeg").send(image);
 });
 
 websiteRouter.use(function (req, res) {

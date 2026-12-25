@@ -15,8 +15,8 @@ process.env.DATABASE_URL = process.env.TEST_DATABASE_URL
 
 export default defineConfig({
     testDir: "tests",
-    // The shopping tests must pass with the server too
-    testMatch: ["server/*.spec.js", "shopping.spec.js"],
+    // The shopping and dashboard tests must pass with the server too
+    testMatch: ["server/*.spec.js", "shopping.spec.js", "dashboard.spec.js"],
     // Its own folder, so both test runs can work at the same time
     outputDir: "test-results-server",
     // The tests share one database, so they run one after another

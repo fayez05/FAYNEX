@@ -124,8 +124,8 @@ function getSavedImageSrc(image) {
 
     const savedImage = String(image || "");
 
-    // No image, or an uploaded image saved as data
-    if (!savedImage || savedImage.startsWith("data:")) {
+    // No image, or an uploaded image
+    if (!savedImage || /^(data:|\/uploads\/)/.test(savedImage)) {
         return savedImage;
     }
 
@@ -672,7 +672,7 @@ function initializeNewsletter() {
         return;
     }
 
-    subscribeButton.addEventListener("click", function () {
+    subscribeButton.addEventListener("click", async function () {
         const email = emailInput.value.trim();
 
         if (!email) {
@@ -692,6 +692,29 @@ function initializeNewsletter() {
             );
 
             emailInput.focus();
+            return;
+        }
+
+        // With the server
+        if (SERVER_DATA) {
+
+            subscribeButton.disabled = true;
+
+            try {
+                await sendToServer("POST", "subscribers", { email });
+
+                showNotification(
+                    "Thank you for subscribing to FAYNEX!",
+                    "Subscription Successful"
+                );
+
+                emailInput.value = "";
+            } catch (error) {
+                showNotification(error.message, "Not Subscribed", "error");
+            } finally {
+                subscribeButton.disabled = false;
+            }
+
             return;
         }
 
@@ -772,6 +795,12 @@ document.addEventListener("DOMContentLoaded", updateCartCount);
 
 // Get all registered users
 function getUsers() {
+
+    // Only the dashboard gets the customers
+    if (SERVER_DATA) {
+        return SERVER_DATA.users ?? [];
+    }
+
     try {
         const users = JSON.parse(localStorage.getItem("faynexUsers") || "[]");
         return Array.isArray(users) ? users : [];
@@ -910,6 +939,11 @@ const DEFAULT_STORE_SETTINGS = {
 };
 
 function getStoreSettings() {
+
+    if (SERVER_DATA) {
+        return { ...DEFAULT_STORE_SETTINGS, ...SERVER_DATA.settings };
+    }
+
     try {
         return {
             ...DEFAULT_STORE_SETTINGS,
@@ -1003,13 +1037,17 @@ async function sendToServer(method, path, data) {
     let response;
     let result;
 
+    // An image is sent as it is, everything else as JSON
+    const isImage = data instanceof Blob;
+
     try {
         response = await fetch("/api/" + path, {
             method,
-            headers: { "Content-Type": "application/json" },
-            // Finish sending even if the customer opens another page
-            keepalive: true,
-            body: data ? JSON.stringify(data) : undefined
+            headers: { "Content-Type": isImage ? data.type : "application/json" },
+            // Finish sending even if the customer opens another page.
+            // The browser allows this for small requests only.
+            keepalive: !isImage,
+            body: data && !isImage ? JSON.stringify(data) : data
         });
 
         // 204 = done, and there is nothing to send back

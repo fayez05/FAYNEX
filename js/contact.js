@@ -39,6 +39,25 @@ document.addEventListener("DOMContentLoaded", function () {
    3. HANDLE SEND MESSAGE
 ============================== */
 
+function showMessageSent() {
+
+    /* Reset Form */
+
+    contactSubject.value = "";
+    contactMessage.value = "";
+
+    // Keep name and email only for logged in users
+    if (!getCurrentUser()) {
+        contactName.value = "";
+        contactEmail.value = "";
+    }
+
+    showNotification(
+        "Thank you! We received your message and will reply soon.",
+        "Message Sent"
+    );
+}
+
 if (contactForm) {
 
     contactForm.addEventListener("submit", function (event) {
@@ -80,6 +99,18 @@ if (contactForm) {
         }
 
 
+        /* Send Message to the Server */
+
+        if (SERVER_DATA) {
+            runFormTask(contactForm, "Message Not Sent", async function () {
+                await sendToServer("POST", "messages", { name, email, subject, message });
+                showMessageSent();
+            });
+
+            return;
+        }
+
+
         /* Save Message (demo: saved in this browser only) */
 
         let messages = [];
@@ -107,21 +138,7 @@ if (contactForm) {
         localStorage.setItem("faynexMessages", JSON.stringify(messages));
 
 
-        /* Reset Form */
-
-        contactSubject.value = "";
-        contactMessage.value = "";
-
-        // Keep name and email only for logged in users
-        if (!getCurrentUser()) {
-            contactName.value = "";
-            contactEmail.value = "";
-        }
-
-        showNotification(
-            "Thank you! We received your message and will reply soon.",
-            "Message Sent"
-        );
+        showMessageSent();
 
     });
 
