@@ -14,8 +14,9 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # Tested on the live store: with 2, all visitors shared the same limits
       - key: TRUST_PROXY
-        value: "2"
+        value: "3"
       # Secret: Render asks for these values, they are never saved here
       - key: DATABASE_URL
         sync: false
