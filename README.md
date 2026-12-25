@@ -1,8 +1,10 @@
 # FAYNEX
 
-An online electronics store with a customer website and an admin dashboard, built with HTML, CSS, and vanilla JavaScript, with a Node.js and PostgreSQL back end in progress.
+An online electronics store with a customer website and an admin dashboard, built with HTML, CSS, and vanilla JavaScript, with a Node.js and PostgreSQL back end.
 
-**[View the live demo](https://fayez05.github.io/FAYNEX/)** · **[Open the dashboard](https://fayez05.github.io/FAYNEX/dashboard/dashboard.html)**
+**[Visit the live store](https://faynex.onrender.com)** · **[Try the demo dashboard](https://fayez05.github.io/FAYNEX/dashboard/dashboard.html)**
+
+The live store runs on a free plan. If nobody visited it for 15 minutes, the first page takes about a minute.
 
 ![FAYNEX home page](docs/screenshots/home.jpg)
 
@@ -12,8 +14,8 @@ FAYNEX covers the full shopping journey: browse products, choose a color and sto
 
 The store works in two ways:
 
-- **Demo:** the [live demo](https://fayez05.github.io/FAYNEX/) has no server, so all data is saved in the browser with `localStorage`.
-- **With the server:** the data comes from a PostgreSQL database. The prices, stock, and permissions are checked on the server.
+- **Demo:** the [demo](https://fayez05.github.io/FAYNEX/) has no server, so all data is saved in the browser with `localStorage`. Everyone can open its dashboard.
+- **With the server:** the data of the [live store](https://faynex.onrender.com) comes from a PostgreSQL database. The prices, stock, and permissions are checked on the server.
 
 ## Features
 
@@ -61,7 +63,7 @@ All pages work on desktop, tablet, and mobile.
 
 ## Try it
 
-1. Open the [live demo](https://fayez05.github.io/FAYNEX/) and add a product to the cart.
+1. Open the [demo](https://fayez05.github.io/FAYNEX/) and add a product to the cart.
 2. Use the coupon `FAYNEX10` for 10% off.
 3. Create an account with any test email, then place an order with **Cash on Delivery**.
 4. Open the [dashboard](https://fayez05.github.io/FAYNEX/dashboard/dashboard.html) and change the order status.
@@ -190,7 +192,9 @@ FAYNEX/
 
 ## Next steps
 
-- Add an admin login to protect the dashboard
+- Add and delete categories from the dashboard
+- Create coupons from the dashboard
+- Add profile pictures
 
 ## Author
 
