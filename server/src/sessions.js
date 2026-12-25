@@ -115,8 +115,14 @@ export function refuseOtherWebsites(req, res, next) {
 
     const isChange = !["GET", "HEAD", "OPTIONS"].includes(req.method);
     const from = req.get("Sec-Fetch-Site");
+    const origin = req.get("Origin");
 
-    if (isChange && from && from !== "same-origin") {
+    // Old browsers send only the address of the website
+    const isOtherWebsite = from
+        ? from !== "same-origin"
+        : origin && origin.replace(/^https?:\/\//, "") !== req.get("Host");
+
+    if (isChange && isOtherWebsite) {
         throw new ApiError(403, "FORBIDDEN", "This request is not allowed.");
     }
 

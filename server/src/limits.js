@@ -30,6 +30,15 @@ export const loginLimit = createLimit({
     keyGenerator: req => `${ipKeyGenerator(req.ip)} ${String(req.body?.email).trim().toLowerCase()}`
 });
 
+// 30 wrong passwords from one address, for any email. Stops a program that
+// tries one common password with many emails, and every check is slow work
+// for the server. It is not 10, because one address can be a whole university.
+export const loginAddressLimit = createLimit({
+    windowMs: 15 * MINUTE,
+    limit: 30,
+    skipSuccessfulRequests: true
+});
+
 // The same limit when a logged in customer changes the password
 export const passwordLimit = createLimit({
     windowMs: 15 * MINUTE,
@@ -42,6 +51,13 @@ export const passwordLimit = createLimit({
 export const registerLimit = createLimit({
     windowMs: 60 * MINUTE,
     limit: config.NODE_ENV === "test" ? 1000 : 20
+});
+
+// So one account cannot fill the store with fake orders
+export const orderLimit = createLimit({
+    windowMs: 60 * MINUTE,
+    limit: 20,
+    keyGenerator: req => req.user.id
 });
 
 // Messages and newsletter emails, because no login is needed

@@ -11,10 +11,8 @@ import { getCart, getWishlist } from "../cart.js";
 import { getDashboardData } from "../dashboard.js";
 import { getImage } from "../images.js";
 import { getUserOrders } from "../orders.js";
-import { getCategories, getProducts } from "../products.js";
-import { getReviews } from "../reviews.js";
+import { getPublicJson, toScriptJson } from "../public-data.js";
 import { loadUser } from "../sessions.js";
-import { getSettings } from "../settings.js";
 import { formatUser } from "../users.js";
 
 const WEBSITE_FOLDER = path.resolve(import.meta.dirname, "../../..");
@@ -28,22 +26,16 @@ export const websiteRouter = Router();
 
 /* ==================== Data for the Pages ==================== */
 
-async function getServerData({ user, query }) {
+// Only what belongs to this visitor
+async function getVisitorData({ user, query }) {
 
-    const [settings, products, categories, reviews, cart, wishlist, orders] = await Promise.all([
-        getSettings(),
-        getProducts(),
-        getCategories(),
-        getReviews(),
+    const [cart, wishlist, orders] = await Promise.all([
         user ? getCart(user.id) : [],
         user ? getWishlist(user.id) : [],
         user ? getUserOrders(user.id) : []
     ]);
 
-    const data = {
-        settings, products, categories, reviews,
-        user: user && formatUser(user), cart, wishlist, orders
-    };
+    const data = { user: user && formatUser(user), cart, wishlist, orders };
 
     // The dashboard also gets the data of all customers
     return query.page === "dashboard" && user?.role === "Admin"
@@ -55,25 +47,21 @@ async function getServerData({ user, query }) {
 // their other scripts, so the data is ready when they start.
 websiteRouter.get("/js/server-data.js", async function (req, res) {
 
-    let data;
+    let publicJson;
+    let visitorData;
 
     try {
         await loadUser(req);
-        data = await getServerData(req);
+        [publicJson, visitorData] = await Promise.all([getPublicJson(), getVisitorData(req)]);
     } catch (error) {
         console.error(error);
-        data = {
-            settings: {}, products: [], categories: [], reviews: [], user: null,
-            cart: [], wishlist: [], orders: [], isUnavailable: true
-        };
+        publicJson = toScriptJson({ settings: {}, products: [], categories: [], reviews: [] });
+        visitorData = { user: null, cart: [], wishlist: [], orders: [], isUnavailable: true };
     }
-
-    // "<" is escaped, so the data can never close a <script> tag
-    const json = JSON.stringify(data).replaceAll("<", "\\u003c");
 
     res.set("Cache-Control", "no-store")
         .type("text/javascript")
-        .send(`const SERVER_DATA = ${json};\n`);
+        .send(`const SERVER_DATA = { ...${publicJson}, ...${toScriptJson(visitorData)} };\n`);
 });
 
 

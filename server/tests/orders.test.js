@@ -161,6 +161,27 @@ test("a double click makes one order", async function () {
     expect(await getStock()).toBe(19);
 });
 
+test("many orders at the same moment wait, and none is refused", async function () {
+
+    // The database takes 10 at a time, so the last one waits 2.2 seconds
+    const slowOrders = Array.from({ length: 11 }, function () {
+        return db.$transaction(transaction => transaction.$executeRaw`SELECT pg_sleep(2.2)`);
+    });
+
+    await expect(Promise.all(slowOrders)).resolves.toHaveLength(11);
+}, 15000);
+
+test("one account cannot fill the store with orders", async function () {
+
+    const browser = await createCustomer();
+
+    for (let i = 0; i < 20; i++) {
+        await browser.post("/api/orders").send(orderData).expect(400);
+    }
+
+    await browser.post("/api/orders").send(orderData).expect(429);
+});
+
 test("customers with the same products in another order do not block each other", async function () {
 
     const first = await createCustomer();

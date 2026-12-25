@@ -72,6 +72,16 @@ test("all errors have the same shape", async function () {
     });
 });
 
+test("a zero byte is a wrong request, not a server error", async function () {
+
+    await request(app).get("/api/products/a%00").expect(400);
+
+    const { body } = await request(app).post("/api/auth/login")
+        .send({ email: "a\0@example.com", password: "wrong-password" }).expect(400);
+
+    expect(body.error.code).toBe("BAD_REQUEST");
+});
+
 
 /* ==================== Website ==================== */
 
@@ -84,7 +94,7 @@ test("gives the pages their data", async function () {
 
     const { text } = await request(app).get("/js/server-data.js").expect(200);
 
-    expect(text).toMatch(/^const SERVER_DATA = \{.*"products":\[\{/);
+    expect(text).toMatch(/^const SERVER_DATA = \{ .*"products":\[\{/);
     expect(text).not.toContain("</script>");
 });
 
