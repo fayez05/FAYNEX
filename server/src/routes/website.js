@@ -8,6 +8,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import express, { Router } from "express";
 import { getCategories, getProducts } from "../products.js";
+import { loadUser } from "../sessions.js";
+import { formatUser } from "../users.js";
 
 const WEBSITE_FOLDER = path.resolve(import.meta.dirname, "../../..");
 const NOT_FOUND_PAGE = path.join(WEBSITE_FOLDER, "404.html");
@@ -20,11 +22,11 @@ export const websiteRouter = Router();
 
 /* ==================== Data for the Pages ==================== */
 
-async function getServerData() {
+async function getServerData({ user }) {
 
     const [products, categories] = await Promise.all([getProducts(), getCategories()]);
 
-    return { products, categories };
+    return { products, categories, user: user && formatUser(user) };
 }
 
 // This replaces the empty js/server-data.js file. The pages load it before
@@ -34,10 +36,11 @@ websiteRouter.get("/js/server-data.js", async function (req, res) {
     let data;
 
     try {
-        data = await getServerData();
+        await loadUser(req);
+        data = await getServerData(req);
     } catch (error) {
         console.error(error);
-        data = { products: [], categories: [], isUnavailable: true };
+        data = { products: [], categories: [], user: null, isUnavailable: true };
     }
 
     // "<" is escaped, so the data can never close a <script> tag
@@ -55,10 +58,18 @@ websiteRouter.get(["/", "/index.html"], function (req, res) {
     res.sendFile(path.join(WEBSITE_FOLDER, "index.html"));
 });
 
+// The Back button must not show a page of a logged out customer
+function doNotKeepPages(res, filePath) {
+    if (filePath.endsWith(".html")) {
+        res.set("Cache-Control", "no-store");
+    }
+}
+
 PUBLIC_FOLDERS.forEach(function (folder) {
     websiteRouter.use(`/${folder}`, express.static(path.join(WEBSITE_FOLDER, folder), {
         index: false,
-        redirect: false
+        redirect: false,
+        setHeaders: doNotKeepPages
     }));
 });
 

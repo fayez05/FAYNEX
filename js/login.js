@@ -77,6 +77,12 @@ document.addEventListener("DOMContentLoaded", function () {
    3. HANDLE LOGIN
 ============================== */
 
+function openPageAfterLogin() {
+    window.location.href = isCheckoutLogin
+        ? "checkout.html"
+        : "profile.html";
+}
+
 if (loginForm) {
 
     loginForm.addEventListener("submit", async function (event) {
@@ -92,6 +98,29 @@ if (loginForm) {
 
             return;
 
+        }
+
+
+        /* Log In on the Server */
+
+        if (SERVER_DATA) {
+            await runFormTask(loginForm, "Login Failed", async function () {
+                try {
+                    const { user } = await sendToServer("POST", "auth/login", {
+                        email: loginEmail.value,
+                        password: loginPassword.value
+                    });
+
+                    setCurrentUser(user);
+                    openPageAfterLogin();
+                } catch (error) {
+                    loginPassword.value = "";
+                    loginPassword.focus();
+                    throw error;
+                }
+            });
+
+            return;
         }
 
 
@@ -128,9 +157,7 @@ if (loginForm) {
 
         /* Go to Checkout or Profile Page */
 
-        window.location.href = isCheckoutLogin
-            ? "checkout.html"
-            : "profile.html";
+        openPageAfterLogin();
 
     });
 

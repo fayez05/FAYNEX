@@ -3,13 +3,16 @@
    Puts the parts of the server together.
 ================================================== */
 
+import cookieParser from "cookie-parser";
 import express from "express";
 import helmet from "helmet";
 import { isProduction } from "./config.js";
 import { db } from "./db.js";
 import { ApiError, handleErrors } from "./errors.js";
+import { accountRouter } from "./routes/account.js";
 import { productsRouter } from "./routes/products.js";
 import { getNotFoundScriptHash, websiteRouter } from "./routes/website.js";
+import { loadUser, refuseOtherWebsites } from "./sessions.js";
 
 export const app = express();
 
@@ -28,6 +31,7 @@ app.use(helmet({
 }));
 
 app.use(express.json());
+app.use(cookieParser());
 
 
 /* ==================== API ==================== */
@@ -38,7 +42,9 @@ app.get("/api/health", async function (req, res) {
     res.json({ status: "ok" });
 });
 
+app.use("/api", refuseOtherWebsites, loadUser);
 app.use("/api", productsRouter);
+app.use("/api", accountRouter);
 
 app.use("/api", function () {
     throw new ApiError(404, "NOT_FOUND", "This API route does not exist.");

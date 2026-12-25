@@ -523,7 +523,18 @@
 }
 
 
-/* ==================== Edit Profile Form ==================== */
+/* ==================== Edit Profile and Password Forms ==================== */
+
+.profile-form-title{
+
+    margin-top: 40px;
+
+    font-size: 22px;
+
+    color: #111827;
+
+}
+
 
 .profile-edit-form{
 

@@ -1,4 +1,4 @@
-import { test, expect, db } from "./database.js";
+import { test, expect, db, openNewDevice } from "./database.js";
 
 /* ==================== Products From the Database ==================== */
 
@@ -47,9 +47,9 @@ test("a wrong link opens the not found page", async function ({ request, browser
     expect(response.status()).toBe(404);
 
     // A new page, because the shared one does not allow a 404
-    const page = await browser.newPage();
+    const page = await openNewDevice(browser);
 
     await page.goto(response.url());
     await expect(page.locator("[data-root-link]").first()).toHaveAttribute("href", /^\//);
-    await page.close();
+    await page.context().close();
 });

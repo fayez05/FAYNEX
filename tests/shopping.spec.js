@@ -1,5 +1,5 @@
 import { test, expect } from "./website.js";
-import { createCustomerWithOrder, fillAddress, getStock, placeOrder, registerAndLogIn } from "./customer.js";
+import { createCustomerWithOrder, customer, fillAddress, getStock, placeOrder, registerAndLogIn } from "./customer.js";
 
 /* ==================== Shopping Journey ==================== */
 
@@ -250,6 +250,42 @@ test("a customer edits the profile", async function ({ page }) {
     await page.locator("#profile-edit-form button[type=submit]").click();
 
     await expect(page.locator("#profile-full-name")).toHaveText("Omar Test");
+});
+
+
+/* ==================== Change Password ==================== */
+
+test("a customer changes the password", async function ({ page }) {
+
+    const newPassword = `${customer.password}-new`;
+
+    async function logIn(password) {
+        await page.locator("#login-email").fill(customer.email);
+        await page.locator("#login-password").fill(password);
+        await page.locator("#login-form button[type=submit]").click();
+    }
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+    await page.goto("/pages/profile.html#settings");
+
+    await page.locator("#current-password").fill("wrong-password-1");
+    await page.locator("#new-password").fill(newPassword);
+    await page.locator("#password-form button[type=submit]").click();
+    await expect(page.getByText("The current password is incorrect.")).toBeVisible();
+
+    await page.locator("#current-password").fill(customer.password);
+    await page.locator("#password-form button[type=submit]").click();
+    await expect(page.getByText("Your password has been changed.")).toBeVisible();
+
+    await page.locator("#logout-link").click();
+    await expect(page).toHaveURL(/login\.html/);
+
+    await logIn(customer.password);
+    await expect(page.getByText("The email or password is incorrect.")).toBeVisible();
+
+    await logIn(newPassword);
+    await expect(page).toHaveURL(/profile\.html/);
 });
 
 

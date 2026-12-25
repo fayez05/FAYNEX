@@ -5,7 +5,7 @@
 
 import { expect } from "@playwright/test";
 
-const customer = {
+export const customer = {
     email: "test@example.com",
     password: `Test-${Date.now()}-a1`
 };

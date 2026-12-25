@@ -51,6 +51,13 @@ if (registerPassword && registerConfirmPassword) {
    3. HANDLE REGISTER
 ============================== */
 
+function goToLogin(email) {
+    sessionStorage.setItem("faynexRegisteredEmail", email);
+
+    window.location.href = "login.html?registered=true"
+        + (isCheckoutRegister ? "&checkout=true" : "");
+}
+
 if (registerForm) {
 
     registerForm.addEventListener("submit", async function (event) {
@@ -95,6 +102,18 @@ if (registerForm) {
         }
 
 
+        /* Create the Account on the Server */
+
+        if (SERVER_DATA) {
+            await runFormTask(registerForm, "Account Not Created", async function () {
+                await sendToServer("POST", "auth/register", { firstName, lastName, email, phone, password });
+                goToLogin(email);
+            });
+
+            return;
+        }
+
+
         /* Check Email Is Not Used */
 
         if (findUserByEmail(email)) {
@@ -136,10 +155,7 @@ if (registerForm) {
 
         /* Go to Login Page */
 
-        sessionStorage.setItem("faynexRegisteredEmail", email);
-
-        window.location.href = "login.html?registered=true"
-            + (isCheckoutRegister ? "&checkout=true" : "");
+        goToLogin(email);
 
     });
 

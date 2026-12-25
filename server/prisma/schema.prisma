@@ -47,3 +47,32 @@ enum ProductStatus {
   Active
   Hidden
 }
+
+model User {
+  id           String    @id @default(uuid())
+  firstName    String
+  lastName     String
+  // Always saved in lower case
+  email        String    @unique
+  phone        String
+  passwordHash String
+  role         UserRole  @default(Customer)
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+}
+
+enum UserRole {
+  Customer
+  Admin
+}
+
+// One row for each logged in browser
+model Session {
+  // The cookie has the token, the database has only its hash
+  tokenHash String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  expiresAt DateTime
+
+  @@index([userId])
+}
