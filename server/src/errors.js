@@ -37,6 +37,29 @@ export function validate(schema, data) {
 }
 
 
+// PostgreSQL cannot save the character with the code 0. No real visitor
+// sends it, so it is a wrong request and not an error of the server.
+// For express.json(), which calls it with every value
+export function checkJsonValue(key, value) {
+
+    // Express answers it like any other JSON that cannot be read
+    if (typeof value === "string" && value.includes("\0")) {
+        throw new SyntaxError("Zero byte in the JSON");
+    }
+
+    return value;
+}
+
+export function checkAddress(req, res, next) {
+
+    if (req.url.includes("%00")) {
+        throw new ApiError(400, "BAD_REQUEST", "The request is not valid.");
+    }
+
+    next();
+}
+
+
 /* ==================== Send the Error ==================== */
 
 function toApiError(error) {

@@ -101,7 +101,7 @@ function changeAccount(userId, change) {
 async function getValidItems(transaction, items) {
 
     const products = await transaction.product.findMany({
-        where: { id: { in: items.map(item => item.id) } }
+        where: { id: { in: items.map(item => item.id) }, status: "Active" }
     });
 
     return items.filter(function (item) {
@@ -154,7 +154,7 @@ export async function mergeCart(userId, guestItems) {
 
     await changeAccount(userId, async function (transaction) {
 
-        // A guest cart can be old: skip the products that were deleted
+        // A guest cart can be old: skip the products that were deleted or hidden
         for (const item of await getValidItems(transaction, guestItems)) {
             if (item.quantity > 0) {
                 await saveItem(transaction, userId, item, saved => saved + item.quantity);
@@ -171,9 +171,9 @@ export async function changeWishlist(userId, changes) {
 
     await changeAccount(userId, async function (transaction) {
 
-        // Skip the products that were deleted
+        // Skip the products that were deleted or hidden
         const products = await transaction.product.findMany({
-            where: { id: { in: getIds(1) } },
+            where: { id: { in: getIds(1) }, status: "Active" },
             select: { id: true }
         });
 

@@ -99,6 +99,26 @@ test("stops after 10 wrong passwords", async function () {
     expect(body.error.code).toBe("TOO_MANY_REQUESTS");
 });
 
+test("stops one address that tries many emails", async function () {
+
+    // An address of its own, so the other tests are not stopped
+    app.set("trust proxy", 1);
+
+    const tryEmail = number => request(app).post("/api/auth/login")
+        .set("X-Forwarded-For", "203.0.113.7")
+        .send({ email: `person${number}@example.com`, password: "wrong-password" });
+
+    try {
+        for (let i = 0; i < 30; i++) {
+            await tryEmail(i).expect(401);
+        }
+
+        await tryEmail(31).expect(429);
+    } finally {
+        app.set("trust proxy", 0);
+    }
+});
+
 test("the cookie is protected, and the database has only its hash", async function () {
 
     await createCustomer();
@@ -128,7 +148,13 @@ test("refuses changes that come from another website", async function () {
     const browser = await createCustomer();
 
     await browser.post("/api/auth/logout").set("Sec-Fetch-Site", "cross-site").expect(403);
+    // Old browsers send only the address of the website
+    await browser.post("/api/auth/logout").set("Origin", "https://example.com").expect(403);
+    await browser.post("/api/auth/logout").set("Origin", "null").expect(403);
     await browser.get("/api/account").expect(200);
+
+    await browser.post("/api/auth/logout")
+        .set("Host", "store.example.com").set("Origin", "https://store.example.com").expect(204);
 });
 
 

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { validate } from "../errors.js";
+import { orderLimit } from "../limits.js";
 import { cancelMyOrder, getUserOrders, orderSchema, placeOrder } from "../orders.js";
 import { deleteReview, getReviews, reviewSchema, saveReview } from "../reviews.js";
 import { requireUser } from "../sessions.js";
@@ -13,7 +14,7 @@ ordersRouter.get("/orders", requireUser, async function (req, res) {
     res.json({ orders: await getUserOrders(req.user.id) });
 });
 
-ordersRouter.post("/orders", requireUser, async function (req, res) {
+ordersRouter.post("/orders", requireUser, orderLimit, async function (req, res) {
     const order = await placeOrder(req.user.id, validate(orderSchema, req.body));
 
     res.status(201).json({ order });

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { validate } from "../errors.js";
-import { loginLimit, passwordLimit, registerLimit } from "../limits.js";
+import { loginAddressLimit, loginLimit, passwordLimit, registerLimit } from "../limits.js";
 import { endOtherSessions, endSession, requireUser, startSession } from "../sessions.js";
 import {
     changePassword, changePasswordSchema, checkLogin, createUser, formatUser,
@@ -18,7 +18,7 @@ accountRouter.post("/auth/register", registerLimit, async function (req, res) {
     res.status(201).json({ user: formatUser(user) });
 });
 
-accountRouter.post("/auth/login", loginLimit, async function (req, res) {
+accountRouter.post("/auth/login", loginAddressLimit, loginLimit, async function (req, res) {
     const user = await checkLogin(validate(loginSchema, req.body));
 
     await endSession(req, res);

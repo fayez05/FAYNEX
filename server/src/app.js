@@ -8,7 +8,8 @@ import express from "express";
 import helmet from "helmet";
 import { config, isProduction } from "./config.js";
 import { db } from "./db.js";
-import { ApiError, handleErrors } from "./errors.js";
+import { ApiError, checkAddress, checkJsonValue, handleErrors } from "./errors.js";
+import { clearAfterChange } from "./public-data.js";
 import { accountRouter } from "./routes/account.js";
 import { adminRouter } from "./routes/admin.js";
 import { cartRouter } from "./routes/cart.js";
@@ -37,7 +38,7 @@ app.use(helmet({
     strictTransportSecurity: isProduction
 }));
 
-app.use(express.json());
+app.use(express.json({ reviver: checkJsonValue }));
 app.use(cookieParser());
 
 
@@ -49,7 +50,7 @@ app.get("/api/health", async function (req, res) {
     res.json({ status: "ok" });
 });
 
-app.use("/api", refuseOtherWebsites, loadUser);
+app.use("/api", checkAddress, refuseOtherWebsites, clearAfterChange, loadUser);
 app.use("/api", productsRouter);
 app.use("/api", accountRouter);
 app.use("/api", cartRouter);

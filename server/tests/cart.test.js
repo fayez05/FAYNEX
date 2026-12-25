@@ -110,6 +110,21 @@ test("a product with options that are not sold anymore can be removed", async fu
     expect(await db.cartItem.count()).toBe(1);
 });
 
+test("a hidden product cannot be added", async function () {
+
+    const browser = await createCustomer();
+
+    await db.product.update({ where: { id: watch.id }, data: { status: "Hidden" } });
+
+    await browser.patch("/api/cart").send({ items: [watch] }).expect(400);
+
+    const cart = await browser.post("/api/cart/merge").send({ items: [watch] }).expect(200);
+    const wishlist = await browser.patch("/api/wishlist").send({ products: [{ id: watch.id, quantity: 1 }] }).expect(200);
+
+    expect(cart.body.items).toEqual([]);
+    expect(wishlist.body.products).toEqual([]);
+});
+
 test("saving from many pages at the same time never breaks the cart", async function () {
 
     const browser = await createCustomer();
