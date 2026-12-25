@@ -1,0 +1,41 @@
+# Runs the store on your computer: docker compose up --build
+# Then open http://localhost:3000
+
+name: faynex
+
+services:
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: faynex
+      POSTGRES_PASSWORD: faynex
+      POSTGRES_DB: faynex
+    ports:
+      # Only this computer can connect
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - database-data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U faynex
+      interval: 2s
+      retries: 15
+
+  server:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://faynex:faynex@database:5432/faynex
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      # Changes in the website appear after a refresh
+      - ./css:/app/css:ro
+      - ./js:/app/js:ro
+      - ./images:/app/images:ro
+      - ./pages:/app/pages:ro
+      - ./dashboard:/app/dashboard:ro
+
+volumes:
+  database-data:

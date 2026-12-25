@@ -201,7 +201,7 @@ const FAYNEX_PRODUCTS = [
    2. CATEGORIES LIST
 ============================== */
 
-const FAYNEX_CATEGORIES = [
+const DEFAULT_CATEGORIES = [
     { id: "smartphones", name: "Smartphones", icon: "fa-mobile-screen" },
     { id: "laptops", name: "Laptops", icon: "fa-laptop" },
     { id: "tvs", name: "TVs", icon: "fa-tv" },
@@ -209,6 +209,9 @@ const FAYNEX_CATEGORIES = [
     { id: "accessories", name: "Accessories", icon: "fa-headphones" },
     { id: "gaming", name: "Gaming", icon: "fa-gamepad" }
 ];
+
+// The server sends its own categories
+const FAYNEX_CATEGORIES = SERVER_DATA?.categories ?? DEFAULT_CATEGORIES;
 
 // Get a category name from its id
 function getCategoryName(categoryId) {
@@ -225,6 +228,7 @@ function getCategoryName(categoryId) {
    The admin can change products, so the list is saved
    in localStorage ("faynexProducts"). The first time,
    it starts from FAYNEX_PRODUCTS above.
+   With the server, the products come from the database.
 ============================== */
 
 // Add the admin fields to a product
@@ -248,6 +252,10 @@ const PRODUCTS_DATA_VERSION = "2";
 
 // Get all products (saved list or the default list)
 function getStoreProducts() {
+
+    if (SERVER_DATA) {
+        return SERVER_DATA.products;
+    }
 
     const defaultProducts = FAYNEX_PRODUCTS.map(completeProductData);
 

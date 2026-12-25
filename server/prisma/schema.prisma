@@ -1,0 +1,49 @@
+// Database tables. After a change here, create a migration:
+// npx prisma migrate dev --name <what-changed>
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Category {
+  id       String    @id
+  name     String
+  icon     String
+  position Int
+  products Product[]
+}
+
+model Product {
+  id            String        @id
+  name          String
+  description   String
+  category      Category      @relation(fields: [categoryId], references: [id])
+  categoryId    String
+  brand         String        @default("")
+  sku           String        @unique
+  // Money is Decimal, because Float loses fils when adding
+  price         Decimal       @db.Decimal(10, 2)
+  originalPrice Decimal?      @db.Decimal(10, 2)
+  discount      Int           @default(0)
+  stock         Int           @default(0)
+  status        ProductStatus @default(Active)
+  image         String
+  features      String[]
+  // [{ "name": "Black", "image": "file.jpg" }]
+  colors        Json          @default("[]")
+  // [{ "size": "256GB", "price": 1099 }]
+  storage       Json          @default("[]")
+  position      Int           @default(autoincrement())
+  createdAt     DateTime      @default(now())
+
+  @@index([categoryId])
+}
+
+enum ProductStatus {
+  Active
+  Hidden
+}

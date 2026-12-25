@@ -27,11 +27,17 @@ export async function startCoverage(page) {
 
     const files = {};
 
-    // Give the browser a copy of each script that counts its lines
-    await page.route(/\/js\/[\w-]+\.js/, function (route) {
+    // Give the browser a copy of each script that counts its lines.
+    // The server writes server-data.js itself, so it stays as it is.
+    await page.route(/\/js\/(?!server-data)[\w-]+\.js/, function (route) {
 
         const filePath = path.resolve(new URL(route.request().url()).pathname.slice(1));
-        const instrumenter = createInstrumenter({ esModules: false });
+        const instrumenter = createInstrumenter({
+            esModules: false,
+            // The server does not allow the default way (eval)
+            coverageGlobalScope: "window",
+            coverageGlobalScopeFunc: false
+        });
         const body = instrumenter.instrumentSync(readFileSync(filePath, "utf8"), filePath);
 
         files[filePath] = instrumenter.lastFileCoverage();
@@ -63,12 +69,19 @@ export async function startCoverage(page) {
 
 export async function saveCoverage(page, files) {
 
+    // The test did not open the website
+    if (page.url() === "about:blank") {
+        return;
+    }
+
     const visitedPages = await page.evaluate(function () {
         return [
             ...JSON.parse(sessionStorage.getItem("testCoverage") || "[]"),
             window.__coverage__ || {}
         ];
     });
+
+    mkdirSync(RESULTS_FOLDER, { recursive: true });
 
     visitedPages.forEach(function (counts) {
 

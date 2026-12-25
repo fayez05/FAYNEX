@@ -1,6 +1,6 @@
 # FAYNEX
 
-An online electronics store with a customer website and an admin dashboard, built with HTML, CSS, and vanilla JavaScript.
+An online electronics store with a customer website and an admin dashboard, built with HTML, CSS, and vanilla JavaScript, with a Node.js and PostgreSQL back end in progress.
 
 **[View the live demo](https://fayez05.github.io/FAYNEX/)** · **[Open the dashboard](https://fayez05.github.io/FAYNEX/dashboard/dashboard.html)**
 
@@ -10,7 +10,10 @@ An online electronics store with a customer website and an admin dashboard, buil
 
 FAYNEX covers the full shopping journey: browse products, choose a color and storage size, add to the cart, check out, and follow the order. The dashboard shows the other side of the store, where products, orders, and customers are managed.
 
-This version is the front end only. There is no server yet, so all data is saved in the browser with `localStorage`. Changes made in the dashboard appear in the store in the same browser.
+The store works in two ways:
+
+- **Demo:** the [live demo](https://fayez05.github.io/FAYNEX/) has no server, so all data is saved in the browser with `localStorage`.
+- **With the server:** the data comes from a PostgreSQL database. Products are done, and the other parts are being moved one by one.
 
 ## Features
 
@@ -52,6 +55,7 @@ All pages work on desktop, tablet, and mobile.
 - Vanilla JavaScript, with no frameworks or libraries
 - Custom elements for the shared navbar and footer
 - Web Crypto API to hash passwords before saving them
+- Node.js, Express, PostgreSQL, Prisma, and Zod for the back end
 - Font Awesome for icons
 - GitHub Pages for hosting
 
@@ -71,7 +75,46 @@ This is a demo: no real payments are made. Please do not use a real password or 
 git clone https://github.com/fayez05/FAYNEX.git
 ```
 
+### Demo, without the server
+
 Open the folder in VS Code and start `index.html` with the Live Server extension. There is nothing to install or build.
+
+### With the server and database
+
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/). Run this in the project folder, then open http://localhost:3000:
+
+```bash
+docker compose up --build
+```
+
+The first start creates the database and fills it with the products. The data stays after a restart. Press `Ctrl+C` to stop.
+
+### API
+
+| Route | Sends |
+| --- | --- |
+| `GET /api/products` | All visible products |
+| `GET /api/products/:id` | One product |
+| `GET /api/categories` | The categories |
+| `GET /api/health` | If the server and database work |
+
+Every error has the same shape: `{ "error": { "code": "NOT_FOUND", "message": "..." } }`
+
+### Tests
+
+```bash
+npm ci
+npx playwright install chromium
+npm test
+```
+
+The server tests also need `npm ci` inside `server`, and a test database:
+
+```bash
+docker run --rm -d --name faynex-test-db -p 5434:5432 -e POSTGRES_USER=faynex -e POSTGRES_PASSWORD=faynex -e POSTGRES_DB=faynex_test postgres:16
+npm test --prefix server
+npm run test:server
+```
 
 ## Project structure
 
@@ -90,12 +133,16 @@ FAYNEX/
 │   ├── components.js  Navbar and footer
 │   └── admin.js       Shared dashboard code
 ├── images/            Product and site images
+├── server/            API and database
+│   ├── prisma/        Tables, migrations, and default data
+│   ├── src/           Express app
+│   └── tests/         API tests
+├── tests/             Browser tests
 └── docs/              Screenshots
 ```
 
 ## Next steps
 
-- Add a back end with a database
 - Move accounts and login to the server
 - Add an admin login to protect the dashboard
 

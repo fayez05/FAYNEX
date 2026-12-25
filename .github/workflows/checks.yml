@@ -47,3 +47,47 @@ jobs:
             playwright-report/
             coverage/
           retention-days: 7
+
+  server:
+    name: Server tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A new empty database for every run, deleted at the end
+    services:
+      database:
+        image: postgres:16
+        env:
+          POSTGRES_USER: faynex
+          POSTGRES_PASSWORD: faynex
+          POSTGRES_DB: faynex_test
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U faynex"
+          --health-interval 2s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: server
+      - name: Test the API
+        run: npm test
+        working-directory: server
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Test the website with the server
+        run: npm run test:server
+      - name: Save the report if a check fails
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: server-report
+          path: playwright-report/
+          retention-days: 7

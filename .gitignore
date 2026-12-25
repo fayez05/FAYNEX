@@ -1,5 +1,7 @@
 node_modules/
 test-results/
+test-results-server/
 playwright-report/
 .nyc_output/
 coverage/
+.env
