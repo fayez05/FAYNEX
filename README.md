@@ -144,6 +144,25 @@ npm test --prefix server
 npm run test:server
 ```
 
+## Deployment
+
+GitHub Pages can only host the demo. The store with the server is ready for [Render](https://render.com) (server) and [Neon](https://neon.com) (database), and both have a free plan. The settings are in `render.yaml`.
+
+1. Create a project in Neon, turn off **Connection pooling** in the **Connect** window, and copy the connection string.
+2. In Render, choose **New > Blueprint** and connect this repository.
+3. Render asks for the values that must stay secret:
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | The connection string from Neon |
+| `ADMIN_EMAIL` | The email of the first admin |
+| `ADMIN_PASSWORD` | A strong password of 12 characters or more |
+
+4. The first start creates the tables, products, and admin account. After that, delete `ADMIN_EMAIL` and `ADMIN_PASSWORD` from Render.
+5. Log in as the admin and open `/api/admin/my-address`. If it is not your own IP address, change `TRUST_PROXY`.
+
+Render updates the store after every merge into `main`, when the checks pass. On the free plan, the server sleeps after 15 minutes without visitors, so the next visit takes longer.
+
 ## Project structure
 
 ```

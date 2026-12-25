@@ -22,6 +22,11 @@ adminRouter.get("/dashboard", async function (req, res) {
     res.json(await getDashboardData());
 });
 
+// To check TRUST_PROXY on a new host: this must be your own address
+adminRouter.get("/my-address", function (req, res) {
+    res.json({ address: req.ip });
+});
+
 adminRouter.get("/audit-log", async function (req, res) {
     res.json({ logs: await getAuditLog() });
 });
