@@ -41,6 +41,8 @@ model Product {
   createdAt     DateTime      @default(now())
   cartItems     CartItem[]
   wishlistItems WishlistItem[]
+  orderItems    OrderItem[]
+  reviews       Review[]
 
   @@index([categoryId])
 }
@@ -63,6 +65,8 @@ model User {
   sessions     Session[]
   cart         CartItem[]
   wishlist     WishlistItem[]
+  orders       Order[]
+  reviews      Review[]
 }
 
 enum UserRole {
@@ -104,4 +108,85 @@ model WishlistItem {
   createdAt DateTime @default(now())
 
   @@id([userId, productId])
+}
+
+model Order {
+  // Shown to the customer as FYN-1, FYN-2, ...
+  id            Int           @id @default(autoincrement())
+  // An account with orders cannot be deleted
+  user          User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  userId        String
+  status        OrderStatus   @default(Pending)
+  paymentMethod PaymentMethod
+
+  firstName     String
+  lastName      String
+  email         String
+  phone         String
+  country       String
+  governorate   String
+  streetAddress String
+  apartment     String        @default("")
+  zipCode       String        @default("")
+
+  coupon        String        @default("")
+  subtotal      Decimal       @db.Decimal(10, 2)
+  discount      Decimal       @db.Decimal(10, 2)
+  shipping      Decimal       @db.Decimal(10, 2)
+  tax           Decimal       @db.Decimal(10, 2)
+  total         Decimal       @db.Decimal(10, 2)
+
+  createdAt     DateTime      @default(now())
+  cancelledAt   DateTime?
+  items         OrderItem[]
+
+  @@index([userId])
+}
+
+enum OrderStatus {
+  Pending
+  Processing
+  Shipped
+  Delivered
+  Cancelled
+}
+
+enum PaymentMethod {
+  Card
+  CashOnDelivery
+}
+
+// A copy of the product at the time of the order, so a later
+// change of the price does not change old orders
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   Int
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productId String?
+  name      String
+  image     String
+  color     String   @default("")
+  storage   String   @default("")
+  price     Decimal  @db.Decimal(10, 2)
+  quantity  Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+// One review for each customer and product
+model Review {
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+  rating    Int
+  comment   String
+  // The customer bought this product
+  verified  Boolean
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, productId])
+  @@index([productId])
 }

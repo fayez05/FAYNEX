@@ -8,7 +8,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import express, { Router } from "express";
 import { getCart, getWishlist } from "../cart.js";
+import { getUserOrders } from "../orders.js";
 import { getCategories, getProducts } from "../products.js";
+import { getReviews } from "../reviews.js";
 import { loadUser } from "../sessions.js";
 import { formatUser } from "../users.js";
 
@@ -25,14 +27,16 @@ export const websiteRouter = Router();
 
 async function getServerData({ user }) {
 
-    const [products, categories, cart, wishlist] = await Promise.all([
+    const [products, categories, reviews, cart, wishlist, orders] = await Promise.all([
         getProducts(),
         getCategories(),
+        getReviews(),
         user ? getCart(user.id) : [],
-        user ? getWishlist(user.id) : []
+        user ? getWishlist(user.id) : [],
+        user ? getUserOrders(user.id) : []
     ]);
 
-    return { products, categories, user: user && formatUser(user), cart, wishlist };
+    return { products, categories, reviews, user: user && formatUser(user), cart, wishlist, orders };
 }
 
 // This replaces the empty js/server-data.js file. The pages load it before
@@ -46,7 +50,10 @@ websiteRouter.get("/js/server-data.js", async function (req, res) {
         data = await getServerData(req);
     } catch (error) {
         console.error(error);
-        data = { products: [], categories: [], user: null, cart: [], wishlist: [], isUnavailable: true };
+        data = {
+            products: [], categories: [], reviews: [], user: null,
+            cart: [], wishlist: [], orders: [], isUnavailable: true
+        };
     }
 
     // "<" is escaped, so the data can never close a <script> tag

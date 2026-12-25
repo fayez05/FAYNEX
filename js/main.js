@@ -841,6 +841,10 @@ async function logoutUser() {
 
 // Get all saved orders
 function getAllOrders() {
+
+    if (SERVER_DATA) {
+        return SERVER_DATA.orders;
+    }
     try {
         const orders = JSON.parse(localStorage.getItem("faynexOrders") || "[]");
         return Array.isArray(orders) ? orders : [];
@@ -956,6 +960,24 @@ const STORE_CURRENCY = "JOD";
 
 // Jordan general sales tax (16%), used by Cart and Checkout
 const STORE_TAX_RATE = 0.16;
+
+// The same steps as server/src/prices.js: whole numbers (1 JOD = 100),
+// so the total on the page is exactly the total of the order
+function getOrderTotals(subtotal, coupon) {
+
+    const subtotalCents = Math.round(subtotal * 100);
+    const discountCents = coupon === "FAYNEX10" ? Math.round(subtotalCents * 10 / 100) : 0;
+    const taxCents = Math.round((subtotalCents - discountCents) * STORE_TAX_RATE);
+    const shippingCents = 0;
+
+    return {
+        subtotal: subtotalCents / 100,
+        discount: discountCents / 100,
+        shipping: shippingCents / 100,
+        tax: taxCents / 100,
+        total: (subtotalCents - discountCents + taxCents + shippingCents) / 100
+    };
+}
 
 // formatCurrency(1099) -> "1,099.00 JOD"
 // formatCurrency(1099, 0) -> "1,099 JOD"

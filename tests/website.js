@@ -14,7 +14,17 @@ export function skipIcons(browser) {
     });
 }
 
+// With the server, every test starts from the default data
+const resetData = process.env.WITH_SERVER
+    ? (await import("../server/tests/reset-database.js")).resetDatabase
+    : function () {};
+
 const test = base.extend({
+
+    cleanData: [async function ({}, use) {
+        await resetData();
+        await use();
+    }, { auto: true }],
 
     page: async function ({ page, baseURL }, use) {
 
