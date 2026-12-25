@@ -39,6 +39,8 @@ model Product {
   storage       Json          @default("[]")
   position      Int           @default(autoincrement())
   createdAt     DateTime      @default(now())
+  cartItems     CartItem[]
+  wishlistItems WishlistItem[]
 
   @@index([categoryId])
 }
@@ -59,6 +61,8 @@ model User {
   role         UserRole  @default(Customer)
   createdAt    DateTime  @default(now())
   sessions     Session[]
+  cart         CartItem[]
+  wishlist     WishlistItem[]
 }
 
 enum UserRole {
@@ -75,4 +79,29 @@ model Session {
   expiresAt DateTime
 
   @@index([userId])
+}
+
+// Names and prices are not saved here: they come from the product
+model CartItem {
+  id        Int     @id @default(autoincrement())
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+  // Empty when the product has no colors or storage sizes
+  color     String  @default("")
+  storage   String  @default("")
+  quantity  Int
+
+  @@unique([userId, productId, color, storage])
+}
+
+model WishlistItem {
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+  createdAt DateTime @default(now())
+
+  @@id([userId, productId])
 }

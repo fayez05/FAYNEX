@@ -13,7 +13,7 @@ FAYNEX covers the full shopping journey: browse products, choose a color and sto
 The store works in two ways:
 
 - **Demo:** the [live demo](https://fayez05.github.io/FAYNEX/) has no server, so all data is saved in the browser with `localStorage`.
-- **With the server:** the data comes from a PostgreSQL database. Products and accounts are done, and the other parts are being moved one by one.
+- **With the server:** the data comes from a PostgreSQL database. Products, accounts, carts, and wishlists are done, and the other parts are being moved one by one.
 
 ## Features
 
@@ -101,6 +101,9 @@ The first start creates the database and fills it with the products. The data st
 | `POST /api/auth/login`, `POST /api/auth/logout` | Starts or ends the session cookie |
 | `GET /api/account`, `PUT /api/account` | The account of the logged in customer |
 | `PUT /api/account/password` | Changes the password |
+| `GET /api/cart`, `PATCH /api/cart` | The cart of the logged in customer |
+| `POST /api/cart/merge` | Adds the guest cart after login |
+| `GET /api/wishlist`, `PATCH /api/wishlist` | The wishlist of the logged in customer |
 
 Every error has the same shape: `{ "error": { "code": "NOT_FOUND", "message": "..." } }`
 

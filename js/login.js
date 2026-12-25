@@ -112,6 +112,10 @@ if (loginForm) {
                     });
 
                     setCurrentUser(user);
+
+                    // A problem with the cart must not stop the login
+                    await moveGuestCartToAccount().catch(console.warn);
+
                     openPageAfterLogin();
                 } catch (error) {
                     loginPassword.value = "";

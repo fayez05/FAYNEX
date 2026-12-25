@@ -54,9 +54,7 @@ function renderCheckout() {
         return;
     }
 
-    const cart = JSON.parse(
-        localStorage.getItem("faynexCart") || "[]"
-    );
+    const cart = getCart();
 
     checkoutItems.innerHTML = "";
 
@@ -247,9 +245,7 @@ if (checkoutForm) {
 
         /* Get Current Cart */
 
-        const cart = JSON.parse(
-            localStorage.getItem("faynexCart") || "[]"
-        );
+        const cart = getCart();
 
 
         /* Check Stock (products.js) */
@@ -509,7 +505,7 @@ if (checkoutForm) {
 
         /* Clear Cart and Coupon */
 
-        localStorage.removeItem("faynexCart");
+        saveCart([]);
         localStorage.removeItem("faynexCoupon");
 
 
@@ -742,4 +738,7 @@ function fillCheckoutUserData() {
 ============================== */
 
 renderCheckout();
+
+// Products from another page or device arrived (main.js)
+document.addEventListener("faynex:cart-changed", renderCheckout);
 fillCheckoutUserData();

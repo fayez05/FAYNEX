@@ -10,6 +10,7 @@ import { isProduction } from "./config.js";
 import { db } from "./db.js";
 import { ApiError, handleErrors } from "./errors.js";
 import { accountRouter } from "./routes/account.js";
+import { cartRouter } from "./routes/cart.js";
 import { productsRouter } from "./routes/products.js";
 import { getNotFoundScriptHash, websiteRouter } from "./routes/website.js";
 import { loadUser, refuseOtherWebsites } from "./sessions.js";
@@ -45,6 +46,7 @@ app.get("/api/health", async function (req, res) {
 app.use("/api", refuseOtherWebsites, loadUser);
 app.use("/api", productsRouter);
 app.use("/api", accountRouter);
+app.use("/api", cartRouter);
 
 app.use("/api", function () {
     throw new ApiError(404, "NOT_FOUND", "This API route does not exist.");
