@@ -456,6 +456,10 @@ body.order-modal-open {
     font-size: 18px;
 }
 
+.order-price-row.included-tax {
+    margin: 10px 0 0;
+}
+
 .order-price-total strong:last-child {
     color: var(--primary);
 }

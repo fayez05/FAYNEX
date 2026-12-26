@@ -555,7 +555,7 @@ function createProductCard(product, detailsPath, imagesPath) {
 
     const price = document.createElement("p");
     price.className = "price";
-    price.textContent = formatCurrency(product.price, 0);
+    price.textContent = formatCurrency(addTax(product.price));
 
 
     /* Buttons */

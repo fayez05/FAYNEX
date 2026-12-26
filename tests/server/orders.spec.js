@@ -1,5 +1,5 @@
 import { test, expect, openNewDevice } from "./database.js";
-import { calculateTotals } from "../../server/src/prices.js";
+import { addTax, calculateTotals } from "../../server/src/prices.js";
 import { fillAddress, placeOrder, registerAndLogIn } from "../customer.js";
 
 const watchId = "apple-watch-ultra";
@@ -44,6 +44,8 @@ test("the page and the server calculate the same totals", async function ({ page
 
     // Prices with fils and a coupon are the hard ones to round
     const prices = Array.from({ length: 3000 }, (_, index) => (index * 7 + 1) / 100);
+
+    expect(await page.evaluate(prices => prices.map(window.addTax), prices)).toEqual(prices.map(addTax));
 
     for (const coupon of ["", "FAYNEX10"]) {
         const totals = await page.evaluate(function ([prices, coupon]) {

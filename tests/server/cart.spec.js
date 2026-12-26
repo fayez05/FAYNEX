@@ -70,7 +70,7 @@ test("a change is not lost when the customer leaves the page fast", async functi
     await page.goto("/pages/product-details.html?id=playstation-6");
     await page.locator(".buy-btn").click();
     await expect(page).toHaveURL(/checkout\.html/);
-    await expect(page.locator("#checkout-subtotal")).toHaveText("1,198.00 JOD");
+    await expect(page.locator("#checkout-subtotal")).toHaveText("1,389.68 JOD");
     await expect.poll(() => database.cartItem.count()).toBe(2);
 });
 
@@ -107,7 +107,7 @@ test("the cart and checkout pages show what the other tab added", async function
     const checkoutTab = await page.context().newPage();
 
     await checkoutTab.goto(new URL("/pages/checkout.html", page.url()).href);
-    await expect(checkoutTab.locator("#checkout-subtotal")).toHaveText("649.00 JOD");
+    await expect(checkoutTab.locator("#checkout-subtotal")).toHaveText("752.84 JOD");
     await page.goto("/pages/cart.html");
 
     // Another device adds a product
@@ -117,11 +117,11 @@ test("the cart and checkout pages show what the other tab added", async function
 
     // 2 x 649 + 549
     await page.getByLabel("Increase quantity").first().click();
-    await expect(page.locator("#cart-subtotal")).toHaveText("1,847.00 JOD");
+    await expect(page.locator("#cart-subtotal")).toHaveText("2,142.52 JOD");
 
     // 3 x 649 + 549
     await checkoutTab.evaluate("saveCart([{ ...getCart()[0], quantity: 3 }])");
-    await expect(checkoutTab.locator("#checkout-subtotal")).toHaveText("2,496.00 JOD");
+    await expect(checkoutTab.locator("#checkout-subtotal")).toHaveText("2,895.36 JOD");
 });
 
 test("a product the store refuses does not stay in the cart", async function ({ page, database }) {

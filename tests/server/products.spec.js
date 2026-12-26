@@ -17,7 +17,7 @@ test("the pages show the products of the database", async function ({ page }) {
 
     const card = page.locator(".product-card").filter({ hasText: "Apple Watch From Database" });
 
-    await expect(card.locator(".price")).toHaveText("500 JOD");
+    await expect(card.locator(".price")).toHaveText("580.00 JOD");
     await card.locator("h3 a").click();
     await expect(page.locator(".product-right h1")).toHaveText("Apple Watch From Database");
 });

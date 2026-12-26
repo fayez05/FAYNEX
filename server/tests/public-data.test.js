@@ -69,7 +69,7 @@ test("an order and a review show at once", async function () {
         customer: { firstName: "Ahmad", lastName: "Test", email: "test@example.com", phone: "0791234567" },
         shippingAddress: { country: "Jordan", governorate: "Amman", streetAddress: "Street 1" },
         paymentMethod: "CashOnDelivery",
-        expectedSubtotal: price
+        expectedSubtotal: Number((price * 1.16).toFixed(2))
     }).expect(201);
 
     expect((await getWatch()).stock).toBe(stock - 1);

@@ -12,6 +12,7 @@ test("the admin adds, edits, and deletes a product", async function ({ page }) {
     await page.locator("#product-category").selectOption("smartphones");
     await page.locator("#product-price").fill("200");
     await page.locator("#product-discount").fill("10");
+    await expect(page.locator("#product-price-note")).toContainText("208.80 JOD");
     await page.locator("#product-stock").fill("5");
     await page.locator("#product-description").fill("A phone for the test.");
     await page.getByLabel("Black").check();
@@ -22,7 +23,7 @@ test("the admin adds, edits, and deletes a product", async function ({ page }) {
     await expect(page).toHaveURL(/products\.html/);
 
     await page.goto("/pages/product-details.html?id=test-phone");
-    await expect(page.locator(".product-right .price")).toHaveText("180 JOD");
+    await expect(page.locator(".product-right .price")).toHaveText("208.80 JOD");
 
 
     /* Edit */
@@ -106,9 +107,9 @@ test("a new price also moves the prices of the storage sizes", async function ({
     await expect(page).toHaveURL(/products\.html/);
 
     await page.goto("/pages/product-details.html?id=samsung-galaxy-s26");
-    await expect(page.locator(".product-right .price")).toHaveText("599 JOD");
+    await expect(page.locator(".product-right .price")).toHaveText("694.84 JOD");
     await page.getByRole("button", { name: "512GB" }).click();
-    await expect(page.locator(".product-right .price")).toHaveText("689 JOD");
+    await expect(page.locator(".product-right .price")).toHaveText("799.24 JOD");
 });
 
 

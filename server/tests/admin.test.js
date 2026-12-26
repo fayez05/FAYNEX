@@ -31,7 +31,7 @@ async function placeOrder() {
         customer,
         shippingAddress: { country: "Jordan", governorate: "Amman", streetAddress: "Street 1" },
         paymentMethod: "CashOnDelivery",
-        expectedSubtotal: 1298
+        expectedSubtotal: 1505.68
     }).expect(201);
 }
 

@@ -60,11 +60,12 @@ function updateCheckoutButton() {
    4. PRICE HELPERS
 ============================== */
 
+// The cart has the price without tax, and the page shows it with tax
 function getPriceValue(price) {
 
-    return Number(
+    return addTax(Number(
         String(price).replace(/[^0-9.-]/g, "")
-    ) || 0;
+    ) || 0);
 
 }
 

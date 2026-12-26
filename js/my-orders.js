@@ -507,14 +507,14 @@ function showOrderDetails(order) {
                 <span>${shipping === 0 ? "Free" : escapeOrderHTML(formatOrderPrice(shipping))}</span>
             </div>
 
-            <div class="order-price-row">
-                <span>Tax</span>
-                <span>${escapeOrderHTML(formatOrderPrice(tax))}</span>
-            </div>
-
             <div class="order-price-row order-price-total">
                 <strong>Total</strong>
                 <strong>${escapeOrderHTML(formatOrderPrice(total))}</strong>
+            </div>
+
+            <div class="order-price-row included-tax">
+                <span>Includes Tax</span>
+                <span>${escapeOrderHTML(formatOrderPrice(tax))}</span>
             </div>
 
         </section>
