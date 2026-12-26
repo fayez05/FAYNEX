@@ -62,6 +62,12 @@ function renderProductDetails(product) {
     renderColorOptions(product);
     renderStorageOptions(product);
 
+    // An admin only looks at the page, and cannot buy
+    if (getCurrentUser()?.isAdmin) {
+        document.querySelector(".quantity-box").hidden = true;
+        document.querySelector(".product-actions").hidden = true;
+    }
+
     // Out of stock: the product can't be bought
     if (Number(product.stock) <= 0) {
 
@@ -531,9 +537,11 @@ function renderReviewForm() {
     const reviewForm = document.getElementById("review-form");
 
     document.getElementById("review-login-note").hidden = Boolean(currentUser);
-    reviewForm.hidden = !currentUser;
 
-    if (!currentUser) {
+    // An admin cannot review the products of the store
+    reviewForm.hidden = !currentUser || currentUser.isAdmin === true;
+
+    if (reviewForm.hidden) {
         return;
     }
 

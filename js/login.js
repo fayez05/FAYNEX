@@ -82,10 +82,10 @@ document.addEventListener("DOMContentLoaded", function () {
 ============================== */
 
 function openPageAfterLogin() {
-    if (isCheckoutLogin) {
-        window.location.href = "checkout.html";
-    } else if (getCurrentUser()?.isAdmin) {
+    if (getCurrentUser()?.isAdmin) {
         window.location.href = "../dashboard/dashboard.html";
+    } else if (isCheckoutLogin) {
+        window.location.href = "checkout.html";
     } else {
         window.location.href = "../index.html";
     }
@@ -122,8 +122,11 @@ if (loginForm) {
 
                     setCurrentUser(user);
 
-                    // A problem with the cart must not stop the login
-                    await moveGuestCartToAccount().catch(console.warn);
+                    // A problem with the cart must not stop the login.
+                    // An admin has no cart.
+                    if (!user.isAdmin) {
+                        await moveGuestCartToAccount().catch(console.warn);
+                    }
 
                     openPageAfterLogin();
                 } catch (error) {

@@ -1,5 +1,5 @@
 import { test, expect } from "./website.js";
-import { createCustomerWithOrder, getStock, logInAsCustomer, openDashboard } from "./customer.js";
+import { createCustomerWithOrder, getStock, leaveDashboard, logInAsCustomer, openDashboard } from "./customer.js";
 
 /* ==================== Products ==================== */
 
@@ -37,6 +37,7 @@ test("the admin adds, edits, and deletes a product", async function ({ page }) {
     await page.locator("#product-form .save-btn").click();
     await expect(page).toHaveURL(/products\.html/);
 
+    await leaveDashboard(page);
     await page.goto("/pages/shop.html");
     await expect(page.locator(".product-card").first()).toBeVisible();
     await expect(page.getByText("Test Phone")).toHaveCount(0);
@@ -44,7 +45,7 @@ test("the admin adds, edits, and deletes a product", async function ({ page }) {
 
     /* Delete */
 
-    await page.goto("/dashboard/products.html");
+    await openDashboard(page, "products.html");
     await page.locator("#products-search").fill("Test Phone");
     await page.getByLabel("Delete Test Phone").click();
     await page.locator("#admin-modal").getByRole("button", { name: /delete/i }).click();
@@ -148,6 +149,7 @@ test("the store shows the new settings", async function ({ page }) {
     await page.locator("#settings-form [type=submit]").click();
     await expect(page.getByText("Your store settings have been saved.")).toBeVisible();
 
+    await leaveDashboard(page);
     await page.goto("/index.html");
     await expect(page.locator(".footer")).toContainText("Phone: 0790000000");
 });

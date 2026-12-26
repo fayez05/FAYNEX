@@ -67,6 +67,20 @@ websiteRouter.get("/js/server-data.js", async function (req, res) {
 
 /* ==================== Files ==================== */
 
+// The store is for customers. An admin who opens it goes to the dashboard.
+// The product page stays open, because the dashboard links to it.
+websiteRouter.get(["/", "/index.html", "/pages/:file"], async function (req, res, next) {
+
+    await loadUser(req);
+
+    if (req.user?.role === "Admin" && req.params.file !== "product-details.html") {
+        res.redirect("/dashboard/dashboard.html");
+        return;
+    }
+
+    next();
+});
+
 websiteRouter.get(["/", "/index.html"], function (req, res) {
     res.sendFile(path.join(WEBSITE_FOLDER, "index.html"));
 });

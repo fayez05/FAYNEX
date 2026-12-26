@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { test, expect } from "./database.js";
-import { createCustomerWithOrder, customer, logOut, openDashboard } from "../customer.js";
+import { addToCart, createCustomerWithOrder, customer, logOut, openDashboard } from "../customer.js";
 import { createFirstAdmin } from "../../server/src/users.js";
 
 /* ==================== Login ==================== */
@@ -21,6 +21,29 @@ test("only the admin can open the dashboard", async function ({ page }) {
     await logOut(page);
     await page.goto("/dashboard/orders.html");
     await expect(page).toHaveURL(/login\.html/);
+});
+
+
+test("an admin cannot shop", async function ({ page }) {
+
+    // The guest cart must not break the login of the admin
+    await addToCart(page);
+    await openDashboard(page, "dashboard.html");
+
+    for (const path of ["/", "/index.html", "/pages/shop.html", "/pages/cart.html", "/pages/login.html"]) {
+        await page.goto(path);
+        await expect(page).toHaveURL(/dashboard\/dashboard\.html/);
+    }
+
+    // The dashboard links to the product page, only to look at it
+    await page.goto("/pages/product-details.html?id=apple-watch-ultra");
+    await expect(page.locator(".product-right h1")).toHaveText("Apple Watch Ultra");
+    await expect(page.locator(".product-actions")).toBeHidden();
+    await expect(page.locator(".quantity-box")).toBeHidden();
+    await expect(page.locator("#review-form")).toBeHidden();
+
+    await page.locator(".navbar .logo a").click();
+    await expect(page).toHaveURL(/dashboard\/dashboard\.html/);
 });
 
 

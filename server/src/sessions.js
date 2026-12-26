@@ -101,6 +101,18 @@ export function requireUser(req, res, next) {
 }
 
 
+// The admin runs the store, and cannot buy or review its products
+export function requireCustomer(req, res, next) {
+    requireUser(req, res, function () {
+
+        if (req.user.role === "Admin") {
+            throw new ApiError(403, "CUSTOMERS_ONLY", "An admin account cannot shop or write reviews.");
+        }
+
+        next();
+    });
+}
+
 export function requireAdmin(req, res, next) {
     requireUser(req, res, function () {
 
