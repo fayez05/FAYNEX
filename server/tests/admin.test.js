@@ -279,3 +279,28 @@ test("the audit log keeps who changed what", async function () {
         { action: "order.status", target: "FYN-1", changes: { status: { from: "Pending", to: "Shipped" } } }
     ]);
 });
+
+
+/* ==================== Shopping ==================== */
+
+test("an admin cannot shop or write reviews", async function () {
+
+    const admin = await createAdmin();
+
+    const requests = [
+        admin.get("/api/cart"),
+        admin.patch("/api/cart").send({ items: [{ id: "apple-watch-ultra", quantity: 1 }] }),
+        admin.post("/api/cart/merge").send({ items: [{ id: "apple-watch-ultra", quantity: 1 }] }),
+        admin.patch("/api/wishlist").send({ products: [{ id: "apple-watch-ultra", quantity: 1 }] }),
+        admin.post("/api/orders").send({}),
+        admin.put("/api/products/apple-watch-ultra/review").send({ rating: 5, comment: "Very good" })
+    ];
+
+    for (const response of await Promise.all(requests)) {
+        expect(response.status).toBe(403);
+        expect(response.body.error.code).toBe("CUSTOMERS_ONLY");
+    }
+
+    expect(await db.cartItem.count()).toBe(0);
+    expect(await db.review.count()).toBe(0);
+});

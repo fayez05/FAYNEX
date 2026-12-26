@@ -104,6 +104,13 @@ export async function openDashboard(page, file) {
     await page.goto(`/dashboard/${file}`);
 }
 
+// An admin cannot open the store, so the dashboard tests leave the account first
+export async function leaveDashboard(page) {
+    if (process.env.WITH_SERVER) {
+        expect((await page.request.post("/api/auth/logout")).ok()).toBe(true);
+    }
+}
+
 export async function logInAsCustomer(page) {
     if (process.env.WITH_SERVER) {
         expect((await page.request.post("/api/auth/login", { data: customer })).ok()).toBe(true);

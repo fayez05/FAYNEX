@@ -309,6 +309,14 @@
 }
 
 
+/* An admin only looks at the product */
+.quantity-box[hidden],
+.product-actions[hidden]{
+
+    display: none;
+
+}
+
 .quantity-box button{
 
     width: 40px;

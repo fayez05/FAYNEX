@@ -38,6 +38,7 @@ The store works in two ways:
 - Customers and newsletter subscribers
 - Reports with a sales chart and top selling products
 - Store settings
+- A separate admin account that cannot shop or write reviews
 
 All pages work on desktop, tablet, and mobile.
 
