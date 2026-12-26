@@ -75,10 +75,3 @@ export async function getProduct(id) {
 
     return formatProduct(product);
 }
-
-export function getCategories() {
-    return db.category.findMany({
-        select: { id: true, name: true, icon: true },
-        orderBy: { position: "asc" }
-    });
-}

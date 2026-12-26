@@ -620,6 +620,20 @@
     color:#fff;
 }
 
+/* A form inside the modal */
+.modal-form{
+    display:grid;
+    gap:18px;
+}
+
+.modal-form select{
+    padding:14px 18px;
+    border:1px solid #E5E7EB;
+    border-radius:12px;
+    background:#fff;
+    font-size:15px;
+}
+
 .details-list a{
     color:var(--primary);
 }

@@ -1,8 +1,8 @@
 
 /* ==================================================
    FAYNEX - ADMIN CATEGORIES
-   The store has fixed categories (FAYNEX_CATEGORIES
-   in products.js). This page shows their numbers.
+   Shows the categories with their numbers,
+   and adds or deletes them.
 ================================================== */
 
 
@@ -23,7 +23,7 @@ function getCategoriesData() {
     const products = getStoreProducts();
     const orders = getAllOrders();
 
-    return FAYNEX_CATEGORIES.map(function (category) {
+    return getStoreCategories().map(function (category) {
 
         const categoryProducts = products.filter(product => product.category === category.id);
 
@@ -100,7 +100,7 @@ function renderCategoriesTable() {
             <tr>
                 <td>
                     <div class="category-icon">
-                        <i class="fa-solid ${category.icon}"></i>
+                        <i class="fa-solid ${escapeAdminHTML(category.icon)}"></i>
                     </div>
                 </td>
                 <td>${escapeAdminHTML(category.name)}</td>
@@ -120,6 +120,11 @@ function renderCategoriesTable() {
                         aria-label="View ${escapeAdminHTML(category.name)} products">
                         <i class="fa-solid fa-eye"></i>
                     </a>
+
+                    <button class="delete-btn" type="button" data-id="${escapeAdminHTML(category.id)}"
+                        aria-label="Delete ${escapeAdminHTML(category.name)}">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
                 </td>
             </tr>
         `;
@@ -129,8 +134,188 @@ function renderCategoriesTable() {
 
 
 /* ==============================
-   5. INITIALIZE CATEGORIES PAGE
+   5. ADD A CATEGORY
 ============================== */
+
+const CATEGORY_ICONS = {
+    "fa-mobile-screen": "Phone",
+    "fa-tablet-screen-button": "Tablet",
+    "fa-laptop": "Laptop",
+    "fa-desktop": "Computer",
+    "fa-tv": "TV",
+    "fa-clock": "Watch",
+    "fa-headphones": "Headphones",
+    "fa-volume-high": "Speaker",
+    "fa-camera": "Camera",
+    "fa-gamepad": "Gaming",
+    "fa-keyboard": "Keyboard",
+    "fa-print": "Printer",
+    "fa-plug": "Charger",
+    "fa-house-signal": "Smart Home",
+    "fa-box": "Other"
+};
+
+function openCategoryForm() {
+
+    const icons = Object.entries(CATEGORY_ICONS)
+        .map(([icon, name]) => `<option value="${icon}">${name}</option>`)
+        .join("");
+
+    const modal = openAdminModal("Add Category", `
+        <form class="modal-form" id="category-form" novalidate>
+
+            <div class="input-group">
+                <label for="category-name">Name</label>
+                <input type="text" id="category-name" maxlength="50" placeholder="Cameras" required>
+            </div>
+
+            <div class="input-group">
+                <label for="category-description">Description</label>
+                <input type="text" id="category-description" maxlength="200" placeholder="One short sentence (optional)">
+            </div>
+
+            <div class="input-group">
+                <label for="category-icon">Icon</label>
+                <select id="category-icon">${icons}</select>
+            </div>
+
+            <div class="input-group">
+                <label for="category-image">Picture</label>
+                <input type="file" id="category-image" accept="image/*" required>
+            </div>
+
+            <button type="submit" class="save-btn">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Category
+            </button>
+
+        </form>
+    `, [{ text: "Cancel", onClick: closeAdminModal }]);
+
+    modal.querySelector("form").addEventListener("submit", submitCategoryForm);
+    modal.querySelector("#category-name").focus();
+}
+
+async function saveCategory({ name, description, icon, file }) {
+
+    // The browser makes the picture smaller before it is sent
+    const imageData = await resizeImage(file).catch(function () {
+        throw new Error("This image could not be read. Try another one.");
+    });
+
+    if (SERVER_DATA) {
+        const { image } = await sendToServer("POST", "admin/images", createImageFile(imageData));
+        const { category } = await sendToServer("POST", "admin/categories", { name, description, icon, image });
+
+        saveStoreCategories([...getStoreCategories(), category]);
+        return;
+    }
+
+    const categories = getStoreCategories();
+
+    if (categories.some(category => category.name.toLowerCase() === name.toLowerCase())) {
+        throw new Error("There is already a category with this name.");
+    }
+
+    const id = "category-" + Date.now();
+
+    try {
+        saveStoreCategories([...categories, { id, name, description, icon, image: imageData }]);
+    } catch (error) {
+        throw new Error("The browser storage is full. Try a smaller image.", { cause: error });
+    }
+}
+
+function submitCategoryForm(event) {
+
+    const form = event.target;
+    const name = form.querySelector("#category-name").value.trim();
+
+    event.preventDefault();
+
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+
+    if (!name) {
+        showNotification("Please enter the category name.", "Missing Information", "error");
+        return;
+    }
+
+    runFormTask(form, "Category Not Added", async function () {
+
+        await saveCategory({
+            name,
+            description: form.querySelector("#category-description").value.trim(),
+            icon: form.querySelector("#category-icon").value,
+            file: form.querySelector("#category-image").files[0]
+        });
+
+        closeAdminModal();
+        renderCategoriesStats();
+        renderCategoriesTable();
+        showNotification(name + " was added to the store.", "Category Added");
+    });
+}
+
+
+/* ==============================
+   6. DELETE A CATEGORY
+============================== */
+
+async function deleteCategory(category) {
+
+    closeAdminModal();
+
+    if (SERVER_DATA && !await runAdminTask("Not Deleted", function () {
+        return sendToServer("DELETE", "admin/categories/" + encodeURIComponent(category.id));
+    })) {
+        return;
+    }
+
+    saveStoreCategories(getStoreCategories().filter(item => item.id !== category.id));
+    renderCategoriesStats();
+    renderCategoriesTable();
+    showNotification(category.name + " was deleted.", "Category Deleted");
+}
+
+function confirmDeleteCategory(categoryId) {
+
+    const category = getCategoriesData().find(item => item.id === categoryId);
+    const name = `<strong>${escapeAdminHTML(category.name)}</strong>`;
+
+    // The products would have no category
+    if (category.productsCount > 0) {
+        openAdminModal("Category Has Products", `
+            <p>${name} still has ${category.productsCount}
+            ${category.productsCount === 1 ? "product" : "products"}.
+            Move them to another category or delete them first.</p>
+        `);
+        return;
+    }
+
+    openAdminModal("Delete Category", `<p>Are you sure you want to delete ${name}?</p>`, [
+        { text: "Cancel", onClick: closeAdminModal },
+        { text: "Delete", className: "modal-delete-btn", onClick: () => deleteCategory(category) }
+    ]);
+}
+
+
+/* ==============================
+   7. INITIALIZE CATEGORIES PAGE
+============================== */
+
+document.getElementById("add-category-btn").addEventListener("click", openCategoryForm);
+
+categoriesBody.addEventListener("click", function (event) {
+
+    const button = event.target.closest(".delete-btn");
+
+    if (button) {
+        confirmDeleteCategory(button.dataset.id);
+    }
+});
 
 categoriesSearch.addEventListener("input", renderCategoriesTable);
 

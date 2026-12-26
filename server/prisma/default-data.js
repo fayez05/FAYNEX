@@ -13,7 +13,7 @@ const PRODUCTS_FILE = path.resolve(import.meta.dirname, "../../js/products.js");
 // The file also fills the page, so it gets a page with nothing to fill
 const { products, categories } = runInNewContext(
     readFileSync(PRODUCTS_FILE, "utf8") +
-    "\n({ products: FAYNEX_PRODUCTS.map(completeProductData), categories: FAYNEX_CATEGORIES });",
+    "\n({ products: FAYNEX_PRODUCTS.map(completeProductData), categories: DEFAULT_CATEGORIES });",
     { SERVER_DATA: null, document: { querySelectorAll: () => [] } }
 );
 

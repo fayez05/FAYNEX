@@ -35,6 +35,7 @@ The store works in two ways:
 
 - Sales, orders, and customers at a glance
 - Add, edit, and delete products, with image upload
+- Add and delete categories, with their picture and icon
 - Alerts when 3 or fewer pieces of a product are left, and a cost price that customers never see
 - Order details and status updates
 - Customers and newsletter subscribers
@@ -125,7 +126,9 @@ These routes are for the admin only:
 | `GET /api/admin/dashboard` | All products, orders, customers, messages, and subscribers |
 | `POST /api/admin/products` | Adds a product |
 | `PUT` or `DELETE /api/admin/products/:id` | Edits or deletes a product |
-| `POST /api/admin/images` | Uploads a product image |
+| `POST /api/admin/categories` | Adds a category |
+| `DELETE /api/admin/categories/:id` | Deletes a category that has no products |
+| `POST /api/admin/images` | Uploads an image of a product or category |
 | `PUT /api/admin/orders/:number/status` | Changes the order status, and the stock with it |
 | `POST /api/admin/messages/read` | Marks messages as read |
 | `PUT /api/admin/settings` | Changes the store settings |

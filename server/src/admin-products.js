@@ -8,6 +8,7 @@ import { z } from "zod";
 import { getChanges, saveToAuditLog } from "./audit-log.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
+import { createId } from "./ids.js";
 import { toCents } from "./prices.js";
 import { formatAdminProduct } from "./products.js";
 
@@ -15,7 +16,7 @@ import { formatAdminProduct } from "./products.js";
 /* ==================== Data Rules ==================== */
 
 // A file of the images folder, or an uploaded image
-const imageRule = z.string("Please choose an image.")
+export const imageRule = z.string("Please choose an image.")
     .regex(/^([\w-][\w. -]*|\/uploads\/[\w-]+)$/, "Please choose an image.").max(200);
 
 const requiredText = (message, maxLength) => z.string(message).trim().min(1, message).max(maxLength);
@@ -46,30 +47,11 @@ export const productSchema = z.object({
 
 const includeCategory = { category: true };
 
-// "Galaxy S26 Ultra" -> "galaxy-s26-ultra"
 async function createProductId(transaction, name) {
 
-    const baseId = name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "product";
+    const products = await transaction.product.findMany({ select: { id: true } });
 
-    const products = await transaction.product.findMany({
-        where: { id: { startsWith: baseId } },
-        select: { id: true }
-    });
-
-    const usedIds = products.map(product => product.id);
-
-    let productId = baseId;
-    let number = 2;
-
-    while (usedIds.includes(productId)) {
-        productId = `${baseId}-${number}`;
-        number++;
-    }
-
-    return productId;
+    return createId(name, "product", products.map(product => product.id));
 }
 
 // The fields that are saved the same way when adding and editing

@@ -199,3 +199,59 @@ test("a product with low stock shows an alert until it is restocked", async func
     await page.goto("/dashboard/dashboard.html");
     await expect(page.locator("#messages-count")).toBeHidden();
 });
+
+
+/* ==================== Categories ==================== */
+
+test("the admin adds and deletes a category", async function ({ page }) {
+
+    await openDashboard(page, "categories.html");
+
+    async function addCategory(name) {
+        await page.getByRole("button", { name: "Add Category" }).click();
+        await page.locator("#category-name").fill(name);
+        await page.locator("#category-description").fill("Take better pictures.");
+        await page.locator("#category-icon").selectOption("fa-camera");
+        await page.locator("#category-image").setInputFiles("images/FAYNEX-logo.png");
+        await page.getByRole("button", { name: "Save Category" }).click();
+    }
+
+    await addCategory("Cameras");
+    await expect(page.locator("#categories-body")).toContainText("Cameras");
+
+    await addCategory("cameras");
+    await expect(page.getByText("There is already a category with this name.")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).click();
+
+
+    /* The Dashboard and the Store Use It */
+
+    await page.goto("/dashboard/products.html");
+    await expect(page.locator(".category-card")).toHaveCount(7);
+    await page.goto("/dashboard/add-product.html");
+    await page.locator("#product-category").selectOption("Cameras");
+
+    await leaveDashboard(page);
+    await page.goto("/pages/categories-customers.html");
+    await expect(page.locator(".customer-category-card").last()).toContainText("Take better pictures.");
+    await page.goto("/index.html");
+    await page.locator(".category-card").filter({ hasText: "Cameras" }).click();
+    await expect(page.locator("#category-filter option:checked")).toHaveText("Cameras");
+    await expect(page.locator("#no-products")).toBeVisible();
+
+
+    /* Delete */
+
+    await openDashboard(page, "categories.html");
+    await page.getByLabel("Delete Laptops").click();
+    await expect(page.locator("#admin-modal")).toContainText("still has 1 product");
+    await page.getByRole("button", { name: "Close" }).last().click();
+
+    await page.getByLabel("Delete Cameras").click();
+    await page.locator("#admin-modal").getByRole("button", { name: "Delete" }).click();
+    await expect(page.getByText("Cameras was deleted.")).toBeVisible();
+    await expect(page.getByLabel("Delete Cameras")).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.locator("#categories-body tr")).toHaveCount(6);
+});

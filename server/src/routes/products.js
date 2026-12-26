@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { getCategories, getProduct, getProducts } from "../products.js";
+import { getCategories } from "../categories.js";
+import { getProduct, getProducts } from "../products.js";
 
 export const productsRouter = Router();
 
