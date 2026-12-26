@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { test, expect } from "./database.js";
-import { createCustomerWithOrder, customer, openDashboard } from "../customer.js";
+import { createCustomerWithOrder, customer, logOut, openDashboard } from "../customer.js";
 import { createFirstAdmin } from "../../server/src/users.js";
 
 /* ==================== Login ==================== */
@@ -15,10 +15,10 @@ test("only the admin can open the dashboard", async function ({ page }) {
     await page.locator("#login-password").fill(customer.password);
     await page.locator("#login-form button[type=submit]").click();
     await expect(page).toHaveURL(/dashboard\/dashboard\.html/);
+    await expect(page.locator(".dashboard-header")).toContainText("Welcome back, Store Admin");
 
     // The Logout link really ends the session
-    await page.locator(".sidebar .logout a").click();
-    await expect(page).toHaveURL(/login\.html/);
+    await logOut(page);
     await page.goto("/dashboard/orders.html");
     await expect(page).toHaveURL(/login\.html/);
 });

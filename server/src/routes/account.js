@@ -19,10 +19,11 @@ accountRouter.post("/auth/register", registerLimit, async function (req, res) {
 });
 
 accountRouter.post("/auth/login", loginAddressLimit, loginLimit, async function (req, res) {
-    const user = await checkLogin(validate(loginSchema, req.body));
+    const { remember, ...login } = validate(loginSchema, req.body);
+    const user = await checkLogin(login);
 
     await endSession(req, res);
-    await startSession(res, user.id);
+    await startSession(res, user.id, remember);
     res.json({ user: formatUser(user) });
 });
 

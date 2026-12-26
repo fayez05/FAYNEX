@@ -7,6 +7,10 @@ const loginForm = document.getElementById("login-form");
 
 const loginEmail = document.getElementById("login-email");
 const loginPassword = document.getElementById("login-password");
+const loginRemember = document.getElementById("login-remember");
+
+// The demo has no server to end a login, so it always remembers
+loginRemember.closest(".remember-me").hidden = !SERVER_DATA;
 
 // The user came from Checkout: return there after login
 const isCheckoutLogin =
@@ -83,7 +87,7 @@ function openPageAfterLogin() {
     } else if (getCurrentUser()?.isAdmin) {
         window.location.href = "../dashboard/dashboard.html";
     } else {
-        window.location.href = "profile.html";
+        window.location.href = "../index.html";
     }
 }
 
@@ -112,7 +116,8 @@ if (loginForm) {
                 try {
                     const { user } = await sendToServer("POST", "auth/login", {
                         email: loginEmail.value,
-                        password: loginPassword.value
+                        password: loginPassword.value,
+                        remember: loginRemember.checked
                     });
 
                     setCurrentUser(user);
@@ -163,7 +168,7 @@ if (loginForm) {
         setCurrentUser(user);
 
 
-        /* Go to Checkout or Profile Page */
+        /* Go to Checkout or Home Page */
 
         openPageAfterLogin();
 

@@ -83,7 +83,9 @@ site-footer {
 }
 
 
-.nav-links a:hover{
+/* aria-current: the page that is open now */
+.nav-links a:hover,
+.nav-links a[aria-current="page"]{
 
     color: var(--primary);
 
@@ -106,7 +108,8 @@ site-footer {
 }
 
 
-.nav-links a:hover::after{
+.nav-links a:hover::after,
+.nav-links a[aria-current="page"]::after{
 
     width: 100%;
 
@@ -882,4 +885,67 @@ body:has(.options-window[open]) {
 
 .options-window .options-add-btn:hover {
     background: var(--primary-dark);
+}
+
+
+/* ==================================================
+   SHOW PASSWORD BUTTON
+   main.js puts it inside every password field
+================================================== */
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    width: 100%;
+    padding-right: 52px;
+}
+
+/* Edge has its own button */
+.password-field input::-ms-reveal {
+    display: none;
+}
+
+.password-field .password-toggle,
+.password-field .password-toggle:hover {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 48px;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #64748B;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.password-field .password-toggle:hover {
+    color: var(--primary);
+}
+
+
+/* ==================================================
+   CONFIRM WINDOW
+   Cancel and Confirm, with the style of the options window
+================================================== */
+
+.confirm-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.confirm-actions button {
+    flex: 1;
+}
+
+.options-window .options-add-btn.confirm-cancel {
+    background: #E5E7EB;
+    color: #374151;
+}
+
+.options-window .options-add-btn.confirm-cancel:hover {
+    background: #D1D5DB;
 }

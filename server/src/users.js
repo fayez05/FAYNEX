@@ -20,7 +20,8 @@ export const emailRule = z.string("Please enter your email.").trim().toLowerCase
 export const phoneRule = z.string("Please enter your phone number.").trim()
     .regex(/^(07[789]\d{7}|\+9627[789]\d{7})$/, "Please enter a valid Jordanian phone number.");
 
-const passwordRule = z.string("Please enter a password.")
+// Spaces around a password are usually a copy mistake
+const passwordRule = z.string("Please enter a password.").trim()
     .min(8, "The password must have at least 8 characters.")
     .max(200, "The password is too long.");
 
@@ -35,7 +36,9 @@ export const registerSchema = profileSchema.extend({ password: passwordRule });
 
 export const loginSchema = z.object({
     email: z.string("Please enter your email.").trim().toLowerCase(),
-    password: z.string("Please enter your password.").max(200)
+    password: z.string("Please enter your password.").max(200),
+    // Keep the login after the browser closes
+    remember: z.boolean().default(false)
 });
 
 export const changePasswordSchema = z.object({

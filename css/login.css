@@ -90,6 +90,26 @@
 }
 
 
+.remember-me{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    color: #374151;
+    cursor: pointer;
+}
+
+.remember-me[hidden]{
+    display: none;
+}
+
+.remember-me input{
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+}
+
+
 .login-box button{
 
     width: 100%;

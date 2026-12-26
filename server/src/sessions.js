@@ -9,7 +9,9 @@ import { db } from "./db.js";
 import { ApiError } from "./errors.js";
 
 const COOKIE_NAME = "faynex_session";
-const SESSION_DAYS = 30;
+const REMEMBERED_DAYS = 30;
+// Without "Remember me", the browser also forgets the cookie when it closes
+const SHORT_DAYS = 1;
 
 const COOKIE_OPTIONS = {
     // JavaScript in the page cannot read it
@@ -28,16 +30,20 @@ function hashToken(token) {
 
 /* ==================== Start and End ==================== */
 
-export async function startSession(res, userId) {
+export async function startSession(res, userId, remember) {
 
     const token = randomBytes(32).toString("base64url");
-    const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+    const days = remember ? REMEMBERED_DAYS : SHORT_DAYS;
+    const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 
     // Old sessions of this user are not needed anymore
     await db.session.deleteMany({ where: { userId, expiresAt: { lt: new Date() } } });
     await db.session.create({ data: { tokenHash: hashToken(token), userId, expiresAt } });
 
-    res.cookie(COOKIE_NAME, token, { ...COOKIE_OPTIONS, expires: expiresAt });
+    res.cookie(COOKIE_NAME, token, {
+        ...COOKIE_OPTIONS,
+        expires: remember ? expiresAt : undefined
+    });
 }
 
 export async function endSession(req, res) {

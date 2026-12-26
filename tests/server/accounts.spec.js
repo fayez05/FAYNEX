@@ -1,5 +1,5 @@
 import { test, expect, openNewDevice } from "./database.js";
-import { customer, registerAndLogIn } from "../customer.js";
+import { customer, logOut, registerAndLogIn } from "../customer.js";
 
 /* ==================== Two Devices ==================== */
 
@@ -7,6 +7,7 @@ test("a customer registers on one device and logs in from another", async functi
 
     await page.goto("/pages/register.html");
     await registerAndLogIn(page);
+    await page.goto("/pages/profile.html");
     await expect(page.locator("#profile-full-name")).toHaveText("Ahmad Test");
 
     // The account is not saved in the browser
@@ -20,13 +21,14 @@ test("a customer registers on one device and logs in from another", async functi
     await laptop.locator("#login-email").fill(customer.email.toUpperCase());
     await laptop.locator("#login-password").fill(customer.password);
     await laptop.locator("#login-form button[type=submit]").click();
+    await expect(laptop).toHaveURL(/index\.html/);
+    await laptop.goto(new URL("/pages/profile.html", page.url()).href);
     await expect(laptop.locator("#profile-full-name")).toHaveText("Ahmad Test");
 
 
     /* Logging Out Here Does Not Log Out There */
 
-    await page.locator("#logout-link").click();
-    await expect(page).toHaveURL(/login\.html/);
+    await logOut(page);
     await page.goBack();
     await expect(page).toHaveURL(/login\.html/);
 
@@ -42,8 +44,7 @@ test("an email has only one account", async function ({ page, database }) {
 
     await page.goto("/pages/register.html");
     await registerAndLogIn(page);
-    await page.locator("#logout-link").click();
-    await expect(page).toHaveURL(/login\.html/);
+    await logOut(page);
 
     await page.goto("/pages/register.html");
     await page.locator("#register-first-name").fill("Second");

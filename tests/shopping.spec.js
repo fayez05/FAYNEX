@@ -1,14 +1,13 @@
 import { test, expect } from "./website.js";
-import { createCustomerWithOrder, customer, fillAddress, getStock, placeOrder, registerAndLogIn } from "./customer.js";
+import {
+    addToCart, createCustomerWithOrder, customer, fillAddress, getStock, logOut, placeOrder, registerAndLogIn
+} from "./customer.js";
 
 /* ==================== Shopping Journey ==================== */
 
 test("a guest creates an account and places an order", async function ({ page }) {
 
-    await page.goto("/pages/product-details.html?id=apple-watch-ultra");
-    await page.locator(".add-cart-btn").click();
-
-    await page.goto("/pages/cart.html");
+    await addToCart(page);
     await expect(page.locator("#cart-total")).toHaveText("752.84 JOD");
     await page.locator("#checkout-btn").click();
 
@@ -36,9 +35,7 @@ test("a guest creates an account and places an order", async function ({ page })
 
 test("the cart changes the quantity and uses the coupon", async function ({ page }) {
 
-    await page.goto("/pages/product-details.html?id=apple-watch-ultra");
-    await page.locator(".add-cart-btn").click();
-    await page.goto("/pages/cart.html");
+    await addToCart(page);
 
     await page.getByLabel("Increase quantity").click();
     await expect(page.locator("#cart-subtotal")).toHaveText("1,298.00 JOD");
@@ -141,9 +138,7 @@ test("a product with options asks for them before the cart", async function ({ p
     const price = await optionsWindow.locator(".options-price").textContent();
 
     await optionsWindow.locator(".options-add-btn").click();
-    await expect(optionsWindow).toBeHidden();
-
-    await page.goto("/pages/cart.html");
+    await expect(page).toHaveURL(/cart\.html/);
     expect(parseFloat((await page.locator("#cart-subtotal").textContent()).replace(",", "")))
         .toBe(parseFloat(price.replace(",", "")));
 });
@@ -155,8 +150,7 @@ test("a wrong card is refused and a correct card places the order", async functi
 
     await page.goto("/pages/register.html");
     await registerAndLogIn(page);
-    await page.goto("/pages/product-details.html?id=apple-watch-ultra");
-    await page.locator(".add-cart-btn").click();
+    await addToCart(page);
     await page.goto("/pages/checkout.html");
     await fillAddress(page);
 
@@ -287,14 +281,13 @@ test("a customer changes the password", async function ({ page }) {
     await page.locator("#password-form button[type=submit]").click();
     await expect(page.getByText("Your password has been changed.")).toBeVisible();
 
-    await page.locator("#logout-link").click();
-    await expect(page).toHaveURL(/login\.html/);
+    await logOut(page);
 
     await logIn(customer.password);
     await expect(page.getByText("The email or password is incorrect.")).toBeVisible();
 
     await logIn(newPassword);
-    await expect(page).toHaveURL(/profile\.html/);
+    await expect(page).toHaveURL(/index\.html/);
 });
 
 
@@ -321,6 +314,69 @@ test("a guest cannot save to the wishlist", async function ({ page }) {
 
     await expect(page.getByText("Please log in to save products to your wishlist.")).toBeVisible();
     await expect(page.locator(".favorite-btn.is-favorite")).toHaveCount(0);
+});
+
+
+test("saving a product opens the wishlist", async function ({ page }) {
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+
+    await page.goto("/pages/shop.html");
+    await page.locator(".favorite-btn").first().click();
+
+    await expect(page).toHaveURL(/profile\.html#wishlist/);
+    await expect(page.locator("#wishlist-container .product-card")).toHaveCount(1);
+});
+
+
+/* ==================== Navbar ==================== */
+
+test("the navbar marks the open page", async function ({ page }) {
+    for (const [path, name] of [["/", "Home"], ["/index.html", "Home"], ["/pages/shop.html?search=tv", "Shop"]]) {
+        await page.goto(path);
+        await expect(page.locator(".nav-links [aria-current=page]")).toHaveText([name]);
+    }
+
+    await page.goto("/pages/cart.html");
+    await expect(page.locator(".nav-links [aria-current=page]")).toHaveCount(0);
+});
+
+
+/* ==================== Password Field ==================== */
+
+test("the password can be shown, and loses the spaces around it", async function ({ page }) {
+    await page.goto("/pages/register.html");
+
+    const password = page.locator("#register-password");
+
+    await password.fill("  secret 123 ");
+    await page.locator("#register-phone").focus();
+    await expect(password).toHaveValue("secret 123");
+
+    await page.getByRole("button", { name: "Show password" }).first().click();
+    await expect(password).toHaveAttribute("type", "text");
+
+    await page.getByRole("button", { name: "Hide password" }).click();
+    await expect(password).toHaveAttribute("type", "password");
+});
+
+
+/* ==================== Logout ==================== */
+
+test("logging out asks first", async function ({ page }) {
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+    await expect(page).toHaveURL(/index\.html/);
+
+    await page.goto("/pages/profile.html");
+    await page.locator("#logout-link").click();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.locator(".options-window")).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.locator("#profile-full-name")).toHaveText("Ahmad Test");
+
+    await logOut(page);
 });
 
 

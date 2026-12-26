@@ -79,6 +79,42 @@ function showNotification(message, title = "Success", type = "success", link = n
 }
 
 
+// Asks before an important step. confirmText: the text of the button that does it.
+// Returns true only if the customer agrees.
+function askToConfirm(title, message, confirmText) {
+
+    const confirmWindow = document.createElement("dialog");
+    confirmWindow.className = "options-window";
+    confirmWindow.setAttribute("aria-labelledby", "confirm-title");
+
+    confirmWindow.innerHTML = `
+        <form method="dialog" class="options-content">
+            <h2 id="confirm-title"></h2>
+            <p></p>
+            <div class="confirm-actions">
+                <button value="" class="options-add-btn confirm-cancel">Cancel</button>
+                <button value="confirm" class="options-add-btn"></button>
+            </div>
+        </form>
+    `;
+
+    confirmWindow.querySelector("h2").textContent = title;
+    confirmWindow.querySelector("p").textContent = message;
+    confirmWindow.querySelector('[value="confirm"]').textContent = confirmText;
+
+    document.body.appendChild(confirmWindow);
+    confirmWindow.showModal();
+
+    return new Promise(function (resolve) {
+        // Also runs after the Escape key, with an empty value
+        confirmWindow.addEventListener("close", function () {
+            confirmWindow.remove();
+            resolve(confirmWindow.returnValue === "confirm");
+        });
+    });
+}
+
+
 /* ==================================================
    2. SHOPPING CART
 ================================================== */
@@ -174,11 +210,18 @@ function addToCart(product, color, storage) {
     }
 
     saveCart(cart);
+    openPageAfterAdding(getCart, product.id, "pages/cart.html");
+}
 
-    showNotification(
-        product.name + " added to your cart.",
-        "Added to Cart"
-    );
+// Opens the cart or the wishlist after adding a product to it.
+// If the store refused the product, stay here with the message.
+async function openPageAfterAdding(getList, productId, page) {
+
+    await waitForSaves();
+
+    if (getList().some(product => product.id === productId)) {
+        window.location.href = COMPONENTS_ROOT + page;
+    }
 }
 
 // Connect only Add to Cart buttons
@@ -515,9 +558,10 @@ function initializeFavoriteButtons() {
 
                 updateFavoriteButton(button, true);
 
-                showNotification(
-                    name + " added to favorites.",
-                    "Added to Favorites"
+                openPageAfterAdding(
+                    getFavorites,
+                    productCard.dataset.productId,
+                    "pages/profile.html#wishlist"
                 );
 
             }
@@ -537,6 +581,7 @@ document.addEventListener("DOMContentLoaded", function () {
     initializeFavoriteButtons();
     initializeSearch();
     initializeMobileMenu();
+    initializePasswordFields();
 
     if (SERVER_DATA?.isUnavailable) {
         showNotification(
@@ -655,6 +700,47 @@ function initializeMobileMenu() {
         if (window.innerWidth > 768) {
             setMenuState(false);
         }
+    });
+}
+
+
+/* ==============================
+   PASSWORD FIELDS
+============================== */
+
+function initializePasswordFields() {
+
+    document.querySelectorAll('input[type="password"]').forEach(function (input) {
+
+        const field = document.createElement("div");
+        field.className = "password-field";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "password-toggle";
+
+        input.replaceWith(field);
+        field.append(input, button);
+
+        function setVisible(isVisible) {
+            input.type = isVisible ? "text" : "password";
+            button.setAttribute("aria-label", isVisible ? "Hide password" : "Show password");
+            button.innerHTML = `<i class="fa-solid ${isVisible ? "fa-eye-slash" : "fa-eye"}"></i>`;
+        }
+
+        button.addEventListener("click", function () {
+            setVisible(input.type === "password");
+        });
+
+        // Spaces around a password are usually a copy mistake
+        input.addEventListener("change", function () {
+            if (input.value !== input.value.trim()) {
+                input.value = input.value.trim();
+                input.dispatchEvent(new Event("input"));
+            }
+        });
+
+        setVisible(false);
     });
 }
 
