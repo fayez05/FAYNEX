@@ -19,7 +19,8 @@ test("sends the products in the store order", async function () {
         categoryName: "Smartphones",
         price: 1099,
         stock: 120,
-        optionNames: ["Storage"]
+        optionNames: ["Storage"],
+        specifications: expect.arrayContaining([{ name: "Processor", value: "Apple A19 Pro" }])
     });
     expect(body.products[0].variants).toHaveLength(12);
     expect(body.products[0].variants[2])

@@ -1,7 +1,7 @@
 /* ==================================================
    FAYNEX - ADMIN PRODUCT OPTIONS
-   The colors and options in the product form, and the
-   price and stock of every combination of them.
+   The colors, options, and specifications in the product
+   form, and the price and stock of every combination.
    Used by admin-add-product.js
 ================================================== */
 
@@ -12,6 +12,7 @@
 
 const colorRows = document.getElementById("color-rows");
 const optionRows = document.getElementById("option-rows");
+const specificationRows = document.getElementById("specification-rows");
 const variantsBox = document.getElementById("variants-box");
 const variantsHead = document.getElementById("variants-head");
 const variantsBody = document.getElementById("variants-body");
@@ -146,7 +147,53 @@ function showCategoryOptions(category) {
 
 
 /* ==============================
-   3. PRICE AND STOCK TABLE
+   3. SPECIFICATION ROWS
+============================== */
+
+function addSpecificationRow({ name = "", value = "" } = {}) {
+
+    const row = createRow(`
+        <input type="text" class="specification-name" maxlength="50" placeholder="Processor"
+            aria-label="Specification name">
+        <input type="text" class="specification-value" maxlength="200" aria-label="Specification value">
+    `);
+
+    row.querySelector(".specification-name").value = name;
+    row.querySelector(".specification-value").value = value;
+    specificationRows.appendChild(row);
+
+    return row;
+}
+
+// Rows without a value are not saved
+function getFormSpecifications() {
+    return Array.from(specificationRows.children)
+        .map(function (row) {
+            return {
+                name: row.querySelector(".specification-name").value.trim(),
+                value: row.querySelector(".specification-value").value.trim()
+            };
+        })
+        .filter(item => item.value);
+}
+
+// The fields change with the category. What the admin wrote stays.
+function showCategorySpecifications(category) {
+
+    const specifications = getFormSpecifications();
+    const names = specifications.map(item => item.name);
+
+    const emptyFields = (CATEGORY_SPECIFICATIONS[category] || [])
+        .filter(name => !names.includes(name))
+        .map(name => ({ name }));
+
+    specificationRows.replaceChildren();
+    [...specifications, ...emptyFields].forEach(addSpecificationRow);
+}
+
+
+/* ==============================
+   4. PRICE AND STOCK TABLE
 ============================== */
 
 // Every color with every value: [{ color: "Black", option: "16GB / 512GB" }]
@@ -284,12 +331,17 @@ function renderVariants() {
 
 
 /* ==============================
-   4. FILL AND READ
+   5. FILL AND READ
 ============================== */
 
 function fillProductOptions(product) {
 
     product.colors.forEach(color => addColorRow(color, color.image !== product.image));
+    product.specifications.forEach(addSpecificationRow);
+
+    if (product.specifications.length === 0) {
+        showCategorySpecifications(product.category);
+    }
 
     getOptionGroups(product)
         .filter(group => group.position > 0)
@@ -339,6 +391,16 @@ function getOptionsError() {
         return `An option value cannot have "${OPTION_SEPARATOR}" inside it.`;
     }
 
+    const specificationNames = getFormSpecifications().map(item => item.name);
+
+    if (specificationNames.includes("")) {
+        return "Please enter the name of every specification.";
+    }
+
+    if (new Set(specificationNames).size !== specificationNames.length) {
+        return "Every specification needs a different name.";
+    }
+
     const combinationsCount = getCombinations().length;
 
     if (combinationsCount > MAX_VARIANTS) {
@@ -386,7 +448,7 @@ async function getSavedColors(productImage, uploadImage) {
 
 
 /* ==============================
-   5. FORM EVENTS
+   6. FORM EVENTS
 ============================== */
 
 document.getElementById("add-color-btn").addEventListener("click", function () {
@@ -395,6 +457,10 @@ document.getElementById("add-color-btn").addEventListener("click", function () {
 
 document.getElementById("add-option-btn").addEventListener("click", function () {
     addOptionRow().querySelector(".option-name").focus();
+});
+
+document.getElementById("add-specification-btn").addEventListener("click", function () {
+    addSpecificationRow().querySelector(".specification-name").focus();
 });
 
 // "change" runs after the admin finishes writing

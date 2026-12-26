@@ -39,6 +39,8 @@ model Product {
   status        ProductStatus @default(Active)
   image         String
   features      String[]
+  // [{ "name": "Processor", "value": "Apple M5" }]
+  specifications Json         @default("[]")
   // [{ "name": "Black", "image": "file.jpg" }]
   colors        Json          @default("[]")
   // What customers choose besides the color: ["Memory", "Storage"]

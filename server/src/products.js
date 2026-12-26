@@ -28,6 +28,7 @@ export function formatProduct(product) {
         status: product.status,
         image: product.image,
         features: product.features,
+        specifications: product.specifications,
         colors: product.colors,
         optionNames: product.optionNames,
         variants: product.variants.map(function ({ color, option, price, originalPrice, stock }) {

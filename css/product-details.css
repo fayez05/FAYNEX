@@ -596,6 +596,50 @@
 
 
 /* ==============================
+   PRODUCT SPECIFICATIONS
+============================== */
+
+.product-specifications {
+    padding: 40px 8% 0;
+}
+
+.product-specifications h2 {
+    font-size: 32px;
+    color: #111827;
+    margin-bottom: 25px;
+}
+
+.product-specifications table {
+    width: 100%;
+    background-color: white;
+    border-collapse: collapse;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+.product-specifications th,
+.product-specifications td {
+    padding: 16px 25px;
+    text-align: left;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.product-specifications th {
+    width: 30%;
+    color: #111827;
+}
+
+.product-specifications td {
+    color: #64748B;
+}
+
+.product-specifications tr:not(:last-child) > * {
+    border-bottom: 1px solid #E5E7EB;
+}
+
+
+/* ==============================
    PRODUCT REVIEWS
 ============================== */
 
@@ -804,8 +848,18 @@
 
 @media (max-width: 576px) {
 
-    .product-reviews h2 {
+    .product-reviews h2,
+    .product-specifications h2 {
         font-size: 26px;
+    }
+
+    .product-specifications th,
+    .product-specifications td {
+        padding: 14px 16px;
+    }
+
+    .product-specifications th {
+        width: 40%;
     }
 
     .reviews-summary {

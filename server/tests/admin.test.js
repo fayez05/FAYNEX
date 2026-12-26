@@ -139,6 +139,7 @@ test("refuses wrong products", async function () {
     }
 
     const [variant] = optionsForm.variants;
+    const battery = { name: "Battery", value: "5000 mAh" };
 
     for (const change of [
         { variants: [] },
@@ -151,6 +152,10 @@ test("refuses wrong products", async function () {
         { variants: [{ ...variant, cost: -1 }] },
         { variants: [{ ...variant, originalPrice: 0 }] },
         { colors: [], optionNames: [] },
+        { specifications: [battery, battery] },
+        { specifications: [{ ...battery, name: " " }] },
+        { specifications: [{ ...battery, value: "" }] },
+        { specifications: "Battery" },
         { optionNames: ["Memory", "Memory"] },
         { colors: [optionsForm.colors[0], optionsForm.colors[0]] },
         { colors: [{ name: "Black", image: "javascript:alert(1)" }] }
@@ -184,6 +189,18 @@ test("every combination of the options has its own price, cost, and stock", asyn
     const { body: simple } = await admin.put(`/api/admin/products/${product.id}`).send(form).expect(200);
 
     expect(simple.product).toMatchObject({ price: 180, variants: [], colors: [], optionNames: [] });
+});
+
+test("the specifications of a product are saved in their order", async function () {
+
+    const admin = await createAdmin();
+    const specifications = [{ name: "Screen", value: "6.5-inch" }, { name: "Battery", value: "5000 mAh" }];
+
+    await admin.post("/api/admin/products").send({ ...form, specifications }).expect(201);
+
+    const { body } = await request(app).get("/api/products/test-phone").expect(200);
+
+    expect(body.product.specifications).toEqual(specifications);
 });
 
 test("orders placed while the form is open are not lost", async function () {

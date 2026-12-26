@@ -192,6 +192,51 @@ test("the admin adds options with their own price and stock", async function ({ 
     await expect(page.getByLabel("Product quantity")).toHaveValue("6");
 });
 
+test("the specifications change with the category and show on the product page", async function ({ page }) {
+
+    await openDashboard(page, "add-product.html");
+    await page.locator("#product-name").fill("Test TV");
+    await page.locator("#product-price").fill("300");
+    await page.locator("#product-stock").fill("5");
+    await page.locator("#product-description").fill("A TV for the test.");
+    await page.locator("#product-image").setInputFiles("images/FAYNEX-logo.png");
+
+    const names = page.getByLabel("Specification name");
+    const values = page.getByLabel("Specification value");
+
+    await expect(names.first()).toHaveValue("Processor");
+    await values.last().fill("Written before the category");
+
+    await page.locator("#product-category").selectOption("tvs");
+    await expect(names).toHaveCount(5);
+    await expect(names.first()).toHaveValue("Battery");
+    await expect(names.nth(1)).toHaveValue("Resolution");
+    await values.nth(1).fill("4K <b>HDR</b>");
+
+    // A name that is not in the list
+    await page.getByRole("button", { name: "Add Specification" }).click();
+    await values.last().fill("3 years");
+    await page.locator("#product-form .save-btn").click();
+    await expect(page.getByText("Please enter the name of every specification.")).toBeVisible();
+    await names.last().fill("Warranty");
+    await page.locator("#product-form .save-btn").click();
+    await expect(page).toHaveURL(/products\.html/);
+
+
+    /* The Customer */
+
+    const rows = page.locator("#specifications-body tr");
+
+    await leaveDashboard(page);
+    await page.goto("/pages/product-details.html?id=test-tv");
+    await expect(rows).toHaveText([
+        /Battery\s*Written before the category/, /Resolution\s*4K <b>HDR<\/b>/, /Warranty\s*3 years/
+    ]);
+
+    await page.goto("/pages/product-details.html?id=macbook-pro-m5");
+    await expect(rows.first()).toHaveText(/Processor\s*Apple M5/);
+});
+
 test("the form explains what is wrong with the options", async function ({ page }) {
 
     await openDashboard(page, "add-product.html?id=samsung-galaxy-s26");

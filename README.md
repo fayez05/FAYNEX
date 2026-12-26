@@ -22,7 +22,7 @@ The store works in two ways:
 ### Store
 
 - Search, category filter, sorting, and pagination
-- Product pages with colors and options, where every combination has its own picture, price, and stock, and related products
+- Product pages with colors and options, where every combination has its own price and stock, a table of specifications, and related products
 - Stars and reviews from customers who bought the product
 - Every price includes the 16% tax, and the order shows how much of it is tax
 - Offers with the old price, and coupons
@@ -41,6 +41,7 @@ The store works in two ways:
 - Offers on chosen products, which end with one click and return the original prices
 - Coupons with a code, a percent, and how many times each customer can use them
 - Colors with their own pictures, and options such as the memory or the size, with a price, cost, and stock for every combination
+- Specifications that change with the category, such as the processor for laptops and the screen type for TVs
 - Alerts when 3 or fewer pieces of a product or an option are left, and a cost price that customers never see
 - Order details and status updates
 - Customers and newsletter subscribers
