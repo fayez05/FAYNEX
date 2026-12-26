@@ -486,14 +486,41 @@ async function runAdminTask(errorTitle, task) {
 
 
 /* ==================================================
-   9. ADMIN NAME AND LOGOUT
+   9. ADMIN ACCOUNT AND LOGOUT
 ================================================== */
 
-// The demo has no admin account, so it keeps the word "Admin"
-function renderAdminName() {
+const DEMO_ADMIN = { firstName: "Store", lastName: "Admin", email: "", phone: "", image: "" };
 
-    const admin = SERVER_DATA?.user;
+// The demo has no admin login, so its name and picture are kept in this browser
+function getAdminAccount() {
 
+    if (SERVER_DATA) {
+        return SERVER_DATA.user;
+    }
+
+    try {
+        return { ...DEMO_ADMIN, ...JSON.parse(localStorage.getItem("faynexAdmin")) };
+    } catch {
+        return DEMO_ADMIN;
+    }
+}
+
+function saveAdminAccount(admin) {
+
+    if (SERVER_DATA) {
+        SERVER_DATA.user = admin;
+        return;
+    }
+
+    localStorage.setItem("faynexAdmin", JSON.stringify(admin));
+}
+
+// The name and picture in the header of the dashboard
+function renderAdminAccount() {
+
+    const admin = getAdminAccount();
+
+    // The database is not available
     if (!admin) {
         return;
     }
@@ -504,8 +531,8 @@ function renderAdminName() {
         element.textContent = name;
     });
 
-    document.querySelectorAll("[data-admin-initials]").forEach(function (element) {
-        element.textContent = getInitials(name);
+    document.querySelectorAll("[data-admin-avatar]").forEach(function (element) {
+        element.innerHTML = createAvatarHTML(name, admin.image);
     });
 }
 
@@ -540,5 +567,5 @@ function initializeAdminLogout() {
 document.addEventListener("DOMContentLoaded", function () {
     initializeAdminSidebar();
     initializeAdminLogout();
-    renderAdminName();
+    renderAdminAccount();
 });
