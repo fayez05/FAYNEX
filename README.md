@@ -10,7 +10,7 @@ The live store runs on a free plan. If nobody visited it for 15 minutes, the fir
 
 ## About
 
-FAYNEX covers the full shopping journey: browse products, choose a color and storage size, add to the cart, check out, and follow the order. The dashboard shows the other side of the store, where products, orders, and customers are managed.
+FAYNEX covers the full shopping journey: browse products, choose a color and options such as the memory and storage, add to the cart, check out, and follow the order. The dashboard shows the other side of the store, where products, orders, and customers are managed.
 
 The store works in two ways:
 
@@ -22,7 +22,7 @@ The store works in two ways:
 ### Store
 
 - Search, category filter, sorting, and pagination
-- Product pages with colors, storage sizes that change the price, and related products
+- Product pages with colors and options, where every combination has its own picture, price, and stock, and related products
 - Stars and reviews from customers who bought the product
 - Every price includes the 16% tax, and the order shows how much of it is tax
 - Offers with the old price, and coupons
@@ -40,7 +40,8 @@ The store works in two ways:
 - Add and delete categories, with their picture and icon
 - Offers on chosen products, which end with one click and return the original prices
 - Coupons with a code, a percent, and how many times each customer can use them
-- Alerts when 3 or fewer pieces of a product are left, and a cost price that customers never see
+- Colors with their own pictures, and options such as the memory or the size, with a price, cost, and stock for every combination
+- Alerts when 3 or fewer pieces of a product or an option are left, and a cost price that customers never see
 - Order details and status updates
 - Customers and newsletter subscribers
 - Sales and net profit for today, this month, 3 months, 6 months, or a year
@@ -55,7 +56,7 @@ All pages work on desktop, tablet, and mobile.
 
 | Product page | Product options |
 | --- | --- |
-| ![Product page](docs/screenshots/product.jpg) | ![Choosing a color and storage size](docs/screenshots/options-window.jpg) |
+| ![Product page](docs/screenshots/product.jpg) | ![Choosing a color and options](docs/screenshots/options-window.jpg) |
 
 | Customer orders | Dashboard |
 | --- | --- |

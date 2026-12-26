@@ -16,9 +16,10 @@ test("the admin adds, edits, and deletes a product", async function ({ page }) {
     await page.locator("#product-price").fill("200");
     await page.locator("#product-discount").fill("10");
     await expect(page.locator("#product-price-note")).toContainText("208.80 JOD");
+    await page.locator("#product-cost").fill("150");
+    await expect(page.locator("#product-profit-note")).toHaveText("Your profit for each piece: 30.00 JOD");
     await page.locator("#product-stock").fill("5");
     await page.locator("#product-description").fill("A phone for the test.");
-    await page.getByLabel("Black").check();
     await page.locator("#product-image").setInputFiles("images/FAYNEX-logo.png");
     await expect(page.locator("#product-image-preview")).toBeVisible();
     await page.locator("#product-form .save-btn").click();
@@ -102,17 +103,116 @@ test("the admin sees the customer details", async function ({ page }) {
 
 /* ==================== Prices ==================== */
 
-test("a new price also moves the prices of the storage sizes", async function ({ page }) {
+test("the admin adds options with their own price and stock", async function ({ page }) {
 
-    await openDashboard(page, "add-product.html?id=samsung-galaxy-s26");
-    await page.locator("#product-price").fill("599");
+    await openDashboard(page, "add-product.html");
+    await page.locator("#product-name").fill("Test Laptop");
+    await page.locator("#product-category").selectOption("laptops");
+    await page.locator("#product-description").fill("A laptop for the test.");
+    await page.locator("#product-image").setInputFiles("images/FAYNEX-logo.png");
+
+
+    /* Colors and Options */
+
+    await page.locator("#add-color-btn").click();
+    await page.getByLabel("Color name").fill("Black");
+    await page.locator("#add-color-btn").click();
+    await page.getByLabel("Color name").last().fill("Silver");
+    await page.locator('#color-rows input[type="file"]').last().setInputFiles("images/iphone17proMaxSilver.jpg");
+    await expect(page.locator(".color-preview").last()).toBeVisible();
+
+    // Laptops start with these two
+    await expect(page.getByLabel("Option name").first()).toHaveValue("Memory");
+    await page.getByLabel("Option values").first().fill("16GB, 32GB");
+    await page.getByLabel("Option values").last().fill("1TB");
+    await page.getByLabel("Option values").last().press("Tab");
+    await expect(page.locator("#variants-body tr")).toHaveCount(4);
+    await expect(page.locator("#product-price")).toBeHidden();
+
+    async function fillVariant(name, price, cost, stock) {
+        await page.getByLabel("Price of " + name).fill(price);
+        await page.getByLabel("Cost of " + name).fill(cost);
+        await page.getByLabel("Stock of " + name).fill(stock);
+    }
+
+    await fillVariant("Black / 16GB / 1TB", "500", "400", "2");
+    await fillVariant("Black / 32GB / 1TB", "700", "550", "0");
+    await fillVariant("Silver / 16GB / 1TB", "520", "400", "6");
+    await page.getByRole("button", { name: "Remove Silver / 32GB / 1TB" }).click();
+    await expect(page.locator("#variants-body tr").first()).toContainText("580.00 JOD");
+    await expect(page.locator("#variants-body tr").first()).toContainText("100.00 JOD");
+
     await page.locator("#product-form .save-btn").click();
     await expect(page).toHaveURL(/products\.html/);
 
-    await page.goto("/pages/product-details.html?id=samsung-galaxy-s26");
-    await expect(page.locator(".product-right .price")).toHaveText("694.84 JOD");
-    await page.getByRole("button", { name: "512GB" }).click();
-    await expect(page.locator(".product-right .price")).toHaveText("799.24 JOD");
+    // Adding a color does not change the numbers of the others
+    await page.goto("/dashboard/add-product.html?id=test-laptop");
+    await expect(page.locator("#variants-body tr")).toHaveCount(3);
+    await expect(page.getByLabel("Stock of Silver / 16GB / 1TB")).toHaveValue("6");
+    await expect(page.getByLabel("Cost of Black / 32GB / 1TB")).toHaveValue("550");
+
+    // The low stock alert names the option
+    await page.goto("/dashboard/dashboard.html");
+    await page.locator("#messages-btn").click();
+    await expect(page.locator("#low-stock-list li")).toHaveText([
+        /Test Laptop\s+\(Black \/ 32GB \/ 1TB\)\s+Out of stock/,
+        /Test Laptop\s+\(Black \/ 16GB \/ 1TB\)\s+2 left/
+    ]);
+
+
+    /* The Customer */
+
+    await leaveDashboard(page);
+    await page.goto("/pages/product-details.html?id=test-laptop");
+
+    const price = page.locator(".product-right .price");
+
+    await expect(price).toHaveText("580.00 JOD");
+    await expect(page.locator("#low-stock")).toHaveText("Only 2 left");
+    await page.getByRole("button", { name: "32GB" }).click();
+    await expect(price).toHaveText("812.00 JOD");
+    await expect(page.locator(".add-cart-btn")).toBeDisabled();
+    await expect(page.locator(".add-cart-btn")).toHaveText("Out of Stock");
+
+    // Silver has no 32GB, so it goes to 16GB
+    const oldImage = await page.locator(".main-image img").getAttribute("src");
+
+    await page.getByRole("button", { name: "Silver" }).click();
+    await expect(price).toHaveText("603.20 JOD");
+    await expect(page.locator(".main-image img")).not.toHaveAttribute("src", oldImage);
+    await expect(page.locator("#low-stock")).toBeHidden();
+    await page.locator(".add-cart-btn").click();
+    await expect(page).toHaveURL(/cart\.html/);
+    await expect(page.locator(".product-choice p"))
+        .toHaveText(["Color: Silver", "Memory: 16GB", "Storage: 1TB"]);
+
+    // Only 6 of this option
+    await page.getByLabel("Product quantity").fill("50");
+    await page.getByLabel("Product quantity").press("Tab");
+    await expect(page.getByLabel("Product quantity")).toHaveValue("6");
+});
+
+test("the form explains what is wrong with the options", async function ({ page }) {
+
+    await openDashboard(page, "add-product.html?id=samsung-galaxy-s26");
+    await expect(page.locator("#variants-body tr")).toHaveCount(2);
+
+    async function expectError(message) {
+        await page.locator("#product-form .save-btn").click();
+        await expect(page.getByText(message)).toBeVisible();
+        await expect(page).toHaveURL(/add-product/);
+    }
+
+    await page.getByLabel("Option name").fill("");
+    await expectError("Please enter the name of every option");
+    await page.getByLabel("Option name").fill("Storage");
+
+    for (let count = 0; count < 2; count++) {
+        await page.locator("#add-color-btn").click();
+        await page.getByLabel("Color name").last().fill("Black");
+    }
+
+    await expectError("Every color needs a different name.");
 });
 
 
@@ -344,7 +444,7 @@ test("the admin starts and ends an offer", async function ({ page }) {
 
     await page.goto("/pages/product-details.html?id=iphone-17-pro-max");
     await page.getByRole("button", { name: "1TB" }).click();
-    await expect(page.locator(".product-right .price")).toHaveText("1,611.36 JOD");
+    await expect(page.locator(".product-right .price")).toHaveText("1,564.96 JOD");
     await expect(page.locator("#product-offer .old-price")).toHaveText("1,738.84 JOD");
 
 

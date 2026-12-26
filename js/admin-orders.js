@@ -155,7 +155,7 @@ function openOrderDetails(orderNumber) {
 
     const productsHTML = (order.products || []).map(function (product) {
 
-        const options = [product.color, product.storage].filter(Boolean).join(" / ");
+        const options = getVariantText(product);
 
         return `
             <li>

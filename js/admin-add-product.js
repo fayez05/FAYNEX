@@ -59,12 +59,7 @@ function fillProductForm(product) {
     productStatusInput.value = product.status === "Hidden" ? "Hidden" : "Active";
     productDescriptionInput.value = product.description || "";
 
-    // Tick the saved colors
-    const colorNames = (product.colors || []).map(color => color.name);
-
-    productForm.querySelectorAll('input[name="colors"]').forEach(function (checkbox) {
-        checkbox.checked = colorNames.includes(checkbox.value);
-    });
+    fillProductOptions(product);
 
     // Show the current image
     productImagePreview.src = getProductImageSrc(product, PRODUCT_IMAGES_PATH);
@@ -79,32 +74,40 @@ function fillProductForm(product) {
    3. IMAGE UPLOAD
 ============================== */
 
-productImageInput.addEventListener("change", async function () {
+// The chosen image as data, or null after showing what is wrong
+async function readImageInput(input) {
 
-    const file = productImageInput.files[0];
+    const file = input.files[0];
 
     if (!file) {
-        return;
+        return null;
     }
 
     if (!file.type.startsWith("image/")) {
 
         showNotification("Please choose an image file.", "Invalid Image", "error");
-        productImageInput.value = "";
-        return;
+        input.value = "";
+        return null;
     }
 
     try {
-
-        selectedImageData = await resizeImage(file);
-
-        productImagePreview.src = selectedImageData;
-        productImagePreview.hidden = false;
-
+        return await resizeImage(file);
     } catch (error) {
 
         showNotification("This image could not be read. Try another one.", "Invalid Image", "error");
-        productImageInput.value = "";
+        input.value = "";
+        return null;
+    }
+}
+
+productImageInput.addEventListener("change", async function () {
+
+    const imageData = await readImageInput(productImageInput);
+
+    if (imageData) {
+        selectedImageData = imageData;
+        productImagePreview.src = imageData;
+        productImagePreview.hidden = false;
     }
 });
 
@@ -133,74 +136,101 @@ function createProductId(name, products) {
 }
 
 
-// Every storage size keeps its extra price when the main price changes
-function getNewStoragePrices(newPrice) {
+/* Prices */
 
-    const oldPrices = Object.entries(editingProduct?.storagePrices || {});
-
-    return Object.fromEntries(oldPrices.map(function ([size, price]) {
-        const movedPrice = price + newPrice - editingProduct.price;
-
-        return [size, Math.max(1, Math.round(movedPrice * 100)) / 100];
-    }));
+function roundMoney(value) {
+    return Math.round(Number(value) * 100) / 100;
 }
 
-// The price after the discount. Also shows the price customers will see.
-function getFormPrices() {
-
-    const originalPrice = Math.round(Number(productPriceInput.value) * 100) / 100;
-    const discount = Math.min(90, Math.max(0, Math.round(Number(productDiscountInput.value) || 0)));
-    const finalPrice = Math.round(originalPrice * (1 - discount / 100) * 100) / 100;
-
-    return { originalPrice, discount, finalPrice };
+function getFormDiscount() {
+    return Math.min(90, Math.max(0, Math.round(Number(productDiscountInput.value) || 0)));
 }
 
-function updatePriceNote() {
+// The numbers of a product without options
+function getMainNumbers() {
+    return {
+        originalPrice: productPriceInput.value,
+        cost: productCostInput.value,
+        stock: productStockInput.value
+    };
+}
+
+function getCustomerPriceText(originalPrice) {
+    return formatCurrency(addTax(getDiscountedPrice(roundMoney(originalPrice), getFormDiscount())));
+}
+
+// For one piece, after the discount. The tax is not a profit.
+function getProfitText({ originalPrice, cost }) {
+    return originalPrice === "" || cost === ""
+        ? ""
+        : formatCurrency(getDiscountedPrice(roundMoney(originalPrice), getFormDiscount()) - roundMoney(cost));
+}
+
+function updatePriceNotes() {
+
+    const numbers = getMainNumbers();
+    const profit = getProfitText(numbers);
+
     document.getElementById("product-price-note").textContent =
-        "Customers see " + formatCurrency(addTax(getFormPrices().finalPrice)) + " with 16% tax";
+        "Customers see " + getCustomerPriceText(numbers.originalPrice) + " with 16% tax";
+    document.getElementById("product-profit-note").textContent =
+        profit ? "Your profit for each piece: " + profit : "";
 }
 
-productPriceInput.addEventListener("input", updatePriceNote);
-productDiscountInput.addEventListener("input", updatePriceNote);
+productPriceInput.addEventListener("input", updatePriceNotes);
+productCostInput.addEventListener("input", updatePriceNotes);
 
-async function saveProductForm({ name, description, originalPrice, discount, finalPrice }) {
+productDiscountInput.addEventListener("input", function () {
+    updatePriceNotes();
+    renderVariants();
+});
 
-    /* Image (new image, or keep the old one) */
 
-    let image = selectedImageData || editingProduct?.image;
+/* Images */
 
-    if (SERVER_DATA && selectedImageData) {
-        const result = await sendToServer("POST", "admin/images", createImageFile(selectedImageData));
+// The demo keeps the image as data, the server saves it and sends its path
+async function uploadImage(imageData) {
 
-        image = result.image;
+    if (!SERVER_DATA) {
+        return imageData;
     }
 
+    return (await sendToServer("POST", "admin/images", createImageFile(imageData))).image;
+}
 
-    /* Colors (all colors use the main image) */
 
-    const colorCheckboxes = Array.from(productForm.querySelectorAll('input[name="colors"]'));
-    const formColorNames = colorCheckboxes.map(checkbox => checkbox.value);
+/* Product */
 
-    // Keep old colors that have no checkbox in the form (e.g. Gold)
-    const extraColors = (editingProduct?.colors || []).filter(function (color) {
-        return !formColorNames.includes(color.name);
-    });
+// With variants, the shop shows the lowest price and all the stock
+function getProductNumbers(variants) {
 
-    const checkedColors = colorCheckboxes
-        .filter(checkbox => checkbox.checked)
-        .map(function (checkbox) {
-            const oldColor = (editingProduct?.colors || []).find(color => color.name === checkbox.value);
-            // A color that used the old main image gets the new one
-            const hasOwnImage = oldColor && oldColor.image !== editingProduct.image;
+    if (variants.length === 0) {
+        const { originalPrice, cost, stock } = getMainNumbers();
 
-            return { name: checkbox.value, image: hasOwnImage ? oldColor.image : image };
-        });
+        return {
+            originalPrice: roundMoney(originalPrice),
+            price: getDiscountedPrice(roundMoney(originalPrice), getFormDiscount()),
+            // Empty: the reports do not know the profit of this product
+            cost: cost === "" ? null : roundMoney(cost),
+            stock: Math.max(0, Math.floor(Number(stock) || 0))
+        };
+    }
 
-    // Keep the original order of the old colors
-    const colors = (editingProduct?.colors || [])
-        .filter(color => extraColors.includes(color) || checkedColors.some(item => item.name === color.name))
-        .map(color => checkedColors.find(item => item.name === color.name) || color)
-        .concat(checkedColors.filter(item => !(editingProduct?.colors || []).some(color => color.name === item.name)));
+    const { originalPrice, price, cost } = variants
+        .reduce((lowest, variant) => variant.price < lowest.price ? variant : lowest);
+
+    return {
+        originalPrice, price, cost,
+        stock: variants.reduce((sum, variant) => sum + variant.stock, 0)
+    };
+}
+
+async function saveProductForm({ name, description }) {
+
+    // New image, or keep the old one
+    const image = selectedImageData ? await uploadImage(selectedImageData) : editingProduct?.image;
+    const colors = await getSavedColors(image, uploadImage);
+    const variants = getFormVariants();
 
 
     /* Build Product */
@@ -214,19 +244,15 @@ async function saveProductForm({ name, description, originalPrice, discount, fin
         category: productCategoryInput.value,
         categoryName: getCategoryName(productCategoryInput.value),
         brand: productBrandInput.value.trim(),
-        price: finalPrice,
-        originalPrice,
-        discount,
-        // Empty: the reports do not know the profit of this product
-        cost: productCostInput.value === "" ? null : Math.round(Number(productCostInput.value) * 100) / 100,
-        stock: Math.max(0, Math.floor(Number(productStockInput.value) || 0)),
+        discount: getFormDiscount(),
+        ...getProductNumbers(variants),
         sku: productSkuInput.value.trim() || "SKU-" + Date.now().toString().slice(-6),
         status: productStatusInput.value,
         description,
         image,
         colors,
-        storage: editingProduct?.storage || [],
-        storagePrices: getNewStoragePrices(finalPrice),
+        optionNames: getFormOptions().map(option => option.name),
+        variants,
         features: editingProduct?.features || [],
         rating: editingProduct?.rating || 0,
         reviews: editingProduct?.reviews || 0,
@@ -276,6 +302,16 @@ productForm.addEventListener("submit", function (event) {
         productImageInput.required = true;
     }
 
+    // Something can still be open in a field of the options
+    renderVariants();
+
+    const optionsError = getOptionsError();
+
+    if (optionsError) {
+        showNotification(optionsError, "Check the Options", "error");
+        return;
+    }
+
     if (!productForm.checkValidity()) {
         productForm.reportValidity();
         return;
@@ -290,14 +326,9 @@ productForm.addEventListener("submit", function (event) {
     }
 
 
-    /* Prices */
-
-    const { originalPrice, discount, finalPrice } = getFormPrices();
-
-
     runFormTask(productForm, "Could Not Save", async function () {
 
-        await saveProductForm({ name, description, originalPrice, discount, finalPrice });
+        await saveProductForm({ name, description });
 
         sessionStorage.setItem("faynexSavedProduct", name);
 
@@ -327,6 +358,11 @@ if (editProductId && !editingProduct) {
 
     fillProductForm(editingProduct);
 
+} else {
+
+    showCategoryOptions(productCategoryInput.value);
+    productCategoryInput.addEventListener("change", () => showCategoryOptions(productCategoryInput.value));
+
 }
 
-updatePriceNote();
+updatePriceNotes();

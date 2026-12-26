@@ -174,7 +174,7 @@ test("a product with options asks for them before the cart", async function ({ p
     const optionsWindow = page.locator(".options-window");
 
     await expect(optionsWindow).toBeVisible();
-    await optionsWindow.locator(".options-storage button").last().click();
+    await optionsWindow.locator(".options-values button").last().click();
 
     const price = await optionsWindow.locator(".options-price").textContent();
 
@@ -182,6 +182,22 @@ test("a product with options asks for them before the cart", async function ({ p
     await expect(page).toHaveURL(/cart\.html/);
     expect(parseFloat((await page.locator("#cart-subtotal").textContent()).replace(",", "")))
         .toBe(parseFloat(price.replace(",", "")));
+});
+
+
+test("a cart from before the new options still works", async function ({ page }) {
+
+    await page.goto("/pages/shop.html");
+    await page.evaluate(() => localStorage.setItem("faynexCart", JSON.stringify([{
+        id: "iphone-17-pro-max", name: "iPhone 17 Pro Max", price: 1499, image: "../images/iphone17proMaxBlack.jpg",
+        color: "Black", storage: "1TB", quantity: 1
+    }])));
+
+    await page.goto("/pages/cart.html");
+    await expect(page.locator(".product-choice p")).toHaveText(["Color: Black", "Storage: 1TB"]);
+    await page.getByLabel("Product quantity").fill("50");
+    await page.getByLabel("Product quantity").press("Tab");
+    await expect(page.getByLabel("Product quantity")).toHaveValue("10");
 });
 
 

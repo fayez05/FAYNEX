@@ -127,13 +127,21 @@ function getCart() {
         return structuredClone(SERVER_DATA.cart);
     }
 
+    return getSavedCart();
+}
+
+// The cart of this browser
+function getSavedCart() {
     try {
-        return JSON.parse(
-            localStorage.getItem("faynexCart")
-        ) || [];
-    } catch (error) {
+        return (JSON.parse(localStorage.getItem("faynexCart")) || []).map(updateOldItem);
+    } catch {
         return [];
     }
+}
+
+// Carts and orders that were saved before the options had only a storage size
+function updateOldItem({ storage, ...item }) {
+    return storage ? { ...item, option: storage } : item;
 }
 
 // Save cart products
@@ -169,48 +177,44 @@ function getSavedImageSrc(image) {
 }
 
 
-// Add a product to the cart (color and storage only if the product has them)
-function addToCart(product, color, storage) {
+// Add a product to the cart, with the chosen variant (products.js)
+function addToCart(product, variant) {
 
     const cart = getCart();
 
-    // Find the same product, color, and storage in the cart
+    addItemToCart(cart, product, variant);
+    saveCart(cart);
+    openPageAfterAdding(getCart, product.id, "pages/cart.html");
+}
+
+// The product page can add more than one
+function addItemToCart(cart, product, variant, getQuantity = saved => saved + 1) {
+
+    // Only the variants have them
+    const color = variant.color || undefined;
+    const option = variant.option || undefined;
+
+    // Find the same product, color, and options in the cart
     const existingProduct = cart.find(function (item) {
-        return (
-            item.name === product.name &&
-            item.color === color?.name &&
-            item.storage === storage
-        );
+        return item.name === product.name && item.color === color && item.option === option;
     });
 
     if (existingProduct) {
-
-        existingProduct.quantity += 1;
-
-    } else {
-
-        const newCartItem = {
-            id: product.id,
-            name: product.name,
-            price: getStoragePrice(product, storage),
-            image: getProductImageSrc(color || product, "../images/"),
-            quantity: 1
-        };
-
-        if (color) {
-            newCartItem.color = color.name;
-        }
-
-        if (storage) {
-            newCartItem.storage = storage;
-        }
-
-        cart.push(newCartItem);
-
+        existingProduct.quantity = getQuantity(existingProduct.quantity);
+        return;
     }
 
-    saveCart(cart);
-    openPageAfterAdding(getCart, product.id, "pages/cart.html");
+    const colorImage = product.colors.find(item => item.name === color);
+
+    cart.push({
+        id: product.id,
+        name: product.name,
+        price: Number(variant.price),
+        image: getProductImageSrc(colorImage || product, "../images/"),
+        quantity: getQuantity(0),
+        ...(color && { color }),
+        ...(option && { option })
+    });
 }
 
 // Opens the cart or the wishlist after adding a product to it.
@@ -243,15 +247,11 @@ function initializeCartButtons() {
 
             if (!product) return;
 
-            const hasOptions =
-                (product.colors || []).length > 0 ||
-                (product.storage || []).length > 0;
-
-            // Products with colors or storage: choose them first
-            if (hasOptions) {
+            // Products with colors or options: choose them first
+            if (hasVariants(product)) {
                 openOptionsWindow(product, productCard.dataset.imagesPath);
             } else {
-                addToCart(product);
+                addToCart(product, product);
             }
 
         });
@@ -262,14 +262,16 @@ function initializeCartButtons() {
 
 /* ---------- Product Options Window ---------- */
 
-// Opens when a product with colors or storage is added from its card
+// The button still works, so customers can see the price
+function showIfInStock(button, isInStock) {
+    button.classList.toggle("out-of-stock", !isInStock);
+    button.title = isInStock ? "" : "Out of stock";
+}
+
+// Opens when a product with colors or options is added from its card
 function openOptionsWindow(product, imagesPath) {
 
-    const colors = product.colors || [];
-    const storageSizes = product.storage || [];
-
-    let selectedColor = colors[0];
-    let selectedStorage = storageSizes[0];
+    let selectedVariant = getFirstVariant(product);
 
     const optionsWindow = document.createElement("dialog");
     optionsWindow.className = "options-window";
@@ -290,94 +292,101 @@ function openOptionsWindow(product, imagesPath) {
                 </div>
             </div>
 
-            <div class="options-group" data-group="color">
-                <h3>Color: <span class="options-color-name"></span></h3>
-                <div class="options-colors"></div>
-            </div>
-
-            <div class="options-group" data-group="storage">
-                <h3>Storage</h3>
-                <div class="options-storage"></div>
-            </div>
+            <!-- One group for the color and each option -->
+            <div class="options-groups"></div>
 
             <button type="button" class="options-add-btn">Add to Cart</button>
 
         </div>
     `;
 
-    const colorsContainer = optionsWindow.querySelector(".options-colors");
-    const storageContainer = optionsWindow.querySelector(".options-storage");
+    const addButton = optionsWindow.querySelector(".options-add-btn");
 
     optionsWindow.querySelector("h2").textContent = product.name;
-    optionsWindow.querySelector('[data-group="color"]').hidden = colors.length === 0;
-    optionsWindow.querySelector('[data-group="storage"]').hidden = storageSizes.length === 0;
 
 
-    /* Color Buttons */
+    /* Color and Option Buttons */
 
-    colors.forEach(function (color) {
+    const groups = getOptionGroups(product).map(function ({ name, position, values }) {
 
-        const colorButton = document.createElement("button");
-        colorButton.type = "button";
-        colorButton.setAttribute("aria-label", color.name);
+        const group = document.createElement("div");
+        group.className = "options-group";
+        group.dataset.group = name.toLowerCase();
+        group.innerHTML = "<h3></h3><div></div>";
 
-        const colorImage = document.createElement("img");
-        colorImage.src = getProductImageSrc(color, imagesPath);
-        colorImage.alt = "";
+        const isColor = position === 0;
+        const colorName = document.createElement("span");
+        const title = group.querySelector("h3");
 
-        colorButton.appendChild(colorImage);
-        colorsContainer.appendChild(colorButton);
+        colorName.className = "options-color-name";
+        title.append(isColor ? name + ": " : name, isColor ? colorName : "");
 
-        colorButton.addEventListener("click", function () {
-            selectedColor = color;
-            updateOptionsWindow();
+        const container = group.querySelector("div");
+        container.className = isColor ? "options-colors" : "options-values";
+
+        const buttons = values.map(function (value) {
+
+            const button = document.createElement("button");
+            button.type = "button";
+
+            if (isColor) {
+                const colorImage = document.createElement("img");
+                colorImage.src = getProductImageSrc(product.colors.find(color => color.name === value), imagesPath);
+                colorImage.alt = "";
+                button.setAttribute("aria-label", value);
+                button.appendChild(colorImage);
+            } else {
+                button.textContent = value;
+            }
+
+            button.addEventListener("click", function () {
+                selectedVariant = changeVariant(product, selectedVariant, position, value);
+                updateOptionsWindow();
+            });
+
+            container.appendChild(button);
+
+            return { button, value };
         });
-    });
 
+        optionsWindow.querySelector(".options-groups").appendChild(group);
 
-    /* Storage Buttons */
-
-    storageSizes.forEach(function (storage) {
-
-        const storageButton = document.createElement("button");
-        storageButton.type = "button";
-        storageButton.textContent = storage;
-        storageContainer.appendChild(storageButton);
-
-        storageButton.addEventListener("click", function () {
-            selectedStorage = storage;
-            updateOptionsWindow();
-        });
+        return { position, buttons, colorName };
     });
 
 
     // Show the selected options, their image, and their price
     function updateOptionsWindow() {
 
-        optionsWindow.querySelector(".options-image").src =
-            getProductImageSrc(selectedColor || product, imagesPath);
+        const color = product.colors.find(item => item.name === selectedVariant.color);
+        const values = getVariantValues(selectedVariant);
+        const isOutOfStock = Number(selectedVariant.stock) <= 0;
+
+        optionsWindow.querySelector(".options-image").src = getProductImageSrc(color || product, imagesPath);
 
         optionsWindow.querySelector(".options-price").textContent =
-            formatCurrency(addTax(getStoragePrice(product, selectedStorage)));
+            formatCurrency(addTax(selectedVariant.price));
 
-        optionsWindow.querySelector(".options-color-name").textContent =
-            selectedColor?.name || "";
+        groups.forEach(function ({ position, buttons, colorName }) {
 
-        Array.from(colorsContainer.children).forEach(function (button, index) {
-            button.setAttribute("aria-pressed", String(colors[index] === selectedColor));
+            colorName.textContent = selectedVariant.color;
+
+            buttons.forEach(function ({ button, value }) {
+                button.setAttribute("aria-pressed", String(values[position] === value));
+                showIfInStock(button, isValueInStock(product, selectedVariant, position, value));
+            });
         });
 
-        Array.from(storageContainer.children).forEach(function (button, index) {
-            button.setAttribute("aria-pressed", String(storageSizes[index] === selectedStorage));
-        });
+        addButton.disabled = isOutOfStock;
+        addButton.textContent = isOutOfStock ? "Out of Stock" : "Add to Cart";
     }
 
 
     /* Add and Close */
 
-    optionsWindow.querySelector(".options-add-btn").addEventListener("click", function () {
+    addButton.addEventListener("click", function () {
         optionsWindow.close();
-        addToCart(product, selectedColor, selectedStorage);
+        addToCart(product, selectedVariant);
     });
 
     optionsWindow.querySelector(".options-close").addEventListener("click", function () {
@@ -1000,7 +1009,10 @@ function getAllOrders() {
     }
     try {
         const orders = JSON.parse(localStorage.getItem("faynexOrders") || "[]");
-        return Array.isArray(orders) ? orders : [];
+
+        return (Array.isArray(orders) ? orders : []).map(function (order) {
+            return { ...order, products: (order.products || []).map(updateOldItem) };
+        });
     } catch (error) {
         return [];
     }
@@ -1339,8 +1351,8 @@ async function runFormTask(form, errorTitle, task) {
 const ACCOUNT_LISTS = { cart: "items", wishlist: "products" };
 
 // The same product with another color is another item
-function getItemKey({ id, color, storage }) {
-    return JSON.stringify([id, color || "", storage || ""]);
+function getItemKey({ id, color, option }) {
+    return JSON.stringify([id, color || "", option || ""]);
 }
 
 // Removed products have quantity 0. The wishlist has no quantities.
@@ -1453,8 +1465,8 @@ async function sendChanges(listName) {
 
     try {
         // The server knows the names and prices
-        const items = Object.values(sentChanges).map(function ({ id, color, storage, quantity }) {
-            return { id, color, storage, quantity };
+        const items = Object.values(sentChanges).map(function ({ id, color, option, quantity }) {
+            return { id, color, option, quantity };
         });
 
         result = await sendToServer("PATCH", listName, { [fieldName]: items });
@@ -1500,17 +1512,11 @@ if (SERVER_DATA?.user) {
 // After login: add the guest cart to the account
 async function moveGuestCartToAccount() {
 
-    let guestCart = [];
-
-    try {
-        guestCart = JSON.parse(localStorage.getItem("faynexCart")) || [];
-    } catch {
-        guestCart = [];
-    }
+    const guestCart = getSavedCart();
 
     if (guestCart.length > 0) {
         await sendToServer("POST", "cart/merge", {
-            items: guestCart.map(({ id, color, storage, quantity }) => ({ id, color, storage, quantity }))
+            items: guestCart.map(({ id, color, option, quantity }) => ({ id, color, option, quantity }))
         });
     }
 

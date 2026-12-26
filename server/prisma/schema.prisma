@@ -41,8 +41,10 @@ model Product {
   features      String[]
   // [{ "name": "Black", "image": "file.jpg" }]
   colors        Json          @default("[]")
-  // [{ "size": "256GB", "price": 1099 }]
-  storage       Json          @default("[]")
+  // What customers choose besides the color: ["Memory", "Storage"]
+  optionNames   String[]      @default([])
+  // With variants, the price is the lowest one and the stock is all of them
+  variants      ProductVariant[]
   position      Int           @default(autoincrement())
   createdAt     DateTime      @default(now())
   cartItems     CartItem[]
@@ -51,6 +53,26 @@ model Product {
   reviews       Review[]
 
   @@index([categoryId])
+}
+
+// One combination that customers can buy, with its own price and stock.
+// A product without colors and options has none.
+model ProductVariant {
+  id            Int      @id @default(autoincrement())
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId     String
+  // Empty when the product has no colors
+  color         String   @default("")
+  // A value for each option name: "16GB / 512GB", or empty
+  option        String   @default("")
+  // Without tax
+  price         Decimal  @db.Decimal(10, 2)
+  originalPrice Decimal  @db.Decimal(10, 2)
+  // Only the admin sees it
+  cost          Decimal? @db.Decimal(10, 2)
+  stock         Int      @default(0)
+
+  @@unique([productId, color, option])
 }
 
 enum ProductStatus {
@@ -101,12 +123,12 @@ model CartItem {
   userId    String
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   productId String
-  // Empty when the product has no colors or storage sizes
+  // The chosen variant. Empty when the product has none.
   color     String  @default("")
-  storage   String  @default("")
+  option    String  @default("")
   quantity  Int
 
-  @@unique([userId, productId, color, storage])
+  @@unique([userId, productId, color, option])
 }
 
 model WishlistItem {
@@ -178,7 +200,7 @@ model OrderItem {
   name      String
   image     String
   color     String   @default("")
-  storage   String   @default("")
+  option    String   @default("")
   // With tax
   price     Decimal  @db.Decimal(10, 2)
   // Empty when the admin did not enter it. Never sent to customers.

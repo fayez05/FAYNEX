@@ -4,9 +4,12 @@
 
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
+import { withVariants } from "./variants.js";
 
 
 /* ==================== Shape for the Website ==================== */
+
+export const productDetails = { category: true, ...withVariants };
 
 // The same fields that js/products.js uses
 export function formatProduct(product) {
@@ -26,10 +29,10 @@ export function formatProduct(product) {
         image: product.image,
         features: product.features,
         colors: product.colors,
-        storage: product.storage.map(option => option.size),
-        storagePrices: Object.fromEntries(
-            product.storage.map(option => [option.size, option.price])
-        ),
+        optionNames: product.optionNames,
+        variants: product.variants.map(function ({ color, option, price, originalPrice, stock }) {
+            return { color, option, price: Number(price), originalPrice: Number(originalPrice), stock };
+        }),
         createdAt: product.createdAt.toISOString().slice(0, 10)
     };
 }
@@ -37,9 +40,16 @@ export function formatProduct(product) {
 
 // The cost is a secret of the store, so it is only in this one
 export function formatAdminProduct(product) {
+
+    const formattedProduct = formatProduct(product);
+    const getCost = ({ cost }) => cost === null ? null : Number(cost);
+
     return {
-        ...formatProduct(product),
-        cost: product.cost === null ? null : Number(product.cost)
+        ...formattedProduct,
+        cost: getCost(product),
+        variants: formattedProduct.variants.map(function (variant, index) {
+            return { ...variant, cost: getCost(product.variants[index]) };
+        })
     };
 }
 
@@ -49,7 +59,7 @@ export function formatAdminProduct(product) {
 function findProducts(where) {
     return db.product.findMany({
         where,
-        include: { category: true },
+        include: productDetails,
         orderBy: { position: "asc" }
     });
 }
@@ -66,7 +76,7 @@ export async function getProduct(id) {
 
     const product = await db.product.findFirst({
         where: { id, status: "Active" },
-        include: { category: true }
+        include: productDetails
     });
 
     if (!product) {

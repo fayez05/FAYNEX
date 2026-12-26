@@ -173,7 +173,7 @@
 
             </div>
 
-            <div class="input-group">
+            <div class="input-group" data-single-item>
 
                 <label for="product-price">Price Before Tax (JOD)</label>
 
@@ -181,6 +181,7 @@
 
                 <!-- Filled by admin-add-product.js -->
                 <small class="input-note" id="product-price-note"></small>
+                <small class="input-note" id="product-profit-note"></small>
 
             </div>
 
@@ -192,7 +193,7 @@
 
             </div>
 
-            <div class="input-group">
+            <div class="input-group" data-single-item>
 
                 <label for="product-cost">Cost Price (JOD)</label>
 
@@ -202,7 +203,7 @@
 
             </div>
 
-            <div class="input-group">
+            <div class="input-group" data-single-item>
 
                 <label for="product-stock">Stock Quantity</label>
 
@@ -239,30 +240,92 @@
 
             <div class="input-group full-width">
 
-                <label>Available Colors</label>
-
-                <div class="colors-group">
-
-                    <label><input type="checkbox" name="colors" value="Black"> Black</label>
-
-                    <label><input type="checkbox" name="colors" value="White"> White</label>
-
-                    <label><input type="checkbox" name="colors" value="Blue"> Blue</label>
-
-                    <label><input type="checkbox" name="colors" value="Silver"> Silver</label>
-
-                    <label><input type="checkbox" name="colors" value="Red"> Red</label>
-
-                </div>
-
-            </div>
-
-            <div class="input-group full-width">
-
                 <label for="product-image">Product Image</label>
                 <input type="file" id="product-image" name="image" accept="image/*">
 
                     <img id="product-image-preview" class="image-preview" alt="Product image preview" hidden>
+
+            </div>
+
+            <!-- ================= Colors and Options ================= -->
+
+            <!-- The rows are added by admin-product-options.js -->
+            <fieldset class="choices full-width">
+
+                <legend>Colors</legend>
+
+                <p class="input-note">Add a picture for each color. Without one, customers see the product image.</p>
+
+                <div id="color-rows"></div>
+
+                <datalist id="color-names">
+                    <option value="Black"></option>
+                    <option value="White"></option>
+                    <option value="Silver"></option>
+                    <option value="Gray"></option>
+                    <option value="Gold"></option>
+                    <option value="Blue"></option>
+                    <option value="Green"></option>
+                    <option value="Red"></option>
+                    <option value="Pink"></option>
+                    <option value="Purple"></option>
+                </datalist>
+
+                <button type="button" class="add-row-btn" id="add-color-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Add Color
+                </button>
+
+            </fieldset>
+
+            <fieldset class="choices full-width">
+
+                <legend>Options</legend>
+
+                <p class="input-note">What customers choose, like the memory or the size. Write a comma between the values, or leave them empty if there is no choice.</p>
+
+                <div id="option-rows"></div>
+
+                <button type="button" class="add-row-btn" id="add-option-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Add Option
+                </button>
+
+            </fieldset>
+
+            <!-- ================= Price and Stock of Each Combination ================= -->
+
+            <div class="choices full-width" id="variants-box" hidden>
+
+                <h3>Price and Stock</h3>
+
+                <p class="input-note">Remove the combinations that you do not sell. The price and cost are for one piece, before tax. Customers never see the cost.</p>
+
+                <div class="table-container">
+
+                    <table class="variants-table">
+
+                        <thead>
+                            <tr>
+                                <th id="variants-head"></th>
+                                <th>Price (JOD)</th>
+                                <th>Cost (JOD)</th>
+                                <th>Stock</th>
+                                <th>Customers Pay</th>
+                                <th>Your Profit</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="variants-body"></tbody>
+
+                    </table>
+
+                </div>
+
+                <p class="variants-error" id="variants-error" role="alert"></p>
+
+                <button type="button" class="add-row-btn" id="restore-variants-btn" hidden></button>
 
             </div>
 
@@ -297,6 +360,7 @@
 <script src="../js/main.js"></script>
 <script src="../js/products.js"></script>
 <script src="../js/admin.js"></script>
+<script src="../js/admin-product-options.js"></script>
 <script src="../js/admin-add-product.js"></script>
 
 </body>

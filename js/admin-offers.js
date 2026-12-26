@@ -96,20 +96,16 @@ function renderOffersTable() {
 ============================== */
 
 // The demo has the same steps as saveOffer() on the server.
-// Every storage size keeps its extra price.
+// Every variant gets the same percent.
 function getProductWithDiscount(product, discount) {
 
-    const originalPrice = product.originalPrice || product.price;
-    const price = Math.round(Math.round(originalPrice * 100) * (100 - discount) / 100) / 100;
+    function changePrice(item) {
+        const originalPrice = item.originalPrice || item.price;
 
-    const storagePrices = Object.fromEntries(
-        Object.entries(product.storagePrices || {}).map(function ([size, storagePrice]) {
-            const newPrice = Math.round((Number(storagePrice) + price - product.price) * 100) / 100;
-            return [size, Math.max(0.01, newPrice)];
-        })
-    );
+        return { ...item, originalPrice, price: getDiscountedPrice(originalPrice, discount) };
+    }
 
-    return { ...product, originalPrice, discount, price, storagePrices };
+    return { ...changePrice(product), discount, variants: (product.variants || []).map(changePrice) };
 }
 
 // discount: 0 ends the offer

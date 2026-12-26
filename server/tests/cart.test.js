@@ -8,7 +8,7 @@ import { resetDatabase } from "./reset-database.js";
 beforeEach(resetDatabase);
 
 const watch = { id: "apple-watch-ultra", quantity: 2 };
-const phone = { id: "iphone-17-pro-max", color: "Black", storage: "1TB", quantity: 1 };
+const phone = { id: "iphone-17-pro-max", color: "Black", option: "1TB", quantity: 1 };
 
 
 /* ==================== Cart ==================== */
@@ -23,7 +23,7 @@ test("the cart is the same on another device", async function () {
 
     expect(body.items).toEqual([
         { id: watch.id, name: "Apple Watch Ultra", price: 649, image: "Apple-Watch-Ultra.jpg", quantity: 2 },
-        { id: phone.id, name: "iPhone 17 Pro Max", price: 1499, image: "iphone17proMaxBlack.jpg", color: "Black", storage: "1TB", quantity: 1 }
+        { id: phone.id, name: "iPhone 17 Pro Max", price: 1499, image: "iphone17proMaxBlack.jpg", color: "Black", option: "1TB", quantity: 1 }
     ]);
 });
 
@@ -75,7 +75,9 @@ test("refuses wrong items and keeps the old cart", async function () {
         { ...watch, quantity: -1 },
         { ...watch, quantity: 1.5 },
         { ...phone, color: "Pink" },
-        { ...phone, storage: undefined }
+        { ...phone, option: "4TB" },
+        { ...phone, option: undefined },
+        { ...watch, color: "Black" }
     ]) {
         await browser.patch("/api/cart").send({ items: [item] }).expect(400);
     }
@@ -102,7 +104,7 @@ test("a product with options that are not sold anymore can be removed", async fu
     const browser = await createCustomer();
 
     await browser.patch("/api/cart").send({ items: [phone] }).expect(200);
-    await db.product.update({ where: { id: phone.id }, data: { colors: [] } });
+    await db.productVariant.deleteMany({ where: { productId: phone.id, color: phone.color, option: phone.option } });
 
     // It does not stop other products
     await browser.patch("/api/cart").send({ items: [watch] }).expect(200);

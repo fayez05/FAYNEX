@@ -3,7 +3,7 @@
    Every test starts from the default data.
 ================================================== */
 
-import { defaultCategories, defaultProducts } from "../prisma/default-data.js";
+import { defaultCategories, defaultProducts, defaultVariants } from "../prisma/default-data.js";
 import { db } from "../src/db.js";
 
 export async function resetDatabase() {
@@ -19,4 +19,5 @@ export async function resetDatabase() {
     await db.category.createMany({ data: defaultCategories });
     await db.coupon.create({ data: { code: "FAYNEX10", percent: 10 } });
     await db.product.createMany({ data: defaultProducts });
+    await db.productVariant.createMany({ data: defaultVariants });
 }

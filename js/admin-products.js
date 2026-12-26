@@ -76,7 +76,7 @@ function getProductStatus(product) {
         return { text: "Out of Stock", className: "status out-stock" };
     }
 
-    if (isLowStock(product)) {
+    if (getVariants(product).some(isLowStock)) {
         return { text: "Low Stock", className: "status pending-status" };
     }
 
