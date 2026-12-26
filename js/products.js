@@ -495,6 +495,17 @@ function renderRatingSummary(element, productId) {
 
 
 /* ==============================
+   OFFERS
+   A discount in percent on one product. The price is
+   already after the discount.
+============================== */
+
+function hasOffer(product) {
+    return product.discount > 0 && product.originalPrice > product.price;
+}
+
+
+/* ==============================
    COST PRICE
    What the store pays for a product. With the server,
    only the dashboard gets it, and orders save it there.
@@ -637,6 +648,13 @@ function createProductCard(product, detailsPath, imagesPath) {
     }
 
 
+    if (hasOffer(product)) {
+        const badge = document.createElement("span");
+        badge.className = "offer-badge";
+        badge.textContent = `-${product.discount}%`;
+        imageBox.appendChild(badge);
+    }
+
     /* Information */
 
     const info = document.createElement("div");
@@ -656,6 +674,10 @@ function createProductCard(product, detailsPath, imagesPath) {
     price.className = "price";
     price.textContent = formatCurrency(addTax(product.price));
 
+    const oldPrice = document.createElement("del");
+    oldPrice.className = "old-price";
+    oldPrice.textContent = hasOffer(product) ? formatCurrency(addTax(product.originalPrice)) : "";
+
 
     /* Buttons */
 
@@ -672,7 +694,7 @@ function createProductCard(product, detailsPath, imagesPath) {
     favoriteButton.textContent = "❤️";
 
     buttons.append(cartButton, favoriteButton);
-    info.append(title, rating, price, buttons);
+    info.append(title, rating, price, oldPrice, buttons);
     card.append(imageBox, info);
 
     return card;
@@ -784,3 +806,16 @@ function renderStoreCategories() {
 }
 
 renderStoreCategories();
+
+// The Special Offers section of the Home page
+function renderSpecialOffers() {
+
+    const biggestOffer = Math.max(0, ...getVisibleProducts().filter(hasOffer).map(product => product.discount));
+
+    document.querySelectorAll(".special-offers").forEach(function (section) {
+        section.querySelector("#biggest-offer").textContent = biggestOffer;
+        section.hidden = biggestOffer === 0;
+    });
+}
+
+renderSpecialOffers();

@@ -15,7 +15,8 @@ const totalElement = document.getElementById("cart-total");
    2. COUPON ELEMENTS
 ============================== */
 
-let appliedCoupon = null;
+// { code, percent }, or null
+let appliedCoupon = getSavedCoupon();
 
 const couponInput = document.getElementById("coupon-code");
 const applyCouponButton = document.getElementById("apply-coupon");
@@ -326,7 +327,7 @@ function renderCart() {
 
 function updateCartSummary(subtotal) {
 
-    const { discount, shipping, tax, total } = getOrderTotals(subtotal, appliedCoupon);
+    const { discount, shipping, tax, total } = getOrderTotals(subtotal, appliedCoupon?.percent ?? 0);
 
 
     if (subtotalElement) {
@@ -520,110 +521,76 @@ if (cartItemsBody) {
    9. APPLY COUPON
 ============================== */
 
-function applyCoupon() {
+function showCouponMessage(message, isCorrect) {
+    couponMessage.textContent = message;
+    couponMessage.style.color = isCorrect ? "#16A34A" : "#DC2626";
+}
 
-    if (!couponInput || !couponMessage) {
-        return;
-    }
+function showAppliedCoupon() {
+    couponInput.value = appliedCoupon.code;
+    showCouponMessage(`Coupon applied! You saved ${appliedCoupon.percent}%.`, true);
+}
 
+async function applyCoupon() {
 
     const code = couponInput.value.trim().toUpperCase();
 
-
-    if (code === "FAYNEX10") {
-
-        appliedCoupon = "FAYNEX10";
-
-        localStorage.setItem(
-            "faynexCoupon",
-            appliedCoupon
-        );
-
-
-        couponMessage.textContent =
-            "Coupon applied! You saved 10%.";
-
-        couponMessage.style.color = "#16A34A";
-
-    } else {
-
-        appliedCoupon = null;
-
-        localStorage.removeItem("faynexCoupon");
-
-
-        couponMessage.textContent = code
-            ? "Invalid coupon code."
-            : "Please enter a coupon code.";
-
-        couponMessage.style.color = "#DC2626";
-
+    if (!code) {
+        showCouponMessage("Please enter a coupon code.", false);
+        return;
     }
 
+    applyCouponButton.disabled = true;
 
+    try {
+        appliedCoupon = await checkCoupon(code);
+        showAppliedCoupon();
+    } catch (error) {
+        appliedCoupon = null;
+        showCouponMessage(error.message, false);
+    } finally {
+        applyCouponButton.disabled = false;
+    }
+
+    saveCoupon(appliedCoupon);
     renderCart();
-
 }
 
+applyCouponButton.addEventListener("click", applyCoupon);
 
-if (applyCouponButton) {
-
-    applyCouponButton.addEventListener(
-        "click",
-        applyCoupon
-    );
-
-}
-
-
-if (couponInput) {
-
-    couponInput.addEventListener("keydown", function (event) {
-
-        if (event.key === "Enter") {
-
-            event.preventDefault();
-
-            applyCoupon();
-
-        }
-
-    });
-
-}
+couponInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        applyCoupon();
+    }
+});
 
 
 /* ==============================
    10. RESTORE SAVED COUPON
 ============================== */
 
-const savedCoupon = localStorage.getItem("faynexCoupon");
-
-
-if (savedCoupon === "FAYNEX10") {
-
-    appliedCoupon = savedCoupon;
-
-
-    if (couponInput) {
-        couponInput.value = savedCoupon;
-    }
-
-
-    if (couponMessage) {
-
-        couponMessage.textContent =
-            "Coupon applied! You saved 10%.";
-
-        couponMessage.style.color = "#16A34A";
-
-    }
-
-} else {
-
-    localStorage.removeItem("faynexCoupon");
-
+if (appliedCoupon) {
+    showAppliedCoupon();
 }
+
+// The admin may have stopped it
+updateSavedCoupon().then(function (isChanged) {
+
+    if (!isChanged) {
+        return;
+    }
+
+    appliedCoupon = getSavedCoupon();
+
+    if (appliedCoupon) {
+        showAppliedCoupon();
+    } else {
+        showCouponMessage("Your coupon is not valid anymore.", false);
+    }
+
+    renderCart();
+});
 
 
 /* ==============================
@@ -639,7 +606,7 @@ if (clearCouponButton) {
 
         appliedCoupon = null;
 
-        localStorage.removeItem("faynexCoupon");
+        saveCoupon(null);
 
 
         if (couponInput) {

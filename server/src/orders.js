@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 import { getOptionPrice, hasOptions } from "./cart.js";
+import { getActiveCoupon } from "./coupons.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
 import { addTax, calculateTotals, toCents } from "./prices.js";
@@ -31,7 +32,7 @@ export const orderSchema = z.object({
     paymentMethod: z.enum(["Card", "CashOnDelivery"], "Please choose a payment method."),
     coupon: z.string().trim().toUpperCase().default(""),
     // What the customer saw, to stop if a price changed since then
-    expectedSubtotal: z.number()
+    expectedTotal: z.number()
 });
 
 
@@ -198,7 +199,7 @@ function getOrderItems(cart) {
 }
 
 // Everything happens together, or nothing happens
-export function placeOrder(userId, { customer, shippingAddress, paymentMethod, coupon, expectedSubtotal }) {
+export function placeOrder(userId, { customer, shippingAddress, paymentMethod, coupon, expectedTotal }) {
     return db.$transaction(async function (transaction) {
 
         // A second click waits here, then it finds an empty cart
@@ -220,9 +221,10 @@ export function placeOrder(userId, { customer, shippingAddress, paymentMethod, c
         });
 
         const items = getOrderItems(cart);
-        const totals = calculateTotals(items, coupon);
+        const { percent } = coupon ? await getActiveCoupon(coupon, userId, transaction) : { percent: 0 };
+        const totals = calculateTotals(items, percent);
 
-        if (toCents(totals.subtotal) !== toCents(expectedSubtotal)) {
+        if (toCents(totals.total) !== toCents(expectedTotal)) {
             throw new ApiError(409, "CART_CHANGED",
                 "Your cart or a price has changed. Please check your cart again.");
         }

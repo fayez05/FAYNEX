@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <!-- Meta -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FAYNEX | Offers</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="../images/favicon.png">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/products.css">
+    <link rel="stylesheet" href="../css/categories.css">
+    <link rel="stylesheet" href="../css/settings.css">
+    <link rel="stylesheet" href="../css/offers.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="admin-dashboard">
+
+    <!-- ================= Sidebar ================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <a href="dashboard.html">
+
+                <img src="../images/FAYNEX-logo.png" alt="FAYNEX Logo">
+
+            </a>
+
+        </div>
+
+        <ul class="sidebar-menu">
+
+            <li>
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            <li>
+                <a href="products.html">
+                    <i class="fa-solid fa-box"></i>
+                    Products
+                </a>
+            </li>
+
+            <li>
+                <a href="categories.html">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Categories</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="add-product.html">
+                    <i class="fa-solid fa-square-plus"></i>
+                    Add Product
+                </a>
+            </li>
+
+            <li class="active">
+                <a href="offers.html">
+                    <i class="fa-solid fa-tags"></i>
+                    Offers
+                </a>
+            </li>
+
+            <li>
+                <a href="orders.html">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Orders
+                </a>
+            </li>
+
+            <li>
+                <a href="customers.html">
+                    <i class="fa-solid fa-users"></i>
+                    Customers
+                </a>
+            </li>
+
+            <li>
+                <a href="reports.html">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Reports
+                </a>
+            </li>
+
+            <li>
+                <a href="settings.html">
+                    <i class="fa-solid fa-gear"></i>
+                    Settings
+                </a>
+            </li>
+
+        </ul>
+
+        <div class="logout">
+
+            <a href="../pages/login.html">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+
+                Logout
+
+            </a>
+
+        </div>
+
+    </aside>
+
+        <!-- ================= Main Content ================= -->
+
+    <main class="dashboard-content">
+
+    <!-- ================= Header ================= -->
+
+    <header class="dashboard-header">
+
+        <div>
+
+            <h1>Offers</h1>
+
+            <p>Discounts on products, and coupons</p>
+
+        </div>
+
+        <div class="header-tools">
+
+            <div class="search-box">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                <input type="text" id="offers-search" placeholder="Search products..." aria-label="Search products">
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- ================= Product Offers ================= -->
+
+    <section class="settings-card">
+
+        <h2>Product Offers</h2>
+
+        <p class="offers-note">Choose the products below, then enter the discount. Ending an offer returns the original price.</p>
+
+        <form class="offers-form" id="offer-form">
+
+            <div class="input-group">
+
+                <label for="offer-discount">Discount (%)</label>
+
+                <input type="number" id="offer-discount" min="1" max="90" step="1" placeholder="10" required>
+
+            </div>
+
+            <button type="submit" class="save-btn">
+
+                <i class="fa-solid fa-tags"></i>
+
+                <span id="offer-submit-text">Start Offer</span>
+
+            </button>
+
+        </form>
+
+        <div class="products-table">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th><input type="checkbox" id="offer-select-all" aria-label="Choose all products"></th>
+                        <th>Product</th>
+                        <th>Original Price</th>
+                        <th>Offer</th>
+                        <th>Customers Pay</th>
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="offers-body">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ================= Coupons ================= -->
+
+    <section class="settings-card">
+
+        <h2>Coupons</h2>
+
+        <p class="offers-note">Customers enter the code in the cart, and get the discount on the whole order.</p>
+
+        <form class="offers-form" id="coupon-form">
+
+            <div class="input-group">
+
+                <label for="coupon-code">Code</label>
+
+                <input type="text" id="coupon-code" placeholder="SUMMER20" autocomplete="off"
+                    pattern="\s*[A-Za-z0-9]{3,20}\s*" title="3 to 20 English letters and numbers" required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label for="coupon-percent">Discount (%)</label>
+
+                <input type="number" id="coupon-percent" min="1" max="90" step="1" placeholder="20" required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label for="coupon-uses">Uses per Customer</label>
+
+                <input type="number" id="coupon-uses" min="1" max="100" step="1" placeholder="No limit">
+
+            </div>
+
+            <button type="submit" class="save-btn">
+
+                <i class="fa-solid fa-plus"></i>
+
+                Add Coupon
+
+            </button>
+
+        </form>
+
+        <div class="products-table">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Code</th>
+                        <th>Discount</th>
+                        <th>Uses per Customer</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="coupons-body">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- JavaScript -->
+
+<script src="../js/server-data.js?page=dashboard"></script>
+<script src="../js/main.js"></script>
+<script src="../js/products.js"></script>
+<script src="../js/admin.js"></script>
+<script src="../js/admin-offers.js"></script>
+
+</body>
+
+</html>

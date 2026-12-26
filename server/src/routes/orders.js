@@ -1,11 +1,22 @@
 import { Router } from "express";
+import { couponCodeSchema, getActiveCoupon } from "../coupons.js";
 import { validate } from "../errors.js";
-import { orderLimit } from "../limits.js";
+import { couponLimit, orderLimit } from "../limits.js";
 import { cancelMyOrder, getUserOrders, orderSchema, placeOrder } from "../orders.js";
 import { deleteReview, getReviews, reviewSchema, saveReview } from "../reviews.js";
 import { requireCustomer } from "../sessions.js";
 
 export const ordersRouter = Router();
+
+
+/* ==================== Coupons ==================== */
+
+// Guests can also use it in the cart
+ordersRouter.post("/coupons/check", couponLimit, async function (req, res) {
+    const { code } = validate(couponCodeSchema, req.body);
+
+    res.json({ coupon: await getActiveCoupon(code, req.user?.id) });
+});
 
 
 /* ==================== Orders ==================== */

@@ -14,7 +14,7 @@ const orderData = {
     customer,
     shippingAddress: { country: "Jordan", governorate: "Amman", streetAddress: "Street 1" },
     paymentMethod: "CashOnDelivery",
-    expectedSubtotal: 752.84
+    expectedTotal: 752.84
 };
 
 async function fillCart(browser, quantity = 1, id = watchId) {
@@ -29,7 +29,7 @@ async function createOrder(browser, quantity = 1) {
     await fillCart(browser, quantity);
 
     const { body } = await browser.post("/api/orders")
-        .send({ ...orderData, expectedSubtotal: 752.84 * quantity }).expect(201);
+        .send({ ...orderData, expectedTotal: 752.84 * quantity }).expect(201);
 
     return body.order;
 }
@@ -38,7 +38,7 @@ async function createOrder(browser, quantity = 1) {
 /* ==================== Totals ==================== */
 
 test("calculates exact totals", function () {
-    expect(calculateTotals([{ price: 752.84, quantity: 2 }], "FAYNEX10")).toEqual({
+    expect(calculateTotals([{ price: 752.84, quantity: 2 }], 10)).toEqual({
         subtotal: 1505.68, discount: 150.57, shipping: 0, tax: 186.91, total: 1355.11
     });
     expect(calculateTotals([{ price: 0.1, quantity: 3 }])).toMatchObject({ subtotal: 0.3 });
@@ -71,7 +71,7 @@ test("a price from the browser never changes the total", async function () {
 
     // Lying about the subtotal stops the order
     const { body } = await browser.post("/api/orders")
-        .send({ ...orderData, expectedSubtotal: 1 }).expect(409);
+        .send({ ...orderData, expectedTotal: 1 }).expect(409);
 
     expect(body.error.code).toBe("CART_CHANGED");
     expect(await getStock()).toBe(20);
@@ -90,9 +90,85 @@ test("only a real coupon gives a discount", async function () {
     await browser.post("/api/orders").send({ ...orderData, coupon: "FREE100" }).expect(400);
     await browser.post("/api/orders").send({ ...orderData, coupon: "constructor" }).expect(400);
 
-    const { body } = await browser.post("/api/orders").send({ ...orderData, coupon: "faynex10" }).expect(201);
+    const order = { ...orderData, coupon: "faynex10", expectedTotal: 677.56 };
 
-    expect(body.order.discount).toBe(75.28);
+    // A stopped coupon is like a wrong one
+    await db.coupon.update({ where: { code: "FAYNEX10" }, data: { isActive: false } });
+    const { body: refused } = await browser.post("/api/orders").send(order).expect(400);
+    expect(refused.error.code).toBe("INVALID_COUPON");
+
+    // The customer saw another discount
+    await db.coupon.update({ where: { code: "FAYNEX10" }, data: { isActive: true, percent: 5 } });
+    await browser.post("/api/orders").send(order).expect(409);
+
+    await db.coupon.update({ where: { code: "FAYNEX10" }, data: { percent: 10 } });
+    const { body } = await browser.post("/api/orders").send(order).expect(201);
+
+    expect(body.order).toMatchObject({ subtotal: 752.84, discount: 75.28, total: 677.56 });
+});
+
+test("a customer uses a coupon only as many times as the admin allows", async function () {
+
+    const browser = await createCustomer();
+    const order = { ...orderData, coupon: "FAYNEX10", expectedTotal: 677.56 };
+    const setUses = usesPerCustomer => db.coupon.update({ where: { code: "FAYNEX10" }, data: { usesPerCustomer } });
+    const check = () => browser.post("/api/coupons/check").send({ code: "FAYNEX10" });
+
+    async function buy(status) {
+        await fillCart(browser);
+        return (await browser.post("/api/orders").send(order).expect(status)).body;
+    }
+
+    await setUses(2);
+    await buy(201);
+    const { order: secondOrder } = await buy(201);
+
+    // Refused in the cart, and in an order that skips the cart
+    const { body } = await check().expect(400);
+    expect(body.error.message).toBe("You have already used this coupon 2 times.");
+    expect((await buy(400)).error.code).toBe("INVALID_COUPON");
+
+    // Guests are checked after the login, and other customers have their own count
+    await request(app).post("/api/coupons/check").send({ code: "FAYNEX10" }).expect(200);
+    const otherBrowser = await createCustomer({ email: "other@example.com" });
+    await otherBrowser.post("/api/coupons/check").send({ code: "FAYNEX10" }).expect(200);
+
+    // A cancelled order gives the use back
+    await browser.post(`/api/orders/${secondOrder.orderNumber}/cancel`).expect(200);
+    await check().expect(200);
+    await buy(201);
+    await check().expect(400);
+
+    // Two orders at the same time cannot both take the last use
+    await setUses(3);
+    await fillCart(browser);
+    const answers = await Promise.all([1, 2].map(() => browser.post("/api/orders").send(order)));
+    expect(answers.filter(answer => answer.status === 201)).toHaveLength(1);
+    await check().expect(400);
+
+    await setUses(null);
+    await buy(201);
+});
+
+test("a guest checks a coupon, but cannot see or guess the list", async function () {
+
+    const check = code => request(app).post("/api/coupons/check").send({ code });
+
+    const { body } = await check(" faynex10 ").expect(200);
+    expect(body).toEqual({ coupon: { code: "FAYNEX10", percent: 10 } });
+
+    expect((await request(app).get("/js/server-data.js").expect(200)).text).not.toContain("FAYNEX10");
+
+    // The wrong codes of the other tests also count
+    let tries = 0;
+
+    while ((await check(`WRONG${tries}`)).status === 400) {
+        tries++;
+    }
+
+    expect(tries).toBeGreaterThan(0);
+    expect(tries).toBeLessThanOrEqual(30);
+    await check("FAYNEX10").expect(429);
 });
 
 test("a new price does not change old orders", async function () {
@@ -192,7 +268,7 @@ test("customers with the same products in another order do not block each other"
     await first.patch("/api/cart").send({ items }).expect(200);
     await second.patch("/api/cart").send({ items: items.toReversed() }).expect(200);
 
-    const data = { ...orderData, expectedSubtotal: 1389.68 };
+    const data = { ...orderData, expectedTotal: 1389.68 };
     const answers = await Promise.all([first, second].map(browser => browser.post("/api/orders").send(data)));
 
     expect(answers.map(answer => answer.status)).toEqual([201, 201]);

@@ -25,7 +25,8 @@ The store works in two ways:
 - Product pages with colors, storage sizes that change the price, and related products
 - Stars and reviews from customers who bought the product
 - Every price includes the 16% tax, and the order shows how much of it is tax
-- Cart with quantity limits based on stock, and a coupon
+- Offers with the old price, and coupons
+- Cart with quantity limits based on stock
 - Register, login, and a profile page with orders, wishlist, a picture, and settings
 - Changing the email or password, and deleting the account, need the current password
 - Checkout with card validation or cash on delivery
@@ -37,6 +38,8 @@ The store works in two ways:
 - Sales, orders, and customers at a glance
 - Add, edit, and delete products, with image upload
 - Add and delete categories, with their picture and icon
+- Offers on chosen products, which end with one click and return the original prices
+- Coupons with a code, a percent, and how many times each customer can use them
 - Alerts when 3 or fewer pieces of a product are left, and a cost price that customers never see
 - Order details and status updates
 - Customers and newsletter subscribers
@@ -117,6 +120,7 @@ To open the dashboard on your computer, log in with `admin@example.com` and the 
 | `GET /api/cart`, `PATCH /api/cart` | The cart of the logged in customer |
 | `POST /api/cart/merge` | Adds the guest cart after login |
 | `GET /api/wishlist`, `PATCH /api/wishlist` | The wishlist of the logged in customer |
+| `POST /api/coupons/check` | The discount of a coupon code |
 | `GET /api/orders`, `POST /api/orders` | The orders of the logged in customer, or a new order |
 | `POST /api/orders/:number/cancel` | Cancels a pending order |
 | `GET /api/reviews` | All reviews |
@@ -131,6 +135,9 @@ These routes are for the admin only:
 | `GET /api/admin/dashboard` | All products, orders, customers, messages, and subscribers |
 | `POST /api/admin/products` | Adds a product |
 | `PUT` or `DELETE /api/admin/products/:id` | Edits or deletes a product |
+| `PUT /api/admin/offers` | Puts a discount on many products, or ends it with `0` |
+| `POST /api/admin/coupons` | Adds a coupon |
+| `PUT /api/admin/coupons/:code`, `DELETE /api/admin/coupons/:code` | Stops, starts, limits, or deletes a coupon |
 | `POST /api/admin/categories` | Adds a category |
 | `DELETE /api/admin/categories/:id` | Deletes a category that has no products |
 | `POST /api/admin/images` | Uploads an image of a product or category |
@@ -204,9 +211,8 @@ FAYNEX/
 
 ## Next steps
 
-- Add and delete categories from the dashboard
-- Create coupons from the dashboard
-- Add profile pictures
+- Reset a forgotten password by email
+- Arabic and English
 
 ## Author
 

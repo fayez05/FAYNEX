@@ -5,10 +5,7 @@
    0.1 + 0.2 are not exact in JavaScript.
 ================================================== */
 
-import { ApiError } from "./errors.js";
-
 const TAX_PERCENT = 16;
-const COUPONS = { FAYNEX10: 10 };
 
 export const toCents = amount => Math.round(Number(amount) * 100);
 const fromCents = cents => cents / 100;
@@ -23,13 +20,7 @@ export function addTax(price) {
 /* ==================== Order Total ==================== */
 
 // items: [{ price, quantity }], with prices that include the tax
-export function calculateTotals(items, coupon = "") {
-
-    if (coupon && !Object.hasOwn(COUPONS, coupon)) {
-        throw new ApiError(400, "INVALID_COUPON", "This coupon code is not valid.");
-    }
-
-    const discountPercent = COUPONS[coupon] ?? 0;
+export function calculateTotals(items, discountPercent = 0) {
 
     const subtotal = items.reduce(function (sum, item) {
         return sum + toCents(item.price) * item.quantity;

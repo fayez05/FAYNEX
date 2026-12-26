@@ -66,6 +66,13 @@ export const orderLimit = createLimit({
     keyGenerator: req => req.user.id
 });
 
+// 30 wrong coupons, so nobody can try all the codes
+export const couponLimit = createLimit({
+    windowMs: 15 * MINUTE,
+    limit: 30,
+    skipSuccessfulRequests: true
+});
+
 // Messages and newsletter emails, because no login is needed
 export const contactLimit = createLimit({
     windowMs: 60 * MINUTE,
