@@ -39,11 +39,17 @@ export const loginAddressLimit = createLimit({
     skipSuccessfulRequests: true
 });
 
-// The same limit when a logged in customer changes the password
+// The same limit for every change that asks for the current password
 export const passwordLimit = createLimit({
     windowMs: 15 * MINUTE,
     limit: 10,
     skipSuccessfulRequests: true,
+    keyGenerator: req => req.user.id
+});
+
+export const pictureLimit = createLimit({
+    windowMs: 60 * MINUTE,
+    limit: 30,
     keyGenerator: req => req.user.id
 });
 

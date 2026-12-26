@@ -7,7 +7,7 @@ import { getOptionPrice, hasOptions } from "./cart.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
 import { addTax, calculateTotals, toCents } from "./prices.js";
-import { profileSchema } from "./users.js";
+import { emailRule, profileSchema } from "./users.js";
 
 
 /* ==================== Data Rules ==================== */
@@ -20,7 +20,7 @@ const GOVERNORATES = [
 const optionalText = z.string().trim().max(100).default("");
 
 export const orderSchema = z.object({
-    customer: profileSchema,
+    customer: profileSchema.extend({ email: emailRule }),
     shippingAddress: z.object({
         country: z.literal("Jordan"),
         governorate: z.enum(GOVERNORATES, "Please choose a governorate."),

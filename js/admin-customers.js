@@ -91,7 +91,7 @@ function renderCustomersTable() {
             <tr>
                 <td>
                     <div class="customer-info">
-                        <div class="admin-avatar">${escapeAdminHTML(getInitials(customer.name))}</div>
+                        ${createAvatarHTML(customer.name, customer.image)}
                         <div>
                             <h4>${name}</h4>
                             <span>${isRegistered ? "ID: #" + escapeAdminHTML(customer.id) : "Guest"}</span>

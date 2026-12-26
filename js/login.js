@@ -43,6 +43,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+    if (urlParams.get("deleted") === "true") {
+
+        showNotification(
+            "Your account has been deleted.",
+            "Account Deleted"
+        );
+
+        return;
+
+    }
+
     if (urlParams.get("registered") !== "true") {
 
         if (isCheckoutLogin) {

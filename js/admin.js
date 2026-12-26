@@ -111,6 +111,14 @@ function getInitials(name) {
 }
 
 
+// A circle with the picture, or with the initials if there is none
+function createAvatarHTML(name, image) {
+    return image
+        ? `<img class="admin-avatar" src="${escapeAdminHTML(image)}" alt="">`
+        : `<div class="admin-avatar">${escapeAdminHTML(getInitials(name))}</div>`;
+}
+
+
 /* ==================================================
    3. ORDER STATUS
 ================================================== */
@@ -179,6 +187,7 @@ function getAdminCustomers() {
             name: `${user.firstName} ${user.lastName}`,
             email: user.email,
             phone: user.phone || "-",
+            image: user.image,
             joined: user.createdAt,
             type: "Registered",
             orders: getUserOrders(user)

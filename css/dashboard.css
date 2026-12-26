@@ -385,6 +385,13 @@
     border-radius:10px;
 }
 
+/* The picture of a customer is a circle, like the initials */
+.products-table td img.admin-avatar{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+}
+
 /*================ Admin Modal =================*/
 
 .admin-modal{

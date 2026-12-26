@@ -15,15 +15,6 @@ const infoLastName = document.getElementById("info-last-name");
 const infoEmail = document.getElementById("info-email");
 const infoPhone = document.getElementById("info-phone");
 
-const profileEditForm = document.getElementById("profile-edit-form");
-const profileCancelButton = document.getElementById("profile-cancel-btn");
-const passwordForm = document.getElementById("password-form");
-
-const editFirstName = document.getElementById("edit-first-name");
-const editLastName = document.getElementById("edit-last-name");
-const editEmail = document.getElementById("edit-email");
-const editPhone = document.getElementById("edit-phone");
-
 const logoutLink = document.getElementById("logout-link");
 
 const recentOrdersBody = document.getElementById("recent-orders-body");
@@ -239,212 +230,24 @@ wishlistContainer.addEventListener("click", function (event) {
 
 
 /* ==============================
-   8. EDIT PROFILE (Settings Tab)
+   8. ACCOUNT SETTINGS (Settings Tab)
+   The forms are in account.js
 ============================== */
-
-// Fill the form with the saved data
-function fillEditForm(user) {
-
-    editFirstName.value = user.firstName;
-    editLastName.value = user.lastName;
-    editEmail.value = user.email;
-    editPhone.value = user.phone || "";
-
-}
-
 
 // Cancel: remove unsaved changes and return to the Profile tab
-if (profileCancelButton) {
-
-    profileCancelButton.addEventListener("click", function () {
-        fillEditForm(getCurrentUser());
-        openProfileTab("profile");
-    });
-
-}
-
-
-// Refresh the page data after saving
-function showUpdatedProfile() {
-
-    const updatedUser = getCurrentUser();
-
-    renderProfile(updatedUser);
-    renderProfileStats(updatedUser);
-    renderRecentOrders(updatedUser);
-    renderMyOrders();
-    fillEditForm(updatedUser);
-
+document.getElementById("profile-cancel-btn").addEventListener("click", function () {
+    fillAccountForm();
     openProfileTab("profile");
+});
 
-    showNotification(
-        "Your profile has been updated.",
-        "Profile Updated"
-    );
-}
-
-if (profileEditForm) {
-
-    profileEditForm.addEventListener("submit", function (event) {
-
-        event.preventDefault();
-
-
-        /* Validate Form */
-
-        if (!profileEditForm.checkValidity()) {
-
-            profileEditForm.reportValidity();
-
-            return;
-
-        }
-
-
-        /* Get New Values */
-
-        const currentUser = getCurrentUser();
-
-        const firstName = editFirstName.value.trim();
-        const lastName = editLastName.value.trim();
-        const email = editEmail.value.trim().toLowerCase();
-        const phone = editPhone.value.trim();
-
-        if (!firstName || !lastName) {
-
-            showNotification(
-                "Please enter your first and last name.",
-                "Name Required",
-                "error"
-            );
-
-            return;
-
-        }
-
-
-        /* Save on the Server */
-
-        if (SERVER_DATA) {
-            runFormTask(profileEditForm, "Profile Not Updated", async function () {
-                const { user } = await sendToServer("PUT", "account", { firstName, lastName, email, phone });
-
-                setCurrentUser(user);
-                showUpdatedProfile();
-            });
-
-            return;
-        }
-
-
-        /* Check Email Is Not Used by Another Account */
-
-        const emailOwner = findUserByEmail(email);
-
-        if (emailOwner && emailOwner.id !== currentUser.id) {
-
-            showNotification(
-                "This email is already used by another account.",
-                "Email Already Registered",
-                "error"
-            );
-
-            editEmail.focus();
-
-            return;
-
-        }
-
-
-        /* Update Saved Users */
-
-        const users = getUsers();
-
-        const userIndex = users.findIndex(function (user) {
-            return user.id === currentUser.id;
-        });
-
-        if (userIndex === -1) {
-
-            showNotification(
-                "Your account was not found. Please log in again.",
-                "Account Not Found",
-                "error"
-            );
-
-            return;
-
-        }
-
-        users[userIndex] = {
-            ...users[userIndex],
-            firstName,
-            lastName,
-            email,
-            phone
-        };
-
-        saveUsers(users);
-
-
-        /* Update Logged In User */
-
-        setCurrentUser(users[userIndex]);
-
-
-        showUpdatedProfile();
-
-    });
-
-}
-
-
-/* ==============================
-   9. CHANGE PASSWORD (Settings Tab)
-============================== */
-
-// In the demo, the password is checked and saved in this browser
-async function changeDemoPassword(currentPassword, newPassword) {
-
-    const users = getUsers();
-    const user = users.find(item => item.id === getCurrentUser().id);
-
-    if (!user || user.passwordHash !== await hashPassword(currentPassword)) {
-        throw new Error("The current password is incorrect.");
-    }
-
-    user.passwordHash = await hashPassword(newPassword);
-    saveUsers(users);
-}
-
-passwordForm.addEventListener("submit", function (event) {
-
-    event.preventDefault();
-
-    if (!passwordForm.checkValidity()) {
-        passwordForm.reportValidity();
-        return;
-    }
-
-    const currentPassword = document.getElementById("current-password").value;
-    const newPassword = document.getElementById("new-password").value;
-
-    runFormTask(passwordForm, "Password Not Changed", async function () {
-
-        if (SERVER_DATA) {
-            await sendToServer("PUT", "account/password", { currentPassword, newPassword });
-        } else {
-            await changeDemoPassword(currentPassword, newPassword);
-        }
-
-        passwordForm.reset();
-        showNotification("Your password has been changed.", "Password Changed");
-    });
+// Show the new data after saving
+document.addEventListener("faynex:account-changed", function () {
+    renderProfile(getCurrentUser());
 });
 
 
 /* ==============================
-   10. LOGOUT
+   9. LOGOUT
 ============================== */
 
 if (logoutLink) {
@@ -472,7 +275,7 @@ if (logoutLink) {
 
 
 /* ==============================
-   11. TABS
+   10. TABS
    The open tab is saved in the link (profile.html#orders),
    so refresh, the Back button, and shared links work.
 ============================== */
@@ -547,7 +350,7 @@ window.addEventListener("hashchange", function () {
 
 
 /* ==============================
-   12. INITIALIZE PROFILE PAGE
+   11. INITIALIZE PROFILE PAGE
 ============================== */
 
 // An order was cancelled from the Orders tab (my-orders.js)
@@ -566,7 +369,6 @@ document.addEventListener("DOMContentLoaded", function () {
     renderProfileStats(profileUser);
     renderRecentOrders(profileUser);
     renderWishlist();
-    fillEditForm(profileUser);
 
     showProfileTab(getTabFromLink());
 

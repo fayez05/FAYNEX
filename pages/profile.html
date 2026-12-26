@@ -53,7 +53,25 @@
 
         <div class="profile-card">
 
-            <img src="../images/profile.png" alt="Profile">
+            <!-- ==================== Picture ==================== -->
+
+            <img src="../images/profile.png" alt="Your picture" id="account-picture">
+
+            <div class="picture-buttons">
+
+                <button type="button" id="change-picture-btn">
+                    <i class="fa-solid fa-camera"></i>
+                    Change
+                </button>
+
+                <button type="button" class="remove-picture" id="remove-picture-btn" hidden>
+                    <i class="fa-solid fa-trash"></i>
+                    Remove
+                </button>
+
+                <input type="file" id="picture-input" accept="image/*" aria-label="Choose a picture" hidden>
+
+            </div>
 
             <h2 id="profile-full-name">Customer Name</h2>
 
@@ -287,15 +305,6 @@
 
                         <div class="profile-form-group">
 
-                            <label for="edit-email">Email</label>
-
-                            <input type="email" id="edit-email" name="email"
-                                autocomplete="email" required>
-
-                        </div>
-
-                        <div class="profile-form-group">
-
                             <label for="edit-phone">Phone</label>
 
                             <input type="tel" id="edit-phone" name="phone"
@@ -322,6 +331,53 @@
                 </form>
 
 
+                <!-- ==================== Change Email Form ==================== -->
+
+                <h2 class="profile-form-title">Change Email</h2>
+
+                <p class="profile-form-note">Your email now is <strong id="current-email"></strong></p>
+
+                <form class="profile-edit-form" id="email-form">
+
+                    <div class="profile-form-grid">
+
+                        <div class="profile-form-group">
+
+                            <label for="new-email">New Email</label>
+
+                            <input id="new-email" type="email" name="email" autocomplete="email" maxlength="200" required>
+
+                        </div>
+
+                        <div class="profile-form-group">
+
+                            <label for="confirm-email">Confirm New Email</label>
+
+                            <input id="confirm-email" type="email" name="confirmEmail" autocomplete="off" required>
+
+                        </div>
+
+                        <div class="profile-form-group">
+
+                            <label for="email-password">Current Password</label>
+
+                            <input id="email-password" type="password" name="currentPassword" autocomplete="current-password" required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="profile-form-actions">
+
+                        <button type="submit" class="profile-save-btn">
+                            Change Email
+                        </button>
+
+                    </div>
+
+                </form>
+
+
                 <!-- ==================== Change Password Form ==================== -->
 
                 <h2 class="profile-form-title">Change Password</h2>
@@ -331,23 +387,71 @@
                     <div class="profile-form-grid">
 
                         <div class="profile-form-group">
+
                             <label for="current-password">Current Password</label>
-                            <input type="password" id="current-password" name="currentPassword"
-                                autocomplete="current-password" required>
+
+                            <input id="current-password" type="password" name="currentPassword" autocomplete="current-password" required>
+
                         </div>
 
                         <div class="profile-form-group">
+
                             <label for="new-password">New Password</label>
-                            <input type="password" id="new-password" name="newPassword"
-                                autocomplete="new-password" minlength="8" required>
+
+                            <input id="new-password" type="password" name="newPassword" autocomplete="new-password" minlength="8" required>
+
+                        </div>
+
+                        <div class="profile-form-group">
+
+                            <label for="confirm-new-password">Confirm New Password</label>
+
+                            <input id="confirm-new-password" type="password" name="confirmPassword" autocomplete="new-password" required>
+
                         </div>
 
                     </div>
 
                     <div class="profile-form-actions">
+
                         <button type="submit" class="profile-save-btn">
                             Change Password
                         </button>
+
+                    </div>
+
+                </form>
+
+
+                <!-- ==================== Delete Account Form ==================== -->
+
+                <h2 class="profile-form-title">Delete Account</h2>
+
+                <p class="profile-form-note">
+                    This deletes your account, reviews, cart, and wishlist. The store keeps
+                    your old orders without your name, email, phone, or address.
+                </p>
+
+                <form class="profile-edit-form" id="delete-account-form">
+
+                    <div class="profile-form-grid">
+
+                        <div class="profile-form-group">
+
+                            <label for="delete-password">Current Password</label>
+
+                            <input id="delete-password" type="password" name="password" autocomplete="current-password" required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="profile-form-actions">
+
+                        <button type="submit" class="profile-delete-btn">
+                            Delete Account
+                        </button>
+
                     </div>
 
                 </form>
@@ -409,6 +513,7 @@
     <script src="../js/main.js"></script>
     <script src="../js/products.js"></script>
     <script src="../js/my-orders.js"></script>
+    <script src="../js/account.js"></script>
     <script src="../js/profile.js"></script>
 
     

@@ -48,8 +48,50 @@
 
     object-fit: cover;
 
-    margin-bottom: 20px;
+    margin-bottom: 15px;
 
+}
+
+
+.picture-buttons{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.picture-buttons button{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--primary);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.picture-buttons .remove-picture{
+    color: #DC2626;
+}
+
+.picture-buttons button:hover{
+    background: #F1F5F9;
+}
+
+.picture-buttons button[hidden]{
+    display: none;
+}
+
+.picture-buttons button:disabled{
+    opacity: .6;
+    cursor: not-allowed;
 }
 
 
@@ -297,7 +339,7 @@
 
     display: grid;
 
-    grid-template-columns: repeat(4,1fr);
+    grid-template-columns: repeat(4,minmax(0,1fr));
 
     gap: 20px;
 
@@ -310,7 +352,7 @@
 
     background: #F8FAFC;
 
-    padding: 25px;
+    padding: 25px 10px;
 
     border-radius: 15px;
 
@@ -673,4 +715,23 @@
 
     }
 
+}
+
+
+/* ---------- Account Settings ---------- */
+
+.profile-form-note{
+    margin-top: 10px;
+    color: #64748B;
+    line-height: 1.6;
+}
+
+.profile-delete-btn{
+    background-color: #DC2626;
+    color: white;
+    border: none;
+}
+
+.profile-delete-btn:hover{
+    background-color: #B91C1C;
 }
