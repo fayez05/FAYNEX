@@ -35,14 +35,19 @@ function renderReportsStats() {
 
 
 /* ==============================
-   3. SALES CHART
+   3. SALES AND PROFIT
 ============================== */
 
-function renderReportsChart() {
-    renderBarChart(
-        document.getElementById("report-sales-chart"),
-        getMonthlySales(getAdminOrders(), 6)
-    );
+function renderSalesReport(report) {
+
+    document.getElementById("report-period-orders").textContent = report.orders;
+    document.getElementById("report-period-sales").textContent = formatAdminPrice(report.sales);
+    document.getElementById("report-period-tax").textContent = formatAdminPrice(report.tax);
+    document.getElementById("report-period-cost").textContent = formatAdminPrice(report.cost);
+    document.getElementById("report-period-profit").textContent = formatAdminPrice(report.profit);
+    document.getElementById("report-missing-cost").textContent = getMissingCostText(report);
+
+    renderBarChart(document.getElementById("report-sales-chart"), report.parts);
 }
 
 
@@ -91,5 +96,5 @@ function renderReportTopProducts() {
 reportsSearch.addEventListener("input", renderReportTopProducts);
 
 renderReportsStats();
-renderReportsChart();
+initializeSalesPeriod(document.getElementById("report-period"), renderSalesReport);
 renderReportTopProducts();

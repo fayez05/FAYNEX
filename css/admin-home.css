@@ -135,6 +135,9 @@
 
 .dashboard-card{
 
+    /* A wide chart must not make the card wider than its column */
+    min-width:0;
+
     background:#fff;
 
     border-radius:18px;

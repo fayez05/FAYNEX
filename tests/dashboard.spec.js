@@ -1,6 +1,6 @@
 import { test, expect } from "./website.js";
 import {
-    addToCart, createCustomerWithOrder, getStock, leaveDashboard, logInAsCustomer, openDashboard,
+    addToCart, createCustomerWithOrder, fillAddress, getStock, leaveDashboard, logInAsCustomer, openDashboard,
     placeOrder, registerAndLogIn
 } from "./customer.js";
 
@@ -439,4 +439,91 @@ test("a customer uses a coupon only as many times as the admin allows", async fu
     await leaveDashboard(page);
     await logInAsCustomer(page);
     await applyCoupon("Coupon applied! You saved 10%.");
+});
+
+
+/* ==================== Sales and Profit ==================== */
+
+test("the reports count the sales of the period and the net profit", async function ({ page }) {
+
+    await openDashboard(page, "reports.html");
+
+    const reports = await page.evaluate(function () {
+
+        const today = new Date();
+        const getDate = (months, day, hour) =>
+            new Date(today.getFullYear(), today.getMonth() - months, day ?? today.getDate(), hour ?? 12).toISOString();
+        const product = { name: "Watch", price: 116, quantity: 2 };
+
+        const orders = [
+            // Without tax 200, and the cost is 150
+            { orderDate: getDate(0), total: 232, tax: 32, products: [{ ...product, cost: 75 }] },
+            // With a coupon: without tax 90, and the cost is 100
+            { orderDate: getDate(0, 1, 0), total: 104.4, tax: 14.4, products: [{ ...product, quantity: 1, cost: 100 }] },
+            { orderDate: getDate(0), total: 116, tax: 16, products: [{ ...product, cost: 5 }, { ...product, cost: null }] },
+            { orderDate: getDate(0), total: 999, tax: 1, status: "Cancelled", products: [{ ...product, cost: 1 }] },
+            { orderDate: getDate(2, 1), total: 1160, tax: 160, products: [{ ...product, cost: 0 }] },
+            { orderDate: getDate(5, 1), total: 11.6, tax: 1.6, products: [{ ...product, quantity: 1, cost: 4 }] },
+            { orderDate: getDate(11, 1), total: 1.16, tax: 0.16, products: [{ ...product, quantity: 1, cost: 0.5 }] },
+            { orderDate: getDate(12, 28), total: 5000, tax: 1, products: [{ ...product, cost: 1 }] }
+        ];
+
+        return ["month", "3-months", "6-months", "year"].map(function (period) {
+            const { parts, ...report } = window.getSalesReport(orders, period);
+            const round = value => Math.round(value * 100) / 100;
+
+            return {
+                orders: report.orders,
+                sales: round(report.sales),
+                profit: round(report.profit),
+                ordersWithoutCost: report.ordersWithoutCost,
+                sameAsBars: round(parts.reduce((sum, part) => sum + part.value, 0)) === round(report.sales)
+            };
+        });
+    });
+
+    expect(reports).toEqual([
+        { orders: 3, sales: 452.4, profit: 40, ordersWithoutCost: 1, sameAsBars: true },
+        { orders: 4, sales: 1612.4, profit: 1040, ordersWithoutCost: 1, sameAsBars: true },
+        { orders: 5, sales: 1624, profit: 1046, ordersWithoutCost: 1, sameAsBars: true },
+        { orders: 6, sales: 1625.16, profit: 1046.5, ordersWithoutCost: 1, sameAsBars: true }
+    ]);
+});
+
+test("a new order shows its profit after the admin enters the cost", async function ({ page }) {
+
+    // This order has no cost: 752.84 with tax
+    await createCustomerWithOrder(page);
+
+    await openDashboard(page, "add-product.html?id=apple-watch-ultra");
+    await page.locator("#product-cost").fill("500");
+    await page.locator("#product-form .save-btn").click();
+    await expect(page).toHaveURL(/products\.html/);
+
+    await leaveDashboard(page);
+    await logInAsCustomer(page);
+    await addToCart(page);
+    await page.goto("/pages/checkout.html");
+    await fillAddress(page);
+    await page.locator("input[name=payment][value=cod]").check();
+    await page.locator(".place-order").click();
+    await expect(page.locator("#order-number")).toHaveText("#FYN-2");
+
+    // 649 without tax - 500
+    await openDashboard(page, "reports.html");
+    await page.locator("#report-period").selectOption("This month");
+    await expect(page.locator("#report-period-sales")).toHaveText("1,505.68 JOD");
+    await expect(page.locator("#report-period-tax")).toHaveText("207.68 JOD");
+    await expect(page.locator("#report-period-cost")).toHaveText("500.00 JOD");
+    await expect(page.locator("#report-period-profit")).toHaveText("149.00 JOD");
+    await expect(page.locator("#report-missing-cost")).toContainText("1 order is not in the profit");
+
+    await page.goto("/dashboard/dashboard.html");
+
+    for (const [period, bars] of [["day", 8], ["3-months", 3], ["year", 12]]) {
+        await page.locator("#sales-period").selectOption(period);
+        await expect(page.locator("#sales-total")).toHaveText("1,505.68 JOD");
+        await expect(page.locator("#sales-profit")).toHaveText("149.00 JOD");
+        await expect(page.locator("#sales-chart .bar")).toHaveCount(bars);
+    }
 });

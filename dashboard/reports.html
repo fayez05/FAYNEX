@@ -193,11 +193,48 @@
 
         <div class="chart-header">
 
-            <h2>Sales Overview</h2>
+            <div>
 
-            <p>Monthly sales for the last 6 months</p>
+                <h2>Sales Overview</h2>
+
+                <p>Net profit = sales - tax - cost of the products</p>
+
+            </div>
+
+            <select class="period-select" id="report-period" aria-label="Sales period"></select>
 
         </div>
+
+        <dl class="sales-numbers">
+
+            <div>
+                <dt>Orders</dt>
+                <dd id="report-period-orders">0</dd>
+            </div>
+
+            <div>
+                <dt>Sales</dt>
+                <dd id="report-period-sales">0 JOD</dd>
+            </div>
+
+            <div>
+                <dt>Tax</dt>
+                <dd id="report-period-tax">0 JOD</dd>
+            </div>
+
+            <div>
+                <dt>Cost</dt>
+                <dd id="report-period-cost">0 JOD</dd>
+            </div>
+
+            <div class="profit">
+                <dt>Net Profit</dt>
+                <dd id="report-period-profit">0 JOD</dd>
+            </div>
+
+        </dl>
+
+        <p class="missing-cost" id="report-missing-cost"></p>
 
         <div class="chart-placeholder" id="report-sales-chart">
 
