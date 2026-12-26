@@ -26,7 +26,8 @@ The store works in two ways:
 - Stars and reviews from customers who bought the product
 - Every price includes the 16% tax, and the order shows how much of it is tax
 - Cart with quantity limits based on stock, and a coupon
-- Register, login, and a profile page with orders, wishlist, and settings
+- Register, login, and a profile page with orders, wishlist, a picture, and settings
+- Changing the email or password, and deleting the account, need the current password
 - Checkout with card validation or cash on delivery
 - Order details, and cancelling an order while it is pending
 - Contact form and newsletter
@@ -109,6 +110,9 @@ To open the dashboard on your computer, log in with `admin@example.com` and the 
 | `POST /api/auth/login`, `POST /api/auth/logout` | Starts or ends the session cookie |
 | `GET /api/account`, `PUT /api/account` | The account of the logged in customer |
 | `PUT /api/account/password` | Changes the password |
+| `PUT /api/account/email` | Changes the email, with the current password |
+| `PUT /api/account/image`, `DELETE /api/account/image` | The picture of the account |
+| `POST /api/account/delete` | Deletes the account. Its old orders stay without personal data |
 | `GET /api/cart`, `PATCH /api/cart` | The cart of the logged in customer |
 | `POST /api/cart/merge` | Adds the guest cart after login |
 | `GET /api/wishlist`, `PATCH /api/wishlist` | The wishlist of the logged in customer |
@@ -184,6 +188,7 @@ FAYNEX/
 │   └── base.css       Shared store styles
 ├── js/                One file per page, plus shared code
 │   ├── main.js        Cart, wishlist, accounts, and currency
+│   ├── account.js     Account forms for customers and the admin
 │   ├── products.js    Products, reviews, and stock
 │   ├── components.js  Navbar and footer
 │   └── admin.js       Shared dashboard code

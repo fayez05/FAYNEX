@@ -1,6 +1,7 @@
 import { test, expect } from "./website.js";
 import {
-    addToCart, createCustomerWithOrder, customer, fillAddress, getStock, logOut, placeOrder, registerAndLogIn
+    addToCart, createCustomerWithOrder, customer, fillAddress, getStock, logInAsCustomer, logOut,
+    openDashboard, placeOrder, registerAndLogIn
 } from "./customer.js";
 
 /* ==================== Shopping Journey ==================== */
@@ -291,6 +292,103 @@ test("a customer edits the profile", async function ({ page }) {
     await expect(page.locator("#profile-full-name")).toHaveText("Omar Test");
 });
 
+test("a customer adds and removes a picture", async function ({ page }) {
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+    await page.goto("/pages/profile.html");
+
+    const picture = page.locator("#account-picture");
+
+    await expect(page.getByRole("button", { name: "Change", exact: true })).toBeVisible();
+    await expect(page.locator("#remove-picture-btn")).toBeHidden();
+    await page.locator("#picture-input").setInputFiles("package.json");
+    await expect(page.getByText("This image could not be read.")).toBeVisible();
+
+    await page.locator("#picture-input").setInputFiles("images/FAYNEX-logo.png");
+    await expect(page.getByText("Your new picture has been saved.")).toBeVisible();
+    await page.reload();
+    await expect(picture).not.toHaveAttribute("src", /profile\.png/);
+    expect(await picture.evaluate(image => image.decode().then(() => image.naturalWidth))).toBeGreaterThan(0);
+
+    await page.locator("#remove-picture-btn").click();
+    await expect(picture).toHaveAttribute("src", /profile\.png/);
+});
+
+test("a customer changes the email", async function ({ page }) {
+
+    const newEmail = "new@example.com";
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+    await page.goto("/pages/profile.html#settings");
+
+    const changeEmail = page.locator("#email-form button[type=submit]");
+
+    await page.locator("#new-email").fill(newEmail);
+    await page.locator("#confirm-email").fill("other@example.com");
+    await page.locator("#email-password").fill("wrong-password-1");
+    await changeEmail.click();
+    expect(await page.locator("#confirm-email").evaluate(input => input.validationMessage))
+        .toBe("Emails do not match.");
+
+    await page.locator("#confirm-email").fill("New@example.com");
+    await changeEmail.click();
+    await expect(page.getByText("The current password is incorrect.")).toBeVisible();
+
+    await page.locator("#email-password").fill(customer.password);
+    await changeEmail.click();
+    await expect(page.locator("#current-email")).toHaveText(newEmail);
+
+    await logOut(page);
+    await page.locator("#login-email").fill(newEmail);
+    await page.locator("#login-password").fill(customer.password);
+    await page.locator("#login-form button[type=submit]").click();
+    await expect(page).toHaveURL(/index\.html/);
+});
+
+
+/* ==================== Delete the Account ==================== */
+
+test("a customer deletes the account, and the store keeps the order without a name", async function ({ page }) {
+
+    await createCustomerWithOrder(page);
+
+    async function deleteAccount() {
+        await page.goto("/pages/profile.html#settings");
+        await page.locator("#delete-password").fill(customer.password);
+        await page.locator("#delete-account-form button[type=submit]").click();
+        await page.locator("dialog").getByRole("button", { name: "Delete" }).click();
+    }
+
+    async function setOrderStatus(status) {
+        await openDashboard(page, "orders.html");
+        await page.locator("#orders-body .edit-btn").click();
+        await page.locator("#admin-modal select").selectOption(status);
+        await page.locator("#admin-modal .modal-save-btn").click();
+        await expect(page.locator("#orders-body .status")).toHaveText(status);
+    }
+
+    await deleteAccount();
+    await expect(page.getByText("You have an order that has not arrived yet.")).toBeVisible();
+
+    await setOrderStatus("Delivered");
+    await logInAsCustomer(page);
+    await deleteAccount();
+    await expect(page.getByText("Your account has been deleted.")).toBeVisible();
+
+    await page.locator("#login-email").fill(customer.email);
+    await page.locator("#login-password").fill(customer.password);
+    await page.locator("#login-form button[type=submit]").click();
+    await expect(page.getByText("The email or password is incorrect.")).toBeVisible();
+
+    await openDashboard(page, "orders.html");
+    await expect(page.locator("#orders-body")).toContainText("Deleted Customer");
+    await expect(page.locator("#orders-body")).toContainText("752.84");
+    await page.goto("/dashboard/customers.html");
+    await expect(page.locator("#total-customers")).toHaveText("0 Customers");
+});
+
 
 /* ==================== Change Password ==================== */
 
@@ -310,6 +408,7 @@ test("a customer changes the password", async function ({ page }) {
 
     await page.locator("#current-password").fill("wrong-password-1");
     await page.locator("#new-password").fill(newPassword);
+    await page.locator("#confirm-new-password").fill(newPassword);
     await page.locator("#password-form button[type=submit]").click();
     await expect(page.getByText("The current password is incorrect.")).toBeVisible();
 
@@ -429,4 +528,23 @@ test("a visitor sends a message", async function ({ page }) {
 
     await expect(page.getByText("We received your message")).toBeVisible();
     await expect(page.locator("#contact-message")).toHaveValue("");
+});
+
+test("the numbers of the profile stay inside their card", async function ({ page }) {
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+
+    // Phone, tablet, and small computer screens
+    for (const width of [375, 800, 1010, 1200]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto("/pages/profile.html");
+
+        const card = await page.locator(".profile-stats").boundingBox();
+        const box = await page.locator(".stat-box").last().boundingBox();
+        const label = await page.locator(".stat-box").last().evaluate(element => element.scrollWidth <= element.clientWidth);
+
+        expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width + 1);
+        expect(label).toBe(true);
+    }
 });

@@ -967,6 +967,7 @@ function setCurrentUser(user) {
         lastName: user.lastName,
         email: user.email,
         phone: user.phone,
+        image: user.image,
         createdAt: user.createdAt
     };
 
@@ -974,6 +975,12 @@ function setCurrentUser(user) {
 }
 
 // Log the user out
+// The picture of an account, or the default one.
+// From the pages and dashboard folders.
+function getAccountImageSrc(user) {
+    return user?.image || "../images/profile.png";
+}
+
 async function logoutUser() {
 
     if (SERVER_DATA) {

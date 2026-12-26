@@ -3,7 +3,7 @@ import { beforeEach, expect, test } from "vitest";
 import { app } from "../src/app.js";
 import { db } from "../src/db.js";
 import { hashPassword } from "../src/passwords.js";
-import { createCustomer, customer, logIn } from "./customers.js";
+import { createAdmin, createCustomer, customer, logIn } from "./customers.js";
 import { resetDatabase } from "./reset-database.js";
 
 beforeEach(resetDatabase);
@@ -215,12 +215,55 @@ test("a customer edits the profile", async function () {
     expect(body.user).toMatchObject({ firstName: "Omar", isAdmin: false });
 });
 
-test("a customer cannot take the email of another account", async function () {
+test("changing the email needs the password and an unused email", async function () {
 
     const browser = await createCustomer();
+    const laptop = await logIn();
+    const currentPassword = customer.password;
 
     await createCustomer({ email: "second@example.com" });
-    await browser.put("/api/account").send({ ...customer, email: "second@example.com" }).expect(409);
+
+    const changeEmail = data => browser.put("/api/account/email").send(data);
+
+    await changeEmail({ email: "new@example.com" }).expect(400);
+    await changeEmail({ email: "new@example.com", currentPassword: "wrong-password" }).expect(400);
+    await changeEmail({ email: "SECOND@example.com", currentPassword }).expect(409);
+
+    // The profile form cannot change it
+    await browser.put("/api/account").send({ ...customer, email: "new@example.com" }).expect(200);
+    await laptop.get("/api/account").expect(200);
+
+    const { body } = await changeEmail({ email: " New@example.com", currentPassword }).expect(200);
+    expect(body.user.email).toBe("new@example.com");
+
+    await laptop.get("/api/account").expect(401);
+    await logIn({ email: "new@example.com", password: customer.password });
+});
+
+test("an account has one picture at most", async function () {
+
+    const browser = await createCustomer();
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+    const upload = data => browser.put("/api/account/image").set("Content-Type", "image/jpeg").send(data);
+
+    await upload(Buffer.from("<svg onload=alert(1)>")).expect(400);
+    await upload(Buffer.alloc(400 * 1024, 1)).expect(413);
+    await browser.put("/api/account/image").send({ image: "x" }).expect(400);
+    await request(app).put("/api/account/image").set("Content-Type", "image/jpeg").send(jpeg).expect(401);
+
+    // Also when many are sent at the same moment
+    const answers = await Promise.all([1, 2, 3, 4].map(() => upload(jpeg).expect(200)));
+    const paths = answers.map(answer => answer.body.user.image);
+
+    expect(new Set(paths).size).toBe(4);
+    expect(await db.image.count()).toBe(1);
+
+    const { body } = await browser.get("/api/account").expect(200);
+    await request(app).get(body.user.image).expect(200).expect("Content-Type", /image\/jpeg/);
+
+    const { body: removed } = await browser.delete("/api/account/image").expect(200);
+    expect(removed.user.image).toBe("");
+    expect(await db.image.count()).toBe(0);
 });
 
 test("changing the password logs out the other browsers", async function () {
@@ -243,4 +286,61 @@ test("changing the password logs out the other browsers", async function () {
 test("guests have no account page", async function () {
     await request(app).get("/api/account").expect(401);
     await request(app).put("/api/account").send(customer).expect(401);
+});
+
+
+/* ==================== Delete the Account ==================== */
+
+test("deleting the account keeps finished orders without personal data", async function () {
+
+    const browser = await createCustomer();
+    const { id } = await db.user.findFirstOrThrow();
+    const password = customer.password;
+    const deleteAccount = data => browser.post("/api/account/delete").send(data);
+
+    await browser.put("/api/account/image").set("Content-Type", "image/jpeg")
+        .send(Buffer.from([0xff, 0xd8, 0xff, 1])).expect(200);
+    await db.wishlistItem.create({ data: { userId: id, productId: "playstation-6" } });
+    await db.review.create({
+        data: { userId: id, productId: "playstation-6", rating: 5, comment: "Good", verified: true }
+    });
+
+    const order = await db.order.create({
+        data: {
+            userId: id, status: "Shipped", paymentMethod: "CashOnDelivery",
+            firstName: "Ahmad", lastName: "Test", email: customer.email, phone: customer.phone,
+            country: "Jordan", governorate: "Amman", streetAddress: "Secret street", apartment: "Floor 7", zipCode: "11118",
+            subtotal: 100, discount: 0, shipping: 0, tax: 13.79, total: 100
+        }
+    });
+
+    await deleteAccount({ password: "wrong-password" }).expect(400);
+
+    const { body: refused } = await deleteAccount({ password }).expect(409);
+    expect(refused.error.code).toBe("OPEN_ORDERS");
+
+    await db.order.update({ where: { id: order.id }, data: { status: "Delivered" } });
+    await deleteAccount({ password }).expect(204);
+    await browser.get("/api/account").expect(401);
+
+    const admin = await createAdmin();
+    const { body } = await admin.get("/api/admin/dashboard").expect(200);
+
+    expect(body.users).toEqual([]);
+    expect(body.orders).toMatchObject([{ userId: null, total: 100, tax: 13.79, status: "Delivered" }]);
+    expect(JSON.stringify(body.orders)).not.toMatch(/Ahmad|test@example|079|Secret|Floor 7|11118/);
+    expect(await db.review.count()).toBe(0);
+    expect(await db.wishlistItem.count()).toBe(0);
+    expect(await db.image.count()).toBe(0);
+
+    // The email is free again, and the new account does not see the old order
+    const second = await createCustomer();
+    expect((await second.get("/api/orders").expect(200)).body.orders).toEqual([]);
+});
+
+test("the admin account cannot be deleted", async function () {
+    const admin = await createAdmin();
+
+    await admin.post("/api/account/delete").send({ password: "Test-admin-password" }).expect(403);
+    await request(app).post("/api/account/delete").send({ password: "x" }).expect(401);
 });
