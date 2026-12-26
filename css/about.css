@@ -77,7 +77,6 @@
     max-width: 480px;
     height: 320px;
     object-fit: contain;
-    border-radius: 15px;
 }
 
 /* ==================== Who We Are Section ==================== */
@@ -102,16 +101,11 @@
     align-items: center;
     justify-content: center;
     min-width: 0;
-    padding: 25px;
-    background: #F1F5F9;
-    border-radius: 20px;
 }
 
 .who-we-are-image img {
     width: 100%;
-    max-width: 420px;
-    height: 320px;
-    object-fit: contain;
+    max-width: 460px;
 }
 
 .who-we-are-content {
@@ -214,10 +208,6 @@
     .who-we-are-image {
         width: 100%;
         box-sizing: border-box;
-    }
-
-    .who-we-are-image img {
-        height: 250px;
     }
 
     .who-we-are-content h2 {

@@ -239,7 +239,8 @@
 
     height: 250px;
 
-    object-fit: cover;
+    /* The whole product, on the white background of the card */
+    object-fit: contain;
 
 }
 

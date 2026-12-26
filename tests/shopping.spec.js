@@ -32,6 +32,45 @@ test("a guest creates an account and places an order", async function ({ page })
 });
 
 
+/* ==================== Product Images ==================== */
+
+test("every product and category image is a square with a white background", async function ({ page }) {
+
+    await page.goto("/pages/shop.html");
+
+    const images = await page.evaluate(function () {
+
+        const files = window.getStoreProducts()
+            .flatMap(product => [product.image, ...product.colors.map(color => color.image)])
+            .concat(window.getStoreCategories().map(category => category.image));
+
+        return Promise.all([...new Set(files)].map(async function (file) {
+
+            const image = new Image();
+            image.src = "../images/" + file;
+            await image.decode();
+
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+
+            canvas.width = image.width;
+            canvas.height = image.height;
+            context.drawImage(image, 0, 0);
+
+            // The four corners
+            const last = image.width - 1;
+            const corners = [[0, 0], [last, 0], [0, last], [last, last]]
+                .map(([x, y]) => Math.min(...context.getImageData(x, y, 1, 1).data));
+
+            return { file, isSquare: image.width === image.height, isWhite: Math.min(...corners) > 250 };
+        }));
+    });
+
+    expect(images.length).toBeGreaterThan(14);
+    expect(images.filter(image => !image.isSquare || !image.isWhite)).toEqual([]);
+});
+
+
 /* ==================== Cart ==================== */
 
 test("the cart changes the quantity and uses the coupon", async function ({ page }) {
