@@ -106,18 +106,13 @@ function renderRecentOrders() {
    4. SALES OVERVIEW
 ============================== */
 
-function renderSalesOverview() {
+function renderSalesOverview(report) {
 
-    const orders = getAdminOrders();
-    const monthlySales = getMonthlySales(orders, 6);
+    document.getElementById("sales-total").textContent = formatAdminPrice(report.sales);
+    document.getElementById("sales-profit").textContent = formatAdminPrice(report.profit);
+    document.getElementById("sales-missing-cost").textContent = getMissingCostText(report);
 
-    const totalLastMonths = monthlySales.reduce(function (sum, month) {
-        return sum + month.value;
-    }, 0);
-
-    document.getElementById("sales-total").textContent = formatAdminPrice(totalLastMonths);
-
-    renderBarChart(document.getElementById("sales-chart"), monthlySales);
+    renderBarChart(document.getElementById("sales-chart"), report.parts);
 }
 
 
@@ -280,7 +275,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     renderHomeStats();
     renderRecentOrders();
-    renderSalesOverview();
+    initializeSalesPeriod(document.getElementById("sales-period"), renderSalesOverview);
     renderTopProducts();
     renderCustomersOverview();
     renderNotificationsCount();

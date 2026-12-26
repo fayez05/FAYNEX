@@ -43,7 +43,8 @@ The store works in two ways:
 - Alerts when 3 or fewer pieces of a product are left, and a cost price that customers never see
 - Order details and status updates
 - Customers and newsletter subscribers
-- Reports with a sales chart and top selling products
+- Sales and net profit for today, this month, 3 months, 6 months, or a year
+- Top selling products
 - Store settings
 - A separate admin account that cannot shop or write reviews
 - A profile page for the admin's name, picture, phone, email, and password

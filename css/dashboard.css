@@ -555,6 +555,15 @@ img.admin-avatar{
     padding:20px 10px 0;
 }
 
+.many-bars{
+    gap:4px;
+    padding-inline:0;
+}
+
+.many-bars .bar-value{
+    font-size:9px;
+}
+
 .bar-item{
     flex:1;
     display:flex;
@@ -595,6 +604,41 @@ img.admin-avatar{
         font-size:10px;
     }
 
+}
+
+/*================ Sales Period and Profit =================*/
+
+.period-select{
+    padding:10px 14px;
+    border:1px solid #E5E7EB;
+    border-radius:10px;
+    background:#fff;
+    color:#374151;
+    font-family:inherit;
+    font-size:14px;
+    cursor:pointer;
+}
+
+.sales-profit{
+    margin-top:12px;
+    color:#64748B;
+}
+
+.sales-profit strong{
+    margin-left:6px;
+    color:#15803D;
+}
+
+.missing-cost{
+    display:block;
+    margin-top:10px;
+    color:#92400E;
+    font-size:13px;
+    line-height:1.5;
+}
+
+.missing-cost:empty{
+    display:none;
 }
 
 /*================ Small Extras =================*/

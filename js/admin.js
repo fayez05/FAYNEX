@@ -232,43 +232,6 @@ function getAdminCustomers() {
     return customers;
 }
 
-// Sales of the last months, for the bar chart
-function getMonthlySales(orders, monthsCount = 6) {
-
-    const months = [];
-    const today = new Date();
-
-    for (let i = monthsCount - 1; i >= 0; i--) {
-        const date = new Date(today.getFullYear(), today.getMonth() - i, 1);
-
-        months.push({
-            key: date.getFullYear() + "-" + date.getMonth(),
-            label: date.toLocaleDateString("en-GB", { month: "short" }),
-            value: 0
-        });
-    }
-
-    orders.forEach(function (order) {
-
-        if (getOrderStatus(order) === "Cancelled") {
-            return;
-        }
-
-        const date = new Date(order.orderDate);
-        const key = date.getFullYear() + "-" + date.getMonth();
-
-        const month = months.find(function (item) {
-            return item.key === key;
-        });
-
-        if (month) {
-            month.value += Number(order.total) || 0;
-        }
-    });
-
-    return months;
-}
-
 // Best-selling products by quantity
 function getTopProducts(orders, limit = 5) {
 
@@ -300,6 +263,139 @@ function getTopProducts(orders, limit = 5) {
             return b.quantity - a.quantity;
         })
         .slice(0, limit);
+}
+
+
+/* ==================================================
+   SALES AND PROFIT
+================================================== */
+
+const SALES_PERIODS = {
+    day: "Today",
+    month: "This month",
+    "3-months": "Last 3 months",
+    "6-months": "Last 6 months",
+    year: "Last 12 months"
+};
+
+// The bars of the chart: [{ label, start, end }]
+function getPeriodParts(period) {
+
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = today.getMonth();
+
+    // Every 3 hours
+    if (period === "day") {
+        return Array.from({ length: 8 }, function (_, index) {
+            const hour = index * 3;
+            return {
+                label: String(hour).padStart(2, "0") + ":00",
+                start: new Date(year, month, today.getDate(), hour),
+                end: new Date(year, month, today.getDate(), hour + 3)
+            };
+        });
+    }
+
+    // Every 7 days. The last part has the days after 28.
+    if (period === "month") {
+        const lastDay = new Date(year, month + 1, 0).getDate();
+
+        return [1, 8, 15, 22, 29].filter(day => day <= lastDay).map(function (day) {
+            const lastDayOfPart = Math.min(day + 6, lastDay);
+            return {
+                label: day === lastDayOfPart ? String(day) : `${day}-${lastDayOfPart}`,
+                start: new Date(year, month, day),
+                end: new Date(year, month, lastDayOfPart + 1)
+            };
+        });
+    }
+
+    // Every month, and this month is the last one
+    const monthsCount = { "3-months": 3, "6-months": 6, year: 12 }[period];
+
+    return Array.from({ length: monthsCount }, function (_, index) {
+        const start = new Date(year, month - monthsCount + 1 + index, 1);
+        return {
+            label: start.toLocaleDateString("en-GB", { month: "short" }),
+            start,
+            end: new Date(start.getFullYear(), start.getMonth() + 1, 1)
+        };
+    });
+}
+
+// What the store paid for the products, or null if one of them has no cost price
+function getOrderCost(order) {
+
+    const products = order.products || [];
+
+    if (products.some(product => (product.cost ?? null) === null)) {
+        return null;
+    }
+
+    return products.reduce((sum, product) => sum + Number(product.cost) * (Number(product.quantity) || 1), 0);
+}
+
+// Cancelled orders are not counted. The profit is what stays after the tax
+// and the cost, and only for the orders that have a cost.
+function getSalesReport(orders, period) {
+
+    const parts = getPeriodParts(period).map(part => ({ ...part, value: 0 }));
+    const report = { orders: 0, sales: 0, tax: 0, cost: 0, profit: 0, ordersWithoutCost: 0, parts };
+
+    orders.forEach(function (order) {
+
+        const date = new Date(order.orderDate);
+        const part = parts.find(({ start, end }) => date >= start && date < end);
+
+        if (!part || getOrderStatus(order) === "Cancelled") {
+            return;
+        }
+
+        const total = Number(order.total) || 0;
+        const tax = Number(order.tax) || 0;
+        const cost = getOrderCost(order);
+
+        part.value += total;
+        report.orders++;
+        report.sales += total;
+        report.tax += tax;
+
+        if (cost === null) {
+            report.ordersWithoutCost++;
+        } else {
+            report.cost += cost;
+            report.profit += total - tax - cost;
+        }
+    });
+
+    return report;
+}
+
+// The sentence under the profit, or "" when every order is counted
+function getMissingCostText({ ordersWithoutCost }) {
+
+    if (ordersWithoutCost === 0) {
+        return "";
+    }
+
+    return ordersWithoutCost === 1
+        ? "1 order is not in the profit, because a product in it had no cost price."
+        : `${ordersWithoutCost} orders are not in the profit, because a product in them had no cost price.`;
+}
+
+// Fills the list of periods, and shows the report of the chosen one
+function initializeSalesPeriod(select, showReport) {
+
+    select.append(...Object.entries(SALES_PERIODS).map(([period, name]) => new Option(name, period)));
+    select.value = "6-months";
+
+    function showPeriod() {
+        showReport(getSalesReport(getAllOrders(), select.value));
+    }
+
+    select.addEventListener("change", showPeriod);
+    showPeriod();
 }
 
 
@@ -440,7 +536,10 @@ function renderBarChart(container, data) {
         return item.value;
     }));
 
-    container.className = "bar-chart";
+    const barWidth = container.clientWidth / data.length;
+    const isNarrow = barWidth < 80;
+
+    container.className = barWidth < 35 ? "bar-chart many-bars" : "bar-chart";
     container.innerHTML = "";
 
     data.forEach(function (item) {
@@ -450,7 +549,12 @@ function renderBarChart(container, data) {
 
         const value = document.createElement("span");
         value.className = "bar-value";
-        value.textContent = formatCurrency(item.value, 0);
+        value.title = formatCurrency(item.value);
+
+        // Short numbers (12.3K) when the bars are narrow
+        value.textContent = isNarrow
+            ? item.value.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 })
+            : formatCurrency(item.value, 0);
 
         const bar = document.createElement("div");
         bar.className = "bar";
@@ -459,7 +563,10 @@ function renderBarChart(container, data) {
 
         const label = document.createElement("span");
         label.className = "bar-label";
-        label.textContent = item.label;
+        label.title = item.label;
+
+        // 12 months in a small card: J, F, M, ...
+        label.textContent = barWidth < 35 ? item.label.replace(/^([A-Z]).*/, "$1") : item.label;
 
         barItem.append(value, bar, label);
         container.appendChild(barItem);
