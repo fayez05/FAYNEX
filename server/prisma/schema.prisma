@@ -30,6 +30,8 @@ model Product {
   price         Decimal       @db.Decimal(10, 2)
   originalPrice Decimal?      @db.Decimal(10, 2)
   discount      Int           @default(0)
+  // What the store pays, without tax. Only the admin sees it.
+  cost          Decimal?      @db.Decimal(10, 2)
   stock         Int           @default(0)
   status        ProductStatus @default(Active)
   image         String
@@ -173,6 +175,8 @@ model OrderItem {
   storage   String   @default("")
   // With tax
   price     Decimal  @db.Decimal(10, 2)
+  // Empty when the admin did not enter it. Never sent to customers.
+  cost      Decimal? @db.Decimal(10, 2)
   quantity  Int
 
   @@index([orderId])

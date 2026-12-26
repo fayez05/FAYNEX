@@ -437,11 +437,43 @@ function renderRatingSummary(element, productId) {
 
 
 /* ==============================
+   COST PRICE
+   What the store pays for a product. With the server,
+   only the dashboard gets it, and orders save it there.
+============================== */
+
+// A bigger storage size costs more, in the same ratio as its price
+function getItemCost(product, storageSize) {
+
+    if (!product || (product.cost ?? null) === null) {
+        return null;
+    }
+
+    const originalPrice = product.originalPrice || product.price;
+    const discount = originalPrice - product.price;
+    const ratio = (getStoragePrice(product, storageSize) + discount) / originalPrice;
+
+    return Math.round(Math.round(product.cost * 100) * ratio) / 100;
+}
+
+
+/* ==============================
    6. PRODUCT STOCK
    Checkout takes items from the stock,
    a cancelled order gives them back.
    With the server, the database does the same.
 ============================== */
+
+const LOW_STOCK_LIMIT = 3;
+
+function isLowStock(product) {
+    return Number(product.stock) <= LOW_STOCK_LIMIT;
+}
+
+// Text for customers, or "" when there is enough
+function getLowStockText(product) {
+    return isLowStock(product) && product.stock > 0 ? `Only ${product.stock} left` : "";
+}
 
 // direction: -1 = take from stock, +1 = give back
 function changeProductsStock(orderProducts, direction) {
@@ -536,6 +568,15 @@ function createProductCard(product, detailsPath, imagesPath) {
 
     imageLink.appendChild(image);
     imageBox.appendChild(imageLink);
+
+    const lowStockText = getLowStockText(product);
+
+    if (lowStockText) {
+        const badge = document.createElement("span");
+        badge.className = "low-stock-badge";
+        badge.textContent = lowStockText;
+        imageBox.appendChild(badge);
+    }
 
 
     /* Information */

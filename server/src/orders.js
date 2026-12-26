@@ -81,6 +81,19 @@ export function formatOrder(order) {
     };
 }
 
+// The cost of every product is only for the dashboard
+export function formatAdminOrder(order) {
+
+    const formattedOrder = formatOrder(order);
+
+    formattedOrder.products.forEach(function (product, index) {
+        const { cost } = order.items[index];
+        product.cost = cost === null ? null : Number(cost);
+    });
+
+    return formattedOrder;
+}
+
 // "FYN-12" -> 12
 function getOrderId(orderNumber) {
 
@@ -147,6 +160,22 @@ export async function changeStock(transaction, items, direction) {
 
 /* ==================== Place an Order ==================== */
 
+// A bigger storage size costs more, in the same ratio as its price.
+// js/products.js has the same function for the demo.
+function getItemCost(product, storage) {
+
+    if (product.cost === null) {
+        return null;
+    }
+
+    // The ratio of the prices before the discount
+    const originalPrice = Number(product.originalPrice ?? product.price);
+    const discount = originalPrice - Number(product.price);
+    const ratio = (getOptionPrice(product, storage) + discount) / originalPrice;
+
+    return Math.round(toCents(product.cost) * ratio) / 100;
+}
+
 function getOrderItems(cart) {
     return cart.map(function ({ product, color, storage, quantity }) {
 
@@ -162,6 +191,7 @@ function getOrderItems(cart) {
             color,
             storage,
             price: addTax(getOptionPrice(product, storage)),
+            cost: getItemCost(product, storage),
             quantity
         };
     });
@@ -218,7 +248,7 @@ export async function getAllOrders() {
 
     const orders = await db.order.findMany({ include: orderDetails, orderBy: { id: "desc" } });
 
-    return orders.map(formatOrder);
+    return orders.map(formatAdminOrder);
 }
 
 export async function getUserOrders(userId) {

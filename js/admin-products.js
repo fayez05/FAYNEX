@@ -50,7 +50,7 @@ function renderProductCounts() {
    3. PRODUCTS TABLE
 ============================== */
 
-// Active / Hidden / Out of Stock
+// Active / Hidden / Out of Stock / Low Stock
 function getProductStatus(product) {
 
     if (product.status === "Hidden") {
@@ -59,6 +59,10 @@ function getProductStatus(product) {
 
     if (Number(product.stock) <= 0) {
         return { text: "Out of Stock", className: "status out-stock" };
+    }
+
+    if (isLowStock(product)) {
+        return { text: "Low Stock", className: "status pending-status" };
     }
 
     return { text: "Active", className: "status active-status" };

@@ -5,13 +5,13 @@
 
 import { getMessages, getSubscribers } from "./contact.js";
 import { getAllOrders } from "./orders.js";
-import { getProducts } from "./products.js";
+import { getAdminProducts } from "./products.js";
 import { getCustomers } from "./users.js";
 
 export async function getDashboardData() {
 
     const [products, orders, users, messages, subscribers] = await Promise.all([
-        getProducts({ includeHidden: true }),
+        getAdminProducts(),
         getAllOrders(),
         getCustomers(),
         getMessages(),

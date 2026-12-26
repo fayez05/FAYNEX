@@ -62,6 +62,11 @@ function renderProductDetails(product) {
     renderColorOptions(product);
     renderStorageOptions(product);
 
+    const lowStock = document.getElementById("low-stock");
+
+    lowStock.textContent = getLowStockText(product);
+    lowStock.hidden = !lowStock.textContent;
+
     // An admin only looks at the page, and cannot buy
     if (getCurrentUser()?.isAdmin) {
         document.querySelector(".quantity-box").hidden = true;
