@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getOptionPrice, hasOptions } from "./cart.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
-import { calculateTotals, toCents } from "./prices.js";
+import { addTax, calculateTotals, toCents } from "./prices.js";
 import { profileSchema } from "./users.js";
 
 
@@ -161,7 +161,7 @@ function getOrderItems(cart) {
             image: product.colors.find(item => item.name === color)?.image ?? product.image,
             color,
             storage,
-            price: getOptionPrice(product, storage),
+            price: addTax(getOptionPrice(product, storage)),
             quantity
         };
     });

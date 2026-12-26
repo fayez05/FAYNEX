@@ -2,7 +2,7 @@ import request from "supertest";
 import { beforeEach, expect, test } from "vitest";
 import { app } from "../src/app.js";
 import { db } from "../src/db.js";
-import { calculateTotals } from "../src/prices.js";
+import { addTax, calculateTotals } from "../src/prices.js";
 import { createCustomer, customer } from "./customers.js";
 import { resetDatabase } from "./reset-database.js";
 
@@ -14,7 +14,7 @@ const orderData = {
     customer,
     shippingAddress: { country: "Jordan", governorate: "Amman", streetAddress: "Street 1" },
     paymentMethod: "CashOnDelivery",
-    expectedSubtotal: 649
+    expectedSubtotal: 752.84
 };
 
 async function fillCart(browser, quantity = 1, id = watchId) {
@@ -29,7 +29,7 @@ async function createOrder(browser, quantity = 1) {
     await fillCart(browser, quantity);
 
     const { body } = await browser.post("/api/orders")
-        .send({ ...orderData, expectedSubtotal: 649 * quantity }).expect(201);
+        .send({ ...orderData, expectedSubtotal: 752.84 * quantity }).expect(201);
 
     return body.order;
 }
@@ -38,10 +38,11 @@ async function createOrder(browser, quantity = 1) {
 /* ==================== Totals ==================== */
 
 test("calculates exact totals", function () {
-    expect(calculateTotals([{ price: 649, quantity: 2 }], "FAYNEX10")).toEqual({
-        subtotal: 1298, discount: 129.8, shipping: 0, tax: 186.91, total: 1355.11
+    expect(calculateTotals([{ price: 752.84, quantity: 2 }], "FAYNEX10")).toEqual({
+        subtotal: 1505.68, discount: 150.57, shipping: 0, tax: 186.91, total: 1355.11
     });
     expect(calculateTotals([{ price: 0.1, quantity: 3 }])).toMatchObject({ subtotal: 0.3 });
+    expect([649, 0.1, 10.55].map(addTax)).toEqual([752.84, 0.12, 12.24]);
 });
 
 
@@ -53,9 +54,9 @@ test("places an order, takes the stock, and empties the cart", async function ()
     const order = await createOrder(browser, 2);
 
     expect(order).toMatchObject({
-        orderNumber: "FYN-1", status: "Pending", subtotal: 1298, tax: 207.68, total: 1505.68,
+        orderNumber: "FYN-1", status: "Pending", subtotal: 1505.68, tax: 207.68, total: 1505.68,
         paymentMethod: "Cash on Delivery",
-        products: [{ id: watchId, name: "Apple Watch Ultra", price: 649, quantity: 2 }]
+        products: [{ id: watchId, name: "Apple Watch Ultra", price: 752.84, quantity: 2 }]
     });
     expect(await getStock()).toBe(18);
     expect((await browser.get("/api/cart")).body.items).toEqual([]);
@@ -91,7 +92,7 @@ test("only a real coupon gives a discount", async function () {
 
     const { body } = await browser.post("/api/orders").send({ ...orderData, coupon: "faynex10" }).expect(201);
 
-    expect(body.order.discount).toBe(64.9);
+    expect(body.order.discount).toBe(75.28);
 });
 
 test("a new price does not change old orders", async function () {
@@ -104,7 +105,7 @@ test("a new price does not change old orders", async function () {
 
     const { body } = await browser.get("/api/orders").expect(200);
 
-    expect(body.orders[0].products[0]).toMatchObject({ name: "Apple Watch Ultra", price: 649 });
+    expect(body.orders[0].products[0]).toMatchObject({ name: "Apple Watch Ultra", price: 752.84 });
 });
 
 test("refuses an empty cart, a wrong address, and a hidden product", async function () {
@@ -191,7 +192,7 @@ test("customers with the same products in another order do not block each other"
     await first.patch("/api/cart").send({ items }).expect(200);
     await second.patch("/api/cart").send({ items: items.toReversed() }).expect(200);
 
-    const data = { ...orderData, expectedSubtotal: 1198 };
+    const data = { ...orderData, expectedSubtotal: 1389.68 };
     const answers = await Promise.all([first, second].map(browser => browser.post("/api/orders").send(data)));
 
     expect(answers.map(answer => answer.status)).toEqual([201, 201]);

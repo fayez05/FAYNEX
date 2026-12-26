@@ -197,7 +197,7 @@ function renderRelatedProducts(product) {
         name.textContent = relatedProduct.name;
 
         const price = document.createElement("p");
-        price.textContent = formatCurrency(relatedProduct.price, 0);
+        price.textContent = formatCurrency(addTax(relatedProduct.price));
 
         card.append(image, name, price);
         relatedContainer.appendChild(card);
@@ -280,7 +280,7 @@ function initializeStorageSelection() {
 // Show the price of the selected storage size
 function updateDisplayedPrice(storageSize) {
     document.querySelector(".product-right .price").textContent =
-        formatCurrency(getStoragePrice(currentProduct, storageSize), 0);
+        formatCurrency(addTax(getStoragePrice(currentProduct, storageSize)));
 }
 
 

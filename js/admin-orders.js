@@ -189,8 +189,8 @@ function openOrderDetails(orderNumber) {
             <li><span>Subtotal</span><span>${formatAdminPrice(order.subtotal)}</span></li>
             <li><span>Discount</span><span>-${formatAdminPrice(order.discount)}</span></li>
             <li><span>Shipping</span><span>${Number(order.shipping) ? formatAdminPrice(order.shipping) : "Free"}</span></li>
-            <li><span>Tax</span><span>${formatAdminPrice(order.tax)}</span></li>
             <li class="total-line"><span>Total</span><span>${formatAdminPrice(order.total)}</span></li>
+            <li><span>Includes Tax</span><span>${formatAdminPrice(order.tax)}</span></li>
         </ul>
     `;
 

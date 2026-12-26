@@ -31,10 +31,11 @@ const checkoutTotal = document.getElementById("checkout-total");
    2. PRICE HELPERS
 ============================== */
 
+// The cart has the price without tax, and the page shows it with tax
 function getCheckoutPrice(price) {
-    return Number(
+    return addTax(Number(
         String(price).replace(/[^0-9.-]/g, "")
-    ) || 0;
+    ) || 0);
 }
 
 
@@ -412,7 +413,8 @@ if (checkoutForm) {
 
             paymentMethod,
 
-            products: cart,
+            // Orders keep the price the customer paid, with tax
+            products: cart.map(product => ({ ...product, price: getCheckoutPrice(product.price) })),
 
             subtotal,
             discount,

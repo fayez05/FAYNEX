@@ -358,7 +358,7 @@ function openOptionsWindow(product, imagesPath) {
             getProductImageSrc(selectedColor || product, imagesPath);
 
         optionsWindow.querySelector(".options-price").textContent =
-            formatCurrency(getStoragePrice(product, selectedStorage), 0);
+            formatCurrency(addTax(getStoragePrice(product, selectedStorage)));
 
         optionsWindow.querySelector(".options-color-name").textContent =
             selectedColor?.name || "";
@@ -1078,24 +1078,34 @@ document.addEventListener("DOMContentLoaded", applyStoreSettings);
 
 const STORE_CURRENCY = "JOD";
 
-// Jordan general sales tax (16%), used by Cart and Checkout
-const STORE_TAX_RATE = 0.16;
+// Jordan general sales tax (16%)
+const STORE_TAX_PERCENT = 16;
 
-// The same steps as server/src/prices.js: whole numbers (1 JOD = 100),
-// so the total on the page is exactly the total of the order
+// These two have the same steps as server/src/prices.js: whole numbers
+// (1 JOD = 100), so the total on the page is exactly the total of the order
+
+// Products and the cart have prices without tax. Every price
+// a customer sees goes through here first.
+function addTax(price) {
+    return Math.round(Math.round(price * 100) * (100 + STORE_TAX_PERCENT) / 100) / 100;
+}
+
+// subtotal: the sum of the prices with tax
 function getOrderTotals(subtotal, coupon) {
 
     const subtotalCents = Math.round(subtotal * 100);
     const discountCents = coupon === "FAYNEX10" ? Math.round(subtotalCents * 10 / 100) : 0;
-    const taxCents = Math.round((subtotalCents - discountCents) * STORE_TAX_RATE);
     const shippingCents = 0;
+    const withoutTaxCents =
+        Math.round((subtotalCents - discountCents) * 100 / (100 + STORE_TAX_PERCENT));
 
     return {
         subtotal: subtotalCents / 100,
         discount: discountCents / 100,
         shipping: shippingCents / 100,
-        tax: taxCents / 100,
-        total: (subtotalCents - discountCents + taxCents + shippingCents) / 100
+        // The part of the total that is tax
+        tax: (subtotalCents - discountCents - withoutTaxCents) / 100,
+        total: (subtotalCents - discountCents + shippingCents) / 100
     };
 }
 

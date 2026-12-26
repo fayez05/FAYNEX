@@ -38,19 +38,20 @@ test("the cart changes the quantity and uses the coupon", async function ({ page
     await addToCart(page);
 
     await page.getByLabel("Increase quantity").click();
-    await expect(page.locator("#cart-subtotal")).toHaveText("1,298.00 JOD");
+    await expect(page.locator("#cart-subtotal")).toHaveText("1,505.68 JOD");
 
     await page.locator("#coupon-code").fill("WRONG");
     await page.locator("#apply-coupon").click();
     await expect(page.locator("#cart-total")).toHaveText("1,505.68 JOD");
     await expect(page.locator("#discount-row")).toBeHidden();
 
-    // 1,298.00 - 10% + 16% tax
+    // 1,505.68 - 10%, and 16% of the price without tax is tax
     await page.locator("#coupon-code").fill("FAYNEX10");
     await page.locator("#apply-coupon").click();
     await expect(page.locator("#discount-row")).toBeVisible();
-    await expect(page.locator("#cart-discount")).toHaveText("-129.80 JOD");
+    await expect(page.locator("#cart-discount")).toHaveText("-150.57 JOD");
     await expect(page.locator("#cart-total")).toHaveText("1,355.11 JOD");
+    await expect(page.locator("#cart-tax")).toHaveText("186.91 JOD");
 
     await page.locator("#clear-coupon").click();
     await page.getByLabel("Decrease quantity").click();

@@ -284,3 +284,16 @@
     }
 
 }
+
+
+/*================ Note Under a Field ================*/
+
+.input-note{
+
+    margin-top:8px;
+
+    color:#64748B;
+
+    font-size:13px;
+
+}

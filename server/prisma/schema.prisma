@@ -26,6 +26,7 @@ model Product {
   brand         String        @default("")
   sku           String        @unique
   // Money is Decimal, because Float loses fils when adding
+  // Without tax
   price         Decimal       @db.Decimal(10, 2)
   originalPrice Decimal?      @db.Decimal(10, 2)
   discount      Int           @default(0)
@@ -131,6 +132,7 @@ model Order {
   zipCode       String        @default("")
 
   coupon        String        @default("")
+  // These include the tax, and "tax" says how much of the total it is
   subtotal      Decimal       @db.Decimal(10, 2)
   discount      Decimal       @db.Decimal(10, 2)
   shipping      Decimal       @db.Decimal(10, 2)
@@ -169,6 +171,7 @@ model OrderItem {
   image     String
   color     String   @default("")
   storage   String   @default("")
+  // With tax
   price     Decimal  @db.Decimal(10, 2)
   quantity  Int
 

@@ -193,6 +193,24 @@ function getNewStoragePrices(newPrice) {
     }));
 }
 
+// The price after the discount. Also shows the price customers will see.
+function getFormPrices() {
+
+    const originalPrice = Math.round(Number(productPriceInput.value) * 100) / 100;
+    const discount = Math.min(90, Math.max(0, Math.round(Number(productDiscountInput.value) || 0)));
+    const finalPrice = Math.round(originalPrice * (1 - discount / 100) * 100) / 100;
+
+    return { originalPrice, discount, finalPrice };
+}
+
+function updatePriceNote() {
+    document.getElementById("product-price-note").textContent =
+        "Customers see " + formatCurrency(addTax(getFormPrices().finalPrice)) + " with 16% tax";
+}
+
+productPriceInput.addEventListener("input", updatePriceNote);
+productDiscountInput.addEventListener("input", updatePriceNote);
+
 async function saveProductForm({ name, description, originalPrice, discount, finalPrice }) {
 
     /* Image (new image, or keep the old one) */
@@ -320,9 +338,7 @@ productForm.addEventListener("submit", function (event) {
 
     /* Prices */
 
-    const originalPrice = Math.round(Number(productPriceInput.value) * 100) / 100;
-    const discount = Math.min(90, Math.max(0, Math.round(Number(productDiscountInput.value) || 0)));
-    const finalPrice = Math.round(originalPrice * (1 - discount / 100) * 100) / 100;
+    const { originalPrice, discount, finalPrice } = getFormPrices();
 
 
     runFormTask(productForm, "Could Not Save", async function () {
@@ -358,3 +374,5 @@ if (editProductId && !editingProduct) {
     fillProductForm(editingProduct);
 
 }
+
+updatePriceNote();
