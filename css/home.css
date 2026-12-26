@@ -546,6 +546,13 @@
 }
 
 
+.special-offers[hidden]{
+
+    display:none;
+
+}
+
+
 .offer-content{
 
     max-width:550px;

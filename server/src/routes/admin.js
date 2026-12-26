@@ -1,9 +1,10 @@
 import express, { Router } from "express";
 import { z } from "zod";
-import { addProduct, deleteProduct, editProduct, productSchema } from "../admin-products.js";
+import { addProduct, deleteProduct, editProduct, offerSchema, productSchema, saveOffer } from "../admin-products.js";
 import { getAuditLog, saveToAuditLog } from "../audit-log.js";
 import { addCategory, categorySchema, deleteCategory } from "../categories.js";
 import { markMessagesAsRead, readMessagesSchema } from "../contact.js";
+import { addCoupon, couponEditSchema, couponSchema, deleteCoupon, editCoupon } from "../coupons.js";
 import { getDashboardData } from "../dashboard.js";
 import { validate } from "../errors.js";
 import { saveImage } from "../images.js";
@@ -53,6 +54,28 @@ adminRouter.put("/products/:id", async function (req, res) {
 
 adminRouter.delete("/products/:id", async function (req, res) {
     await deleteProduct(req.user.id, req.params.id);
+    res.status(204).end();
+});
+
+
+/* ==================== Offers and Coupons ==================== */
+
+adminRouter.put("/offers", async function (req, res) {
+    res.json({ products: await saveOffer(req.user.id, validate(offerSchema, req.body)) });
+});
+
+adminRouter.post("/coupons", async function (req, res) {
+    res.status(201).json({ coupon: await addCoupon(req.user.id, validate(couponSchema, req.body)) });
+});
+
+adminRouter.put("/coupons/:code", async function (req, res) {
+    const changes = validate(couponEditSchema, req.body);
+
+    res.json({ coupon: await editCoupon(req.user.id, req.params.code, changes) });
+});
+
+adminRouter.delete("/coupons/:code", async function (req, res) {
+    await deleteCoupon(req.user.id, req.params.code);
     res.status(204).end();
 });
 

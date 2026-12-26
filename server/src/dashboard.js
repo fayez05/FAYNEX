@@ -4,19 +4,21 @@
 ================================================== */
 
 import { getMessages, getSubscribers } from "./contact.js";
+import { getCoupons } from "./coupons.js";
 import { getAllOrders } from "./orders.js";
 import { getAdminProducts } from "./products.js";
 import { getCustomers } from "./users.js";
 
 export async function getDashboardData() {
 
-    const [products, orders, users, messages, subscribers] = await Promise.all([
+    const [products, orders, users, messages, subscribers, coupons] = await Promise.all([
         getAdminProducts(),
         getAllOrders(),
         getCustomers(),
         getMessages(),
-        getSubscribers()
+        getSubscribers(),
+        getCoupons()
     ]);
 
-    return { products, orders, users, messages, subscribers };
+    return { products, orders, users, messages, subscribers, coupons };
 }

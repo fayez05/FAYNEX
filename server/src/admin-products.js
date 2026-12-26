@@ -54,18 +54,30 @@ async function createProductId(transaction, name) {
     return createId(name, "product", products.map(product => product.id));
 }
 
-// The fields that are saved the same way when adding and editing
-function getProductData({ category, stock, previousStock, sku, ...product }) {
+function getPrices({ originalPrice, discount }) {
 
-    const originalPrice = toCents(product.originalPrice);
-    const price = Math.round(originalPrice * (100 - product.discount) / 100);
+    const originalCents = toCents(originalPrice);
 
     return {
-        ...product,
-        categoryId: category,
-        originalPrice: originalPrice / 100,
-        price: price / 100
+        originalPrice: originalCents / 100,
+        discount,
+        price: Math.round(originalCents * (100 - discount) / 100) / 100
     };
+}
+
+// Every storage size keeps its extra price
+function getStorage(oldProduct, newPrice) {
+
+    const priceChange = toCents(newPrice) - toCents(oldProduct.price);
+
+    return oldProduct.storage.map(function ({ size, price }) {
+        return { size, price: Math.max(1, toCents(price) + priceChange) / 100 };
+    });
+}
+
+// The fields that are saved the same way when adding and editing
+function getProductData({ category, stock, previousStock, sku, ...product }) {
+    return { ...product, ...getPrices(product), categoryId: category };
 }
 
 // The database checks the SKU and the category
@@ -134,18 +146,11 @@ export function editProduct(adminId, id, form) {
         // admin made, so those orders are not lost.
         const stockChange = form.stock - (form.previousStock ?? oldProduct.stock);
 
-        // Every storage size keeps its extra price
-        const priceChange = toCents(data.price) - toCents(oldProduct.price);
-
-        const storage = oldProduct.storage.map(function ({ size, price }) {
-            return { size, price: Math.max(1, toCents(price) + priceChange) / 100 };
-        });
-
         const product = await transaction.product.update({
             where: { id },
             data: {
                 ...data,
-                storage,
+                storage: getStorage(oldProduct, data.price),
                 stock: Math.max(0, oldProduct.stock + stockChange),
                 sku: form.sku || oldProduct.sku
             },
@@ -168,4 +173,44 @@ export async function deleteProduct(adminId, id) {
         await transaction.product.delete({ where: { id } });
         await saveToAuditLog(transaction, adminId, "product.delete", id, { name: { from: name, to: null } });
     });
+}
+
+
+/* ==================== Offers ==================== */
+
+// discount: 0 ends the offer and returns the original prices
+export const offerSchema = z.object({
+    productIds: z.array(z.string().max(200)).min(1, "Please choose at least one product.").max(500),
+    discount: z.int("Enter a discount from 1% to 90%.")
+        .min(0, "Enter a discount from 1% to 90%.").max(90, "Enter a discount from 1% to 90%.")
+});
+
+// All the products change together, or nothing changes
+export function saveOffer(adminId, { productIds, discount }) {
+    return db.$transaction(async function (transaction) {
+
+        const products = [];
+
+        // Always the same order, so two changes never wait for each other
+        for (const id of [...new Set(productIds)].sort()) {
+
+            const oldProduct = await lockProduct(transaction, id);
+            const prices = getPrices({ originalPrice: oldProduct.originalPrice ?? oldProduct.price, discount });
+
+            const product = await transaction.product.update({
+                where: { id },
+                data: { ...prices, storage: getStorage(oldProduct, prices.price) },
+                include: includeCategory
+            });
+
+            await saveToAuditLog(transaction, adminId, "product.offer", id,
+                getChanges(formatAdminProduct(oldProduct), formatAdminProduct(product)));
+
+            products.push(formatAdminProduct(product));
+        }
+
+        return products;
+
+    // Many products need more than the normal 5 seconds
+    }, { timeout: 30000 });
 }

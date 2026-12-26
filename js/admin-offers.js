@@ -1,0 +1,411 @@
+/* ==================================================
+   FAYNEX - ADMIN OFFERS
+   Discounts on chosen products, and coupons.
+   Saved in the database, or in localStorage
+   ("faynexProducts" and "faynexCoupons") in the demo.
+================================================== */
+
+
+/* ==============================
+   1. OFFERS ELEMENTS & STATE
+============================== */
+
+const offersSearch = document.getElementById("offers-search");
+const offersBody = document.getElementById("offers-body");
+const offerForm = document.getElementById("offer-form");
+const offerDiscount = document.getElementById("offer-discount");
+const offerSelectAll = document.getElementById("offer-select-all");
+
+const couponForm = document.getElementById("coupon-form");
+const couponsBody = document.getElementById("coupons-body");
+
+// Ids of the chosen products. They stay chosen while searching.
+const selectedProducts = new Set();
+
+
+/* ==============================
+   2. PRODUCTS TABLE
+============================== */
+
+function getFilteredOffers() {
+
+    const searchValue = offersSearch.value.trim().toLowerCase();
+
+    return getStoreProducts().filter(product => product.name.toLowerCase().includes(searchValue));
+}
+
+function renderOffersTable() {
+
+    const products = getFilteredOffers();
+    const count = selectedProducts.size;
+
+    document.getElementById("offer-submit-text").textContent =
+        count ? `Start Offer on ${count} ${count === 1 ? "Product" : "Products"}` : "Start Offer";
+
+    offerSelectAll.checked =
+        products.length > 0 && products.every(product => selectedProducts.has(product.id));
+
+    if (products.length === 0) {
+        renderEmptyRow(offersBody, 6, "No products found.");
+        return;
+    }
+
+    offersBody.innerHTML = products.map(function (product) {
+
+        const id = escapeAdminHTML(product.id);
+        const name = escapeAdminHTML(product.name);
+
+        return `
+            <tr>
+
+                <td>
+                    <input type="checkbox" data-id="${id}" aria-label="Choose ${name}"
+                        ${selectedProducts.has(product.id) ? "checked" : ""}>
+                </td>
+
+                <td>
+                    <div class="offers-product">
+                        <img src="${escapeAdminHTML(getProductImageSrc(product, "../images/"))}" alt="">
+                        ${name}
+                    </div>
+                </td>
+
+                <td>${formatAdminPrice(addTax(product.originalPrice || product.price))}</td>
+
+                <td>
+                    ${product.discount > 0 ? `<span class="status active-status">-${product.discount}%</span>` : "-"}
+                </td>
+
+                <td>${formatAdminPrice(addTax(product.price))}</td>
+
+                <td>
+                    ${product.discount > 0 ? `
+                        <button type="button" class="end-offer-btn" data-id="${id}" aria-label="End the offer on ${name}">
+                            End Offer
+                        </button>` : ""}
+                </td>
+
+            </tr>
+        `;
+    }).join("");
+}
+
+
+/* ==============================
+   3. START AND END AN OFFER
+============================== */
+
+// The demo has the same steps as saveOffer() on the server.
+// Every storage size keeps its extra price.
+function getProductWithDiscount(product, discount) {
+
+    const originalPrice = product.originalPrice || product.price;
+    const price = Math.round(Math.round(originalPrice * 100) * (100 - discount) / 100) / 100;
+
+    const storagePrices = Object.fromEntries(
+        Object.entries(product.storagePrices || {}).map(function ([size, storagePrice]) {
+            const newPrice = Math.round((Number(storagePrice) + price - product.price) * 100) / 100;
+            return [size, Math.max(0.01, newPrice)];
+        })
+    );
+
+    return { ...product, originalPrice, discount, price, storagePrices };
+}
+
+// discount: 0 ends the offer
+async function saveOffer(productIds, discount) {
+
+    let newProducts;
+
+    if (SERVER_DATA) {
+        newProducts = (await sendToServer("PUT", "admin/offers", { productIds, discount })).products;
+    } else {
+        newProducts = getStoreProducts()
+            .filter(product => productIds.includes(product.id))
+            .map(product => getProductWithDiscount(product, discount));
+    }
+
+    saveStoreProducts(getStoreProducts().map(function (product) {
+        return newProducts.find(item => item.id === product.id) || product;
+    }));
+
+    renderOffersTable();
+}
+
+offerForm.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    const count = selectedProducts.size;
+
+    if (count === 0) {
+        showNotification("Please choose at least one product.", "Offer Not Started", "error");
+        return;
+    }
+
+    runFormTask(offerForm, "Offer Not Started", async function () {
+
+        const discount = Number(offerDiscount.value);
+
+        await saveOffer([...selectedProducts], discount);
+
+        selectedProducts.clear();
+        offerForm.reset();
+        renderOffersTable();
+        showNotification(
+            `${count} ${count === 1 ? "product has" : "products have"} a ${discount}% discount now.`,
+            "Offer Started"
+        );
+    });
+});
+
+offersBody.addEventListener("click", async function (event) {
+
+    const button = event.target.closest(".end-offer-btn");
+
+    if (!button) {
+        return;
+    }
+
+    button.disabled = true;
+
+    if (await runAdminTask("Offer Not Ended", () => saveOffer([button.dataset.id], 0))) {
+        showNotification("The original price is back.", "Offer Ended");
+    } else {
+        button.disabled = false;
+    }
+});
+
+function selectProduct(productId, isSelected) {
+    if (isSelected) {
+        selectedProducts.add(productId);
+    } else {
+        selectedProducts.delete(productId);
+    }
+}
+
+offersBody.addEventListener("change", function (event) {
+    selectProduct(event.target.dataset.id, event.target.checked);
+    renderOffersTable();
+
+    // The table is new, so return the keyboard to the same box
+    offersBody.querySelector(`input[data-id="${CSS.escape(event.target.dataset.id)}"]`)?.focus();
+});
+
+offerSelectAll.addEventListener("change", function () {
+    getFilteredOffers().forEach(product => selectProduct(product.id, offerSelectAll.checked));
+    renderOffersTable();
+});
+
+offersSearch.addEventListener("input", renderOffersTable);
+
+
+/* ==============================
+   4. COUPONS TABLE
+============================== */
+
+function getUsesText(uses) {
+
+    if (!uses) {
+        return "No limit";
+    }
+
+    return uses === 1 ? "Once" : `${Number(uses)} times`;
+}
+
+function renderCouponsTable() {
+
+    const coupons = getStoreCoupons();
+
+    if (coupons.length === 0) {
+        renderEmptyRow(couponsBody, 5, "No coupons yet.");
+        return;
+    }
+
+    couponsBody.innerHTML = coupons.map(function (coupon) {
+
+        const code = escapeAdminHTML(coupon.code);
+
+        return `
+            <tr>
+
+                <td><strong>${code}</strong></td>
+
+                <td>${Number(coupon.percent)}%</td>
+
+                <td>${getUsesText(coupon.usesPerCustomer)}</td>
+
+                <td>
+                    <span class="status ${coupon.isActive ? "active-status" : "out-stock"}">
+                        ${coupon.isActive ? "Active" : "Stopped"}
+                    </span>
+                </td>
+
+                <td class="actions">
+
+                    <button class="view-btn" type="button" data-code="${code}" data-action="uses"
+                        aria-label="Change the uses of ${code}">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+
+                    <button class="edit-btn" type="button" data-code="${code}" data-action="status"
+                        aria-label="${coupon.isActive ? "Stop" : "Start"} ${code}">
+                        <i class="fa-solid ${coupon.isActive ? "fa-pause" : "fa-play"}"></i>
+                    </button>
+
+                    <button class="delete-btn" type="button" data-code="${code}" aria-label="Delete ${code}">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+
+                </td>
+
+            </tr>
+        `;
+    }).join("");
+}
+
+
+/* ==============================
+   5. ADD, EDIT, AND DELETE A COUPON
+============================== */
+
+function showCoupons(coupons) {
+
+    if (SERVER_DATA) {
+        SERVER_DATA.coupons = coupons;
+    } else {
+        localStorage.setItem("faynexCoupons", JSON.stringify(coupons));
+    }
+
+    renderCouponsTable();
+}
+
+// An empty field is null: no limit
+function getUsesValue(input) {
+    return input.value ? Number(input.value) : null;
+}
+
+couponForm.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    runFormTask(couponForm, "Coupon Not Added", async function () {
+
+        const code = document.getElementById("coupon-code").value.trim().toUpperCase();
+        const percent = Number(document.getElementById("coupon-percent").value);
+
+        const usesPerCustomer = getUsesValue(document.getElementById("coupon-uses"));
+
+        let coupon = { code, percent, usesPerCustomer, isActive: true, createdAt: new Date().toISOString() };
+
+        if (SERVER_DATA) {
+            coupon = (await sendToServer("POST", "admin/coupons", { code, percent, usesPerCustomer })).coupon;
+        } else if (getStoreCoupons().some(item => item.code === code)) {
+            throw new Error("There is already a coupon with this code.");
+        }
+
+        showCoupons([coupon, ...getStoreCoupons()]);
+        couponForm.reset();
+        showNotification(`Customers can use ${code} now.`, "Coupon Added");
+    });
+});
+
+async function editCoupon(code, changes) {
+
+    if (SERVER_DATA) {
+        await sendToServer("PUT", "admin/coupons/" + encodeURIComponent(code), changes);
+    }
+
+    showCoupons(getStoreCoupons().map(function (coupon) {
+        return coupon.code === code ? { ...coupon, ...changes } : coupon;
+    }));
+}
+
+function openUsesForm(coupon) {
+
+    const modal = openAdminModal("Edit " + coupon.code, `
+        <form class="modal-form">
+
+            <div class="input-group">
+                <label for="edit-coupon-uses">Uses per Customer</label>
+                <input type="number" id="edit-coupon-uses" min="1" max="100" step="1" placeholder="No limit"
+                    value="${Number(coupon.usesPerCustomer) || ""}">
+            </div>
+
+            <button type="submit" class="save-btn">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Changes
+            </button>
+
+        </form>
+    `, [{ text: "Cancel", onClick: closeAdminModal }]);
+
+    const form = modal.querySelector("form");
+    const input = modal.querySelector("input");
+
+    form.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        runFormTask(form, "Coupon Not Changed", async function () {
+            await editCoupon(coupon.code, { usesPerCustomer: getUsesValue(input) });
+            closeAdminModal();
+            showNotification("The coupon has been updated.", "Coupon Changed");
+        });
+    });
+
+    input.focus();
+}
+
+async function deleteCoupon(code) {
+
+    closeAdminModal();
+
+    if (SERVER_DATA && !await runAdminTask("Not Deleted", function () {
+        return sendToServer("DELETE", "admin/coupons/" + encodeURIComponent(code));
+    })) {
+        return;
+    }
+
+    showCoupons(getStoreCoupons().filter(coupon => coupon.code !== code));
+    showNotification(code + " was deleted.", "Coupon Deleted");
+}
+
+couponsBody.addEventListener("click", function (event) {
+
+    const button = event.target.closest("button[data-code]");
+
+    if (!button) {
+        return;
+    }
+
+    const { code, action } = button.dataset;
+    const coupon = getStoreCoupons().find(item => item.code === code);
+
+    if (action === "uses") {
+        openUsesForm(coupon);
+        return;
+    }
+
+    if (action === "status") {
+        runAdminTask("Coupon Not Changed", () => editCoupon(code, { isActive: !coupon.isActive }));
+        return;
+    }
+
+    openAdminModal(
+        "Delete Coupon",
+        `<p>Are you sure you want to delete <strong>${escapeAdminHTML(code)}</strong>? Old orders keep their discount.</p>`,
+        [
+            { text: "Cancel", onClick: closeAdminModal },
+            { text: "Delete", className: "modal-delete-btn", onClick: () => deleteCoupon(code) }
+        ]
+    );
+});
+
+
+/* ==============================
+   6. INITIALIZE OFFERS PAGE
+============================== */
+
+renderOffersTable();
+renderCouponsTable();

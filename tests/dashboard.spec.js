@@ -1,5 +1,8 @@
 import { test, expect } from "./website.js";
-import { createCustomerWithOrder, getStock, leaveDashboard, logInAsCustomer, openDashboard } from "./customer.js";
+import {
+    addToCart, createCustomerWithOrder, getStock, leaveDashboard, logInAsCustomer, openDashboard,
+    placeOrder, registerAndLogIn
+} from "./customer.js";
 
 /* ==================== Products ==================== */
 
@@ -297,4 +300,143 @@ test("the admin changes the name and picture, and the dashboard shows them", asy
 
     await page.goto("/dashboard/dashboard.html");
     await expect(page.locator(".admin-profile img")).toHaveCount(0);
+});
+
+
+/* ==================== Offers and Coupons ==================== */
+
+test("the admin starts and ends an offer", async function ({ page }) {
+
+    await page.goto("/index.html");
+    await expect(page.locator("#special-offers")).toBeHidden();
+
+    await openDashboard(page, "offers.html");
+
+    const row = page.locator("#offers-body tr").filter({ hasText: "iPhone 17 Pro Max" });
+
+    await page.locator("#offer-discount").fill("10");
+    await page.locator("#offer-form button[type=submit]").click();
+    await expect(page.getByText("Please choose at least one product.")).toBeVisible();
+
+    await row.getByRole("checkbox").check();
+    await page.locator("#offers-search").fill("sony");
+    await page.locator("#offer-select-all").check();
+    await page.locator("#offer-form").getByRole("button", { name: "Start Offer on 2 Products" }).click();
+    await expect(page.getByText("2 products have a 10% discount now.")).toBeVisible();
+    await page.locator("#offers-search").fill("");
+    await expect(page.locator(".end-offer-btn")).toHaveCount(2);
+
+
+    /* The Customer: 1,099 - 10% = 989.10, and with tax 1,147.36 */
+
+    await leaveDashboard(page);
+    await page.goto("/index.html");
+    await expect(page.locator("#special-offers h3")).toHaveText("Up To 10% OFF On Latest Electronics");
+
+    await page.goto("/pages/shop.html");
+
+    const card = page.locator(".product-card").filter({ hasText: "iPhone 17 Pro Max" });
+
+    await expect(card.locator(".offer-badge")).toHaveText("-10%");
+    await expect(card.locator(".old-price")).toHaveText("1,274.84 JOD");
+    await expect(card.locator(".price")).toHaveText("1,147.36 JOD");
+    await expect(page.locator(".offer-badge")).toHaveCount(2);
+
+    await page.goto("/pages/product-details.html?id=iphone-17-pro-max");
+    await page.getByRole("button", { name: "1TB" }).click();
+    await expect(page.locator(".product-right .price")).toHaveText("1,611.36 JOD");
+    await expect(page.locator("#product-offer .old-price")).toHaveText("1,738.84 JOD");
+
+
+    /* End */
+
+    await openDashboard(page, "offers.html");
+    await row.locator(".end-offer-btn").click();
+    await expect(page.getByText("The original price is back.")).toBeVisible();
+    await expect(row).toContainText("1,274.84 JOD");
+    await expect(page.locator(".end-offer-btn")).toHaveCount(1);
+
+    await leaveDashboard(page);
+    await page.goto("/pages/product-details.html?id=iphone-17-pro-max");
+    await page.getByRole("button", { name: "1TB" }).click();
+    await expect(page.locator(".product-right .price")).toHaveText("1,738.84 JOD");
+    await expect(page.locator("#product-offer")).toBeHidden();
+});
+
+test("a customer uses a new coupon until the admin stops it", async function ({ page }) {
+
+    await openDashboard(page, "offers.html");
+    await page.locator("#coupon-code").fill("summer20");
+    await page.locator("#coupon-percent").fill("20");
+    await page.locator("#coupon-form button[type=submit]").click();
+    await expect(page.locator("#coupons-body tr").first()).toContainText("SUMMER20");
+
+    await leaveDashboard(page);
+    await addToCart(page);
+    await page.locator("#coupon-code").fill("Summer20");
+    await page.locator("#apply-coupon").click();
+    await expect(page.locator("#coupon-message")).toHaveText("Coupon applied! You saved 20%.");
+    await expect(page.locator("#cart-total")).toHaveText("602.27 JOD");
+    await page.reload();
+    await expect(page.locator("#cart-total")).toHaveText("602.27 JOD");
+
+    await openDashboard(page, "offers.html");
+    await page.getByLabel("Stop SUMMER20").click();
+    await expect(page.getByLabel("Start SUMMER20")).toBeVisible();
+    await page.getByLabel("Delete FAYNEX10").click();
+    await page.locator("#admin-modal").getByRole("button", { name: "Delete" }).click();
+    await expect(page.locator("#coupons-body tr")).toHaveCount(1);
+
+    await leaveDashboard(page);
+    await page.goto("/pages/cart.html");
+    await expect(page.locator("#coupon-message")).toHaveText("Your coupon is not valid anymore.");
+    await expect(page.locator("#cart-total")).toHaveText("752.84 JOD");
+});
+
+test("a customer uses a coupon only as many times as the admin allows", async function ({ page }) {
+
+    const row = page.locator("#coupons-body tr").filter({ hasText: "FAYNEX10" });
+
+    async function setUses(value) {
+        await openDashboard(page, "offers.html");
+        await page.getByLabel("Change the uses of FAYNEX10").click();
+        await page.locator("#edit-coupon-uses").fill(value);
+        await page.getByRole("button", { name: "Save Changes" }).click();
+        await expect(page.getByText("The coupon has been updated.")).toBeVisible();
+    }
+
+    async function applyCoupon(message) {
+        await addToCart(page);
+        await page.locator("#coupon-code").fill("FAYNEX10");
+        await page.locator("#apply-coupon").click();
+        await expect(page.locator("#coupon-message")).toHaveText(message);
+    }
+
+    await setUses("1");
+    await expect(row).toContainText("Once");
+
+
+    /* The First Order */
+
+    await leaveDashboard(page);
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+    await applyCoupon("Coupon applied! You saved 10%.");
+    await page.goto("/pages/checkout.html");
+    await placeOrder(page);
+
+
+    /* The Second Order */
+
+    await applyCoupon("You have already used this coupon.");
+    await expect(page.locator("#cart-total")).toHaveText("752.84 JOD");
+
+
+    /* Without a Limit */
+
+    await setUses("");
+    await expect(row).toContainText("No limit");
+    await leaveDashboard(page);
+    await logInAsCustomer(page);
+    await applyCoupon("Coupon applied! You saved 10%.");
 });

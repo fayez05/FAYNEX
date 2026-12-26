@@ -212,6 +212,16 @@ model Image {
   createdAt DateTime @default(now())
 }
 
+model Coupon {
+  // In upper case, for example FAYNEX10
+  code            String   @id
+  percent         Int
+  isActive        Boolean  @default(true)
+  // How many orders one customer can use it in. Empty: no limit.
+  usesPerCustomer Int?
+  createdAt       DateTime @default(now())
+}
+
 // Only one row
 model StoreSettings {
   id           Int    @id @default(1)

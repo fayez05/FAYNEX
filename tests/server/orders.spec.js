@@ -47,12 +47,12 @@ test("the page and the server calculate the same totals", async function ({ page
 
     expect(await page.evaluate(prices => prices.map(window.addTax), prices)).toEqual(prices.map(addTax));
 
-    for (const coupon of ["", "FAYNEX10"]) {
-        const totals = await page.evaluate(function ([prices, coupon]) {
-            return prices.map(price => window.getOrderTotals(price, coupon));
-        }, [prices, coupon]);
+    for (const percent of [0, 10, 33]) {
+        const totals = await page.evaluate(function ([prices, percent]) {
+            return prices.map(price => window.getOrderTotals(price, percent));
+        }, [prices, percent]);
 
-        expect(totals).toEqual(prices.map(price => calculateTotals([{ price, quantity: 1 }], coupon)));
+        expect(totals).toEqual(prices.map(price => calculateTotals([{ price, quantity: 1 }], percent)));
     }
 });
 

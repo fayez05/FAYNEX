@@ -31,7 +31,7 @@ async function placeOrder() {
         customer,
         shippingAddress: { country: "Jordan", governorate: "Amman", streetAddress: "Street 1" },
         paymentMethod: "CashOnDelivery",
-        expectedSubtotal: 1505.68
+        expectedTotal: 1505.68
     }).expect(201);
 }
 
@@ -327,7 +327,7 @@ test("only the admin sees the cost, and every order keeps its own", async functi
         customer: { firstName: "Ahmad", lastName: "Test", email: customer.email, phone: customer.phone },
         shippingAddress: { country: "Jordan", governorate: "Amman", streetAddress: "Street 1" },
         paymentMethod: "CashOnDelivery",
-        expectedSubtotal: 1738.84 + 636.84
+        expectedTotal: 1738.84 + 636.84
     }).expect(201);
 
     const answers = [
@@ -398,4 +398,81 @@ test("refuses wrong categories, and customers cannot change them", async functio
     await browser.post("/api/admin/categories").send(form).expect(403);
     await browser.delete("/api/admin/categories/gaming").expect(403);
     expect(await db.category.count()).toBe(6);
+});
+
+
+/* ==================== Offers and Coupons ==================== */
+
+test("an offer changes the prices together, and ending it returns them exactly", async function () {
+
+    const admin = await createAdmin();
+    const phoneId = "iphone-17-pro-max";
+    const productIds = [phoneId, "sony-wh-1000xm6"];
+    const read = async () => (await request(app).get("/api/products").expect(200)).body.products;
+    const before = await read();
+
+    const saveOffer = data => admin.put("/api/admin/offers").send({ productIds, ...data });
+
+    const { body } = await saveOffer({ discount: 15 }).expect(200);
+    const phone = body.products.find(product => product.id === phoneId);
+
+    // 1099 - 15%, and 1TB is still 400 more
+    expect(phone).toMatchObject({ originalPrice: 1099, price: 934.15, discount: 15 });
+    expect(phone.storagePrices["1TB"]).toBe(1334.15);
+
+    // A second offer is from the original price, not from the first offer
+    await saveOffer({ discount: 33 }).expect(200);
+    expect((await read()).find(product => product.id === phoneId).price).toBe(736.33);
+
+    await saveOffer({ discount: 0 }).expect(200);
+    expect(await read()).toEqual(before);
+
+    // One wrong product stops everything
+    await saveOffer({ productIds: [phoneId, "nothing"], discount: 20 }).expect(404);
+    await saveOffer({ discount: 95 }).expect(400);
+    await saveOffer({ productIds: [], discount: 10 }).expect(400);
+    expect(await read()).toEqual(before);
+});
+
+test("the admin adds, stops, and deletes coupons", async function () {
+
+    const admin = await createAdmin();
+    const add = data => admin.post("/api/admin/coupons").send(data);
+    const check = () => request(app).post("/api/coupons/check").send({ code: "summer20" });
+
+    await add({ code: " summer20 ", percent: 20 }).expect(201);
+    await add({ code: "SUMMER20", percent: 30 }).expect(409);
+    await add({ code: "<b>", percent: 20 }).expect(400);
+    await add({ code: "FREE", percent: 100 }).expect(400);
+    await add({ code: "FREE", percent: 20, usesPerCustomer: 0 }).expect(400);
+    await check().expect(200);
+
+    const edit = data => admin.put("/api/admin/coupons/SUMMER20").send(data);
+    await edit({ usesPerCustomer: "2" }).expect(400);
+    await edit({ usesPerCustomer: 1.5 }).expect(400);
+    expect((await edit({ usesPerCustomer: 2 }).expect(200)).body.coupon)
+        .toMatchObject({ usesPerCustomer: 2, isActive: true, percent: 20 });
+
+    await admin.put("/api/admin/coupons/SUMMER20").send({ isActive: false }).expect(200);
+    await check().expect(400);
+    await admin.put("/api/admin/coupons/NOTHING").send({ isActive: false }).expect(404);
+
+    const { body } = await admin.get("/api/admin/dashboard").expect(200);
+    expect(body.coupons).toMatchObject([
+        { code: "SUMMER20", percent: 20, isActive: false, usesPerCustomer: 2 },
+        { code: "FAYNEX10", percent: 10, isActive: true, usesPerCustomer: null }
+    ]);
+
+    await admin.delete("/api/admin/coupons/SUMMER20").expect(204);
+    await admin.delete("/api/admin/coupons/SUMMER20").expect(404);
+});
+
+test("customers cannot change offers and coupons", async function () {
+
+    const browser = await createCustomer();
+
+    await browser.put("/api/admin/offers").send({ productIds: ["playstation-6"], discount: 90 }).expect(403);
+    await browser.post("/api/admin/coupons").send({ code: "MINE", percent: 90 }).expect(403);
+    await browser.put("/api/admin/coupons/FAYNEX10").send({ isActive: false }).expect(403);
+    await browser.delete("/api/admin/coupons/FAYNEX10").expect(403);
 });

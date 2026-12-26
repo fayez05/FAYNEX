@@ -1129,10 +1129,11 @@ function addTax(price) {
 }
 
 // subtotal: the sum of the prices with tax
-function getOrderTotals(subtotal, coupon) {
+// discountPercent: the percent of the coupon, or 0
+function getOrderTotals(subtotal, discountPercent) {
 
     const subtotalCents = Math.round(subtotal * 100);
-    const discountCents = coupon === "FAYNEX10" ? Math.round(subtotalCents * 10 / 100) : 0;
+    const discountCents = Math.round(subtotalCents * discountPercent / 100);
     const shippingCents = 0;
     const withoutTaxCents =
         Math.round((subtotalCents - discountCents) * 100 / (100 + STORE_TAX_PERCENT));
@@ -1156,6 +1157,111 @@ function formatCurrency(value, decimals = 2) {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
     }) + " " + STORE_CURRENCY;
+}
+
+
+/* ==============================
+   COUPONS
+   The cart keeps { code, percent } as "faynexCoupon".
+   The server checks the code again with the order.
+============================== */
+
+const DEFAULT_COUPONS = [{ code: "FAYNEX10", percent: 10, isActive: true }];
+
+// The list for the dashboard. Customers never get it from the server.
+function getStoreCoupons() {
+
+    if (SERVER_DATA) {
+        return SERVER_DATA.coupons ?? [];
+    }
+
+    try {
+        const coupons = JSON.parse(localStorage.getItem("faynexCoupons"));
+        return Array.isArray(coupons) ? coupons : DEFAULT_COUPONS;
+    } catch {
+        return DEFAULT_COUPONS;
+    }
+}
+
+function getSavedCoupon() {
+    try {
+        const coupon = JSON.parse(localStorage.getItem("faynexCoupon"));
+        return coupon?.code && Number.isInteger(coupon.percent) ? coupon : null;
+    } catch {
+        return null;
+    }
+}
+
+function saveCoupon(coupon) {
+    if (coupon) {
+        localStorage.setItem("faynexCoupon", JSON.stringify(coupon));
+    } else {
+        localStorage.removeItem("faynexCoupon");
+    }
+}
+
+// The same rule as countUses() on the server
+function countCouponUses(coupon) {
+    return getUserOrders(getCurrentUser()).filter(function (order) {
+        return order.coupon === coupon.code &&
+            order.status !== "Cancelled" &&
+            order.orderDate >= (coupon.createdAt ?? "");
+    }).length;
+}
+
+// Returns { code, percent }, or stops with an error
+async function checkCoupon(code) {
+
+    if (SERVER_DATA) {
+        return (await sendToServer("POST", "coupons/check", { code })).coupon;
+    }
+
+    const coupon = getStoreCoupons().find(item => item.code === code && item.isActive);
+
+    const limit = coupon?.usesPerCustomer;
+    let message = "";
+
+    if (!coupon) {
+        message = "This coupon code is not valid.";
+    } else if (limit && getCurrentUser() && countCouponUses(coupon) >= limit) {
+        message = limit === 1
+            ? "You have already used this coupon."
+            : `You have already used this coupon ${limit} times.`;
+    }
+
+    if (message) {
+        const error = new Error(message);
+        error.code = "INVALID_COUPON";
+        throw error;
+    }
+
+    return { code: coupon.code, percent: coupon.percent };
+}
+
+// The admin may have stopped the coupon after it was saved in the cart.
+// Returns true if the coupon changed.
+async function updateSavedCoupon() {
+
+    const oldCoupon = getSavedCoupon();
+
+    if (!oldCoupon) {
+        return false;
+    }
+
+    try {
+        const coupon = await checkCoupon(oldCoupon.code);
+        saveCoupon(coupon);
+        return coupon.percent !== oldCoupon.percent;
+    } catch (error) {
+
+        // Without internet, the coupon stays
+        if (error.code !== "INVALID_COUPON") {
+            return false;
+        }
+
+        saveCoupon(null);
+        return true;
+    }
 }
 
 

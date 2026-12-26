@@ -286,6 +286,20 @@ function initializeStorageSelection() {
 function updateDisplayedPrice(storageSize) {
     document.querySelector(".product-right .price").textContent =
         formatCurrency(addTax(getStoragePrice(currentProduct, storageSize)));
+
+    // Every storage size has the same discount in JOD
+    const offer = document.getElementById("product-offer");
+
+    offer.hidden = !hasOffer(currentProduct);
+
+    if (!offer.hidden) {
+        const discount = currentProduct.originalPrice - currentProduct.price;
+
+        offer.querySelector(".old-price").textContent =
+            formatCurrency(addTax(getStoragePrice(currentProduct, storageSize) + discount));
+
+        document.getElementById("offer-saving").textContent = "Save " + formatCurrency(addTax(discount));
+    }
 }
 
 

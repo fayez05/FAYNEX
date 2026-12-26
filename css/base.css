@@ -983,3 +983,50 @@ body:has(.options-window[open]) {
 .low-stock-badge[hidden] {
     display: none;
 }
+
+
+/* ==================================================
+   OFFERS
+================================================== */
+
+.old-price {
+    display: block;
+    margin-bottom: 15px;
+    color: #64748B;
+    font-size: 15px;
+}
+
+.old-price:empty {
+    display: none;
+}
+
+.offer-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #DC2626;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.product-image .offer-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+}
+
+.product-offer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.product-offer[hidden] {
+    display: none;
+}
+
+.product-offer .old-price {
+    margin-bottom: 0;
+    font-size: 18px;
+}

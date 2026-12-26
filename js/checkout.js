@@ -156,7 +156,7 @@ function renderCheckout() {
 function updateCheckoutSummary(subtotal) {
 
     const { discount, shipping, tax, total } =
-        getOrderTotals(subtotal, localStorage.getItem("faynexCoupon"));
+        getOrderTotals(subtotal, getSavedCoupon()?.percent ?? 0);
 
 
     if (checkoutSubtotal) {
@@ -222,9 +222,21 @@ function sendOrderToServer(order) {
     return runFormTask(checkoutForm, "Order Not Placed", async function () {
 
         await waitForSaves();
-        await sendToServer("POST", "orders", order);
 
-        localStorage.removeItem("faynexCoupon");
+        try {
+            await sendToServer("POST", "orders", order);
+        } catch (error) {
+
+            // The admin stopped the coupon: show the total without it
+            if (error.code === "INVALID_COUPON") {
+                saveCoupon(null);
+                renderCheckout();
+            }
+
+            throw error;
+        }
+
+        saveCoupon(null);
         window.location.href = "order-complete.html";
     });
 }
@@ -347,6 +359,14 @@ if (checkoutForm) {
             : "Credit / Debit Card";
 
 
+        /* Calculate Order Totals */
+
+        const coupon = getSavedCoupon();
+
+        const { subtotal, discount, shipping, tax, total } =
+            getOrderTotals(getCheckoutSubtotal(cart), coupon?.percent ?? 0);
+
+
         /* Send the Order to the Server */
 
         // The card details are never sent
@@ -355,18 +375,12 @@ if (checkoutForm) {
                 customer: { firstName, lastName, email, phone },
                 shippingAddress: { country, governorate, streetAddress, apartment, zipCode },
                 paymentMethod: selectedPayment?.value === "cod" ? "CashOnDelivery" : "Card",
-                coupon: localStorage.getItem("faynexCoupon") || "",
-                expectedSubtotal: getCheckoutSubtotal(cart)
+                coupon: coupon?.code ?? "",
+                expectedTotal: total
             });
 
             return;
         }
-
-
-        /* Calculate Order Totals */
-
-        const { subtotal, discount, shipping, tax, total } =
-            getOrderTotals(getCheckoutSubtotal(cart), localStorage.getItem("faynexCoupon"));
 
 
         /* Link the Order to the Logged In User */
@@ -412,6 +426,8 @@ if (checkoutForm) {
             },
 
             paymentMethod,
+
+            coupon: coupon?.code ?? "",
 
             // Orders keep the price the customer paid, with tax
             products: cart.map(product => ({
@@ -500,7 +516,7 @@ if (checkoutForm) {
         /* Clear Cart and Coupon */
 
         saveCart([]);
-        localStorage.removeItem("faynexCoupon");
+        saveCoupon(null);
 
 
         /* Redirect to Confirmation Page */
@@ -732,6 +748,13 @@ function fillCheckoutUserData() {
 ============================== */
 
 renderCheckout();
+
+// The admin may have stopped the coupon
+updateSavedCoupon().then(function (isChanged) {
+    if (isChanged) {
+        renderCheckout();
+    }
+});
 
 // Products from another page or device arrived (main.js)
 document.addEventListener("faynex:cart-changed", renderCheckout);
