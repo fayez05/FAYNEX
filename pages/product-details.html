@@ -197,11 +197,11 @@
 
         </div>
 
-        <label for="review-comment">Your Review</label>
+        <label for="review-comment">Your Review (Optional)</label>
 
         <textarea id="review-comment" name="comment" rows="4"
             placeholder="What did you like or dislike about this product?"
-            minlength="5" maxlength="500" required></textarea>
+            maxlength="500"></textarea>
 
         <div class="review-form-actions">
 
@@ -221,6 +221,12 @@
     <!-- Guests -->
     <p class="review-login-note" id="review-login-note" hidden>
         Please <a href="login.html">log in</a> to write a review.
+    </p>
+
+
+    <!-- Customers who did not buy the product -->
+    <p class="review-login-note" id="review-buyers-note" hidden>
+        Only customers who bought this product can review it.
     </p>
 
 

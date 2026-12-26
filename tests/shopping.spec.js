@@ -236,8 +236,43 @@ test("a customer writes and deletes a review", async function ({ page }) {
     await expect(page.locator("#reviews-list")).toContainText("Very good watch");
     await expect(page.locator("#reviews-list")).toContainText("Verified Purchase");
 
+
+    /* Only Stars */
+
+    await page.locator("#review-comment").fill("");
+    await page.getByLabel("2 stars").click();
+    await page.locator("#review-submit-btn").click();
+
+    await expect(page.locator("#reviews-average")).toHaveText("2.0");
+    await expect(page.locator(".review-item p")).toHaveCount(0);
+
     await page.locator("#review-delete-btn").click();
-    await expect(page.locator("#reviews-list")).not.toContainText("Very good watch");
+    await expect(page.locator(".review-item")).toHaveCount(0);
+
+
+    /* A Product Nobody Bought */
+
+    await page.goto("/pages/product-details.html?id=playstation-6");
+    await expect(page.locator("#review-buyers-note")).toBeVisible();
+    await expect(page.locator("#review-form")).toBeHidden();
+});
+
+test("the comment box grows with the text", async function ({ page }) {
+    await createCustomerWithOrder(page);
+    await page.goto("/pages/product-details.html?id=apple-watch-ultra");
+
+    const box = page.locator("#review-comment");
+    const getHeight = async () => (await box.boundingBox()).height;
+    const firstHeight = await getHeight();
+
+    await box.fill("One line");
+    expect(await getHeight()).toBe(firstHeight);
+
+    await box.fill("Line\n".repeat(8));
+    expect(await getHeight()).toBeGreaterThan(firstHeight);
+
+    await box.fill("Line\n".repeat(90));
+    expect(await getHeight()).toBe(260);
 });
 
 

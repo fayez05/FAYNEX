@@ -582,6 +582,7 @@ document.addEventListener("DOMContentLoaded", function () {
     initializeSearch();
     initializeMobileMenu();
     initializePasswordFields();
+    document.querySelectorAll("textarea").forEach(initializeTextArea);
 
     if (SERVER_DATA?.isUnavailable) {
         showNotification(
@@ -742,6 +743,36 @@ function initializePasswordFields() {
 
         setVisible(false);
     });
+}
+
+
+/* ==============================
+   TEXT BOXES
+   They grow with the text, until the max-height in the CSS
+============================== */
+
+function fitTextArea(textArea) {
+
+    const border = textArea.offsetHeight - textArea.clientHeight;
+
+    textArea.style.height = "auto";
+    textArea.style.height = textArea.scrollHeight + border + "px";
+}
+
+function initializeTextArea(textArea) {
+
+    textArea.addEventListener("input", function () {
+        fitTextArea(textArea);
+    });
+
+    // Back to the first size after the form is cleared
+    textArea.form?.addEventListener("reset", function () {
+        textArea.style.height = "";
+    });
+
+    if (textArea.value) {
+        fitTextArea(textArea);
+    }
 }
 
 

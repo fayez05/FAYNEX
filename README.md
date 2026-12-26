@@ -23,7 +23,7 @@ The store works in two ways:
 
 - Search, category filter, sorting, and pagination
 - Product pages with colors, storage sizes that change the price, and related products
-- Customer reviews with a "Verified Purchase" badge
+- Stars and reviews from customers who bought the product
 - Every price includes the 16% tax, and the order shows how much of it is tax
 - Cart with quantity limits based on stock, and a coupon
 - Register, login, and a profile page with orders, wishlist, and settings

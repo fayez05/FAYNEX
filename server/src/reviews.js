@@ -10,9 +10,8 @@ export const reviewSchema = z.object({
     rating: z.int("Please choose a rating from 1 to 5 stars.")
         .min(1, "Please choose a rating from 1 to 5 stars.")
         .max(5, "Please choose a rating from 1 to 5 stars."),
-    comment: z.string("Please write at least 5 characters.").trim()
-        .min(5, "Please write at least 5 characters.")
-        .max(1000, "Please write less than 1000 characters.")
+    // Stars without a comment are enough
+    comment: z.string().trim().max(1000, "Please write less than 1000 characters.").default("")
 });
 
 export async function getReviews() {
@@ -48,7 +47,11 @@ export async function saveReview(userId, productId, { rating, comment }) {
         where: { userId, status: { not: "Cancelled" }, items: { some: { productId } } }
     });
 
-    const review = { rating, comment, verified: orderCount > 0 };
+    if (orderCount === 0) {
+        throw new ApiError(403, "NOT_BOUGHT", "Only customers who bought this product can review it.");
+    }
+
+    const review = { rating, comment, verified: true };
 
     await db.review.upsert({
         where: { userId_productId: { userId, productId } },
