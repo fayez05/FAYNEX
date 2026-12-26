@@ -85,6 +85,45 @@
 </section>
 
 
+<!-- ==================== More Filters ==================== -->
+
+<!-- shop.js adds the options and specifications of the chosen category -->
+<details class="more-filters" id="more-filters">
+
+    <summary>
+        <i class="fa-solid fa-sliders"></i>
+        Filters
+        <span class="filters-count" id="filters-count" hidden></span>
+    </summary>
+
+    <div class="more-filters-content">
+
+        <fieldset class="filter-group">
+
+            <legend>Price (JOD)</legend>
+
+            <div class="price-range">
+                <input type="number" id="price-min" min="0" step="1" aria-label="Lowest price">
+                <span>to</span>
+                <input type="number" id="price-max" min="0" step="1" aria-label="Highest price">
+            </div>
+
+        </fieldset>
+
+        <div id="category-filters"></div>
+
+        <p class="filters-note" id="filters-note">Choose a category to filter by its options and specifications.</p>
+
+        <button type="button" class="clear-all-btn" id="clear-all-filters">
+            <i class="fa-solid fa-rotate-left"></i>
+            Clear All
+        </button>
+
+    </div>
+
+</details>
+
+
 <!-- ==================== Products Count ==================== -->
 
 <div class="products-count" id="products-count">

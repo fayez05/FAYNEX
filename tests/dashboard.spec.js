@@ -487,6 +487,13 @@ test("the admin starts and ends an offer", async function ({ page }) {
     await expect(card.locator(".price")).toHaveText("1,147.36 JOD");
     await expect(page.locator(".offer-badge")).toHaveCount(2);
 
+    // 1TB has its own old price
+    await page.locator("#category-filter").selectOption("smartphones");
+    await page.locator("#more-filters summary").click();
+    await page.getByLabel("1TB").check();
+    await expect(card.locator(".old-price")).toHaveText("1,738.84 JOD");
+    await expect(card.locator(".price")).toHaveText("1,564.96 JOD");
+
     await page.goto("/pages/product-details.html?id=iphone-17-pro-max");
     await page.getByRole("button", { name: "1TB" }).click();
     await expect(page.locator(".product-right .price")).toHaveText("1,564.96 JOD");

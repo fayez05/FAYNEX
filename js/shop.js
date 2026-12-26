@@ -1,6 +1,59 @@
+/* ==============================
+   1. PRICE AND SPECIFICATION FILTERS
+============================== */
+
+// Everything that customers can filter by, for each thing they can buy:
+// [{ price: 1274.84, oldPrice: 1274.84, values: { Color: "Black", Storage: "256GB", Screen: "6.9-inch" } }]
+function getFilterItems(product) {
+
+    const specifications = Object.fromEntries(product.specifications.map(({ name, value }) => [name, value]));
+    const groups = getOptionGroups(product);
+
+    return getVariants(product).map(function (variant) {
+
+        const options = Object.fromEntries(
+            groups.map(({ name, position }) => [name, getVariantValues(variant)[position]])
+        );
+
+        return {
+            price: addTax(variant.price),
+            oldPrice: addTax(variant.originalPrice || variant.price),
+            // The options come first, and are used when a specification has the same name
+            values: { ...options, ...specifications, ...options }
+        };
+    });
+}
+
+// "1TB" comes after "512GB"
+function compareFilterValues(a, b) {
+
+    const toGigabytes = value => value.replace(/^([\d.]+) ?TB$/i, (text, number) => number * 1024 + "GB");
+
+    return toGigabytes(a).localeCompare(toGigabytes(b), "en", { numeric: true });
+}
+
+// The values that the products really have: [{ name: "Memory", values: ["16GB", "24GB"] }].
+// A value that all of them have does not help, so it is left out.
+function getFilterGroups(productsItems) {
+
+    const groups = new Map();
+
+    productsItems.flat().forEach(function ({ values }) {
+        Object.entries(values).forEach(function ([name, value]) {
+            groups.set(name, (groups.get(name) || new Set()).add(value));
+        });
+    });
+
+    return Array.from(groups, ([name, values]) => ({ name, values: [...values].sort(compareFilterValues) }))
+        .filter(function ({ name, values }) {
+            return values.length > 1 || productsItems.some(items => items.every(item => !(name in item.values)));
+        });
+}
+
+
 
 /* ==============================
-   1. SHOP PRODUCT FILTERING
+   2. SHOP PRODUCT FILTERING
 ============================== */
 
 function initializeProductFilters() {
@@ -23,9 +76,20 @@ function initializeProductFilters() {
     const noProductsMessage = document.getElementById("no-products");
     const clearFiltersButton = document.getElementById("clear-filters");
 
+    // Price and specification filters
+    const moreFilters = document.getElementById("more-filters");
+    const categoryFilters = document.getElementById("category-filters");
+    const filtersCount = document.getElementById("filters-count");
+    const priceMin = document.getElementById("price-min");
+    const priceMax = document.getElementById("price-max");
+
     if (!searchInput || !categoryFilter || !sortSelect || !productsContainer) {
         return;
     }
+
+    const filterItems = new Map(
+        getVisibleProducts().map(product => [product.id, getFilterItems(product)])
+    );
 
     const productCards = Array.from(
         productsContainer.querySelectorAll(".product-card")
@@ -73,6 +137,111 @@ function initializeProductFilters() {
         }
     }
 
+
+    /* ---------- Price and Specification Filters ---------- */
+
+    // The options and specifications of the chosen category
+    function renderCategoryFilters() {
+
+        const category = categoryFilter.value;
+
+        const categoryItems = getVisibleProducts()
+            .filter(product => category === "all" || product.category === category)
+            .map(product => filterItems.get(product.id));
+
+        const groups = category === "all" ? [] : getFilterGroups(categoryItems);
+
+        categoryFilters.replaceChildren(...groups.map(function ({ name, values }) {
+
+            const group = document.createElement("fieldset");
+            const legend = document.createElement("legend");
+            const list = document.createElement("div");
+
+            group.className = "filter-group";
+            legend.textContent = name;
+            list.className = "filter-values";
+
+            values.forEach(function (value) {
+                const label = document.createElement("label");
+                const checkbox = document.createElement("input");
+
+                checkbox.type = "checkbox";
+                checkbox.name = name;
+                checkbox.value = value;
+                label.append(checkbox, value);
+                list.appendChild(label);
+            });
+
+            group.append(legend, list);
+
+            return group;
+        }));
+
+        document.getElementById("filters-note").hidden = category !== "all";
+
+        // The real prices of these products
+        const prices = categoryItems.flat().map(item => item.price);
+
+        priceMin.placeholder = prices.length > 0 ? Math.floor(Math.min(...prices)) : "0";
+        priceMax.placeholder = prices.length > 0 ? Math.ceil(Math.max(...prices)) : "0";
+    }
+
+    // Chosen values of the same filter: any of them. Different filters: all of them.
+    function getChosenValues() {
+
+        const chosenValues = Object.create(null);
+
+        categoryFilters.querySelectorAll("input:checked").forEach(function ({ name, value }) {
+            (chosenValues[name] ||= []).push(value);
+        });
+
+        return Object.entries(chosenValues);
+    }
+
+    // An empty field has no limit
+    function getPriceRange() {
+
+        const min = priceMin.value === "" ? 0 : Number(priceMin.value);
+        const max = priceMax.value === "" ? Infinity : Number(priceMax.value);
+
+        return [Math.min(min, max), Math.max(min, max)];
+    }
+
+    // The cheapest thing in the product that matches all the filters together
+    function findMatchingItem(productId) {
+
+        const chosenValues = getChosenValues();
+        const [min, max] = getPriceRange();
+
+        return filterItems.get(productId)
+            .filter(function ({ price, values }) {
+                return price >= min && price <= max
+                    && chosenValues.every(([name, chosen]) => chosen.includes(values[name]));
+            })
+            .sort((a, b) => a.price - b.price)[0];
+    }
+
+    // The card shows the price of what the customer looks for
+    function showCardPrice(card, { price, oldPrice }) {
+
+        card.querySelector(".price").textContent = formatCurrency(price);
+
+        const oldPriceElement = card.querySelector(".old-price");
+
+        // Empty when the product has no offer
+        if (oldPriceElement?.textContent) {
+            oldPriceElement.textContent = formatCurrency(oldPrice);
+        }
+    }
+
+    function showFiltersCount() {
+
+        const count = getChosenValues().length + (priceMin.value !== "" || priceMax.value !== "" ? 1 : 0);
+
+        filtersCount.hidden = count === 0;
+        filtersCount.textContent = count;
+    }
+
     // Get matching and sorted products
     function getFilteredProducts() {
         const searchValue = searchInput.value.trim().toLowerCase();
@@ -94,7 +263,17 @@ function initializeProductFilters() {
                 categoryValue === "all" ||
                 card.dataset.category === categoryValue;
 
-            return matchesSearch && matchesCategory;
+            if (!matchesSearch || !matchesCategory) {
+                return false;
+            }
+
+            const matchingItem = findMatchingItem(card.dataset.productId);
+
+            if (matchingItem) {
+                showCardPrice(card, matchingItem);
+            }
+
+            return Boolean(matchingItem);
         });
 
         return filteredCards.sort(function (a, b) {
@@ -281,6 +460,8 @@ function initializeProductFilters() {
 
     // Filter by category
     categoryFilter.addEventListener("change", function () {
+        renderCategoryFilters();
+        showFiltersCount();
         currentPage = 1;
         updateShop();
     });
@@ -333,24 +514,41 @@ function initializeProductFilters() {
         });
     }
 
+    // Price, options, and specifications
+    moreFilters.addEventListener("input", function () {
+        currentPage = 1;
+        showFiltersCount();
+        updateShop();
+    });
+
     // Clear search, filters, and sorting
-    if (clearFiltersButton) {
-        clearFiltersButton.addEventListener("click", function () {
+    [clearFiltersButton, document.getElementById("clear-all-filters")].forEach(function (button) {
+
+        button?.addEventListener("click", function () {
+
             searchInput.value = "";
             categoryFilter.value = "all";
             sortSelect.value = "default";
-
+            priceMin.value = "";
+            priceMax.value = "";
             currentPage = 1;
+
+            renderCategoryFilters();
+            showFiltersCount();
             updateShop();
+
         });
-    }
+
+    });
+
 
     // Initial display
+    renderCategoryFilters();
     updateShop();
 }
 
 /* ==============================
-   2. INITIALIZE SHOP
+   3. INITIALIZE SHOP
 ============================== */
 
 document.addEventListener("DOMContentLoaded", function () {

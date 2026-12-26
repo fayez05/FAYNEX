@@ -154,6 +154,63 @@ test("the shop searches, filters, and sorts products", async function ({ page })
 });
 
 
+test("the shop filters by price, options, and specifications", async function ({ page }) {
+
+    const products = page.locator(".products-container .product-card:visible");
+    const names = products.locator("h3");
+    const groups = page.locator("#category-filters legend");
+    const count = page.locator("#filters-count");
+
+    await page.goto("/pages/shop.html");
+    await page.locator("#more-filters summary").click();
+
+
+    /* Price With Tax */
+
+    await expect(page.locator("#price-min")).toHaveAttribute("placeholder", "346");
+    await page.locator("#price-max").fill("700");
+    await expect(names).toHaveText(["Sony WH-1000XM6", "PlayStation 6"]);
+    await expect(count).toHaveText("1");
+    await page.locator("#price-max").fill("");
+    await expect(count).toBeHidden();
+    await expect(products).toHaveCount(8);
+
+
+    /* Only the values that the phones have */
+
+    await expect(groups).toHaveCount(0);
+    await page.locator("#category-filter").selectOption("smartphones");
+    await expect(groups).toHaveText(["Color", "Storage", "Processor", "Screen", "Camera", "Battery"]);
+    await expect(page.getByRole("group", { name: "Storage" }).locator("label")).toHaveText(["256GB", "512GB", "1TB"]);
+
+    // The card shows the price of 1TB
+    await page.getByLabel("1TB").check();
+    await expect(names).toHaveText(["iPhone 17 Pro Max"]);
+    await expect(products.locator(".price")).toHaveText("1,738.84 JOD");
+    await expect(products.locator(".old-price")).toHaveText("");
+
+    // 512GB or 1TB, and the price is for the same option
+    await page.getByLabel("512GB").check();
+    await expect(products).toHaveCount(2);
+    await page.locator("#price-max").fill("1000");
+    await expect(names).toHaveText(["Samsung Galaxy S26"]);
+    await expect(products.locator(".price")).toHaveText("915.24 JOD");
+
+    await page.getByLabel("Apple A19 Pro").check();
+    await expect(page.locator("#no-products")).toBeVisible();
+    await expect(count).toHaveText("3");
+
+
+    /* Clear */
+
+    await page.locator("#clear-all-filters").click();
+    await expect(products).toHaveCount(8);
+    await expect(count).toBeHidden();
+    await expect(page.locator("#price-max")).toHaveValue("");
+    await expect(products.filter({ hasText: "iPhone" }).locator(".price")).toHaveText("1,274.84 JOD");
+});
+
+
 test("a category link opens the shop with its products", async function ({ page }) {
 
     await page.goto("/pages/shop.html?category=laptops");
