@@ -453,6 +453,10 @@ if (logoutLink) {
 
         event.preventDefault();
 
+        if (!await askToConfirm("Log Out", "Are you sure you want to log out?", "Log Out")) {
+            return;
+        }
+
         try {
             await logoutUser();
         } catch (error) {

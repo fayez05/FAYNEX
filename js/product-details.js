@@ -415,11 +415,6 @@ function addCurrentProductToCart(isBuyNow = false) {
     // Save using the shared cart function
     saveCart(cart);
 
-    showNotification(
-        currentProduct.name + " added to your cart.",
-        "Added to Cart"
-    );
-
     return true;
 }
 
@@ -429,7 +424,10 @@ const addCartButton = document.querySelector(".add-cart-btn");
 if (addCartButton) {
 
     addCartButton.addEventListener("click", function () {
-        addCurrentProductToCart();
+        // Open the cart only if the product was added
+        if (addCurrentProductToCart()) {
+            openPageAfterAdding(getCart, currentProduct.id, "pages/cart.html");
+        }
     });
 
 }

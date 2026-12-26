@@ -2,6 +2,7 @@ import request from "supertest";
 import { beforeEach, expect, test } from "vitest";
 import { app } from "../src/app.js";
 import { db } from "../src/db.js";
+import { hashPassword } from "../src/passwords.js";
 import { createCustomer, customer, logIn } from "./customers.js";
 import { resetDatabase } from "./reset-database.js";
 
@@ -71,6 +72,47 @@ test("a customer logs in from two browsers and logs out from one", async functio
     await phone.post("/api/auth/logout").expect(204);
     await phone.get("/api/account").expect(401);
     await laptop.get("/api/account").expect(200);
+});
+
+test("only Remember me keeps the login after the browser closes", async function () {
+    await createCustomer();
+
+    async function getLogin(remember) {
+        const response = await request(app).post("/api/auth/login")
+            .send({ email: customer.email, password: customer.password, remember }).expect(200);
+        const { expiresAt } = await db.session.findFirstOrThrow({ orderBy: { expiresAt: "desc" } });
+
+        return {
+            cookie: response.headers["set-cookie"].at(-1),
+            days: Math.round((expiresAt - Date.now()) / (24 * 60 * 60 * 1000))
+        };
+    }
+
+    const short = await getLogin(false);
+    expect(short.cookie).not.toMatch(/Expires|Max-Age/);
+    expect(short.days).toBe(1);
+
+    const remembered = await getLogin(true);
+    expect(remembered.cookie).toMatch(/Expires/);
+    expect(remembered.days).toBe(30);
+});
+
+test("spaces around a password do not matter, but spaces inside it do", async function () {
+    await createCustomer({ password: "  Test password 1 " });
+
+    const logInWith = password => request(app).post("/api/auth/login").send({ email: customer.email, password });
+
+    await logInWith("Test password 1").expect(200);
+    await logInWith(" Test password 1  ").expect(200);
+    await logInWith("Testpassword1").expect(401);
+
+    await request(app).post("/api/auth/register")
+        .send({ ...customer, email: "short@example.com", password: "  short  " }).expect(400);
+
+    // A password that was saved with its spaces before this rule
+    await db.user.updateMany({ data: { passwordHash: await hashPassword(" old password ") } });
+    await logInWith(" old password ").expect(200);
+    await logInWith("old password").expect(401);
 });
 
 test("a wrong password and an unknown email get the same answer", async function () {

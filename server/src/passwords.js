@@ -25,10 +25,20 @@ export async function hashPassword(password) {
     return `${salt}:${hash.toString("hex")}`;
 }
 
-export async function isCorrectPassword(password, passwordHash) {
+async function matchesHash(password, passwordHash) {
 
     const [salt, savedHash] = passwordHash.split(":");
     const hash = await hashWithScrypt(password, salt, HASH_LENGTH, SCRYPT_OPTIONS);
 
     return timingSafeEqual(hash, Buffer.from(savedHash, "hex"));
+}
+
+// New passwords are saved without the spaces around them.
+// An old one can have them, so it is also checked as it was written.
+export async function isCorrectPassword(password, passwordHash) {
+
+    const cleanPassword = password.trim();
+
+    return await matchesHash(cleanPassword, passwordHash)
+        || (cleanPassword !== password && await matchesHash(password, passwordHash));
 }

@@ -1,5 +1,5 @@
 import { test, expect, openNewDevice } from "./database.js";
-import { customer, registerAndLogIn } from "../customer.js";
+import { addToCart, customer, logOut, registerAndLogIn } from "../customer.js";
 
 const watchPage = "/pages/product-details.html?id=apple-watch-ultra";
 
@@ -8,7 +8,7 @@ async function logInAgain(page, website) {
     await page.locator("#login-email").fill(customer.email);
     await page.locator("#login-password").fill(customer.password);
     await page.locator("#login-form button[type=submit]").click();
-    await expect(page).toHaveURL(/profile\.html/);
+    await expect(page).toHaveURL(/index\.html/);
 }
 
 
@@ -16,8 +16,7 @@ async function logInAgain(page, website) {
 
 test("the guest cart moves to the account and to other devices", async function ({ page, browser }) {
 
-    await page.goto(watchPage);
-    await page.locator(".add-cart-btn").click();
+    await addToCart(page);
     await page.goto("/pages/register.html");
     await registerAndLogIn(page);
 
@@ -46,8 +45,7 @@ test("the guest cart moves to the account and to other devices", async function 
     /* The Cart Leaves With the Account */
 
     await page.goto("/pages/profile.html");
-    await page.locator("#logout-link").click();
-    await expect(page).toHaveURL(/login\.html/);
+    await logOut(page);
     await expect(page.locator(".cart-count").first()).toHaveText("0");
 });
 
@@ -63,7 +61,7 @@ test("a change is not lost when the customer leaves the page fast", async functi
     // The first save never arrives
     await page.route("**/api/cart", route => route.abort(), { times: 1 });
     await page.locator(".add-cart-btn").click();
-    await page.goto("/pages/cart.html");
+    await expect(page).toHaveURL(/cart\.html/);
 
     await expect(page.locator("#cart-total")).toHaveText("752.84 JOD");
     await expect.poll(() => database.cartItem.count()).toBe(1);
@@ -103,8 +101,7 @@ test("the cart and checkout pages show what the other tab added", async function
 
     await page.goto("/pages/register.html");
     await registerAndLogIn(page);
-    await page.goto(watchPage);
-    await page.locator(".add-cart-btn").click();
+    await addToCart(page);
     await expect.poll(() => database.cartItem.count()).toBe(1);
 
     const checkoutTab = await page.context().newPage();
@@ -160,8 +157,7 @@ test("each account has its own wishlist", async function ({ page, database }) {
 
     /* Another Account in the Same Browser */
 
-    await page.locator("#logout-link").click();
-    await expect(page).toHaveURL(/login\.html/);
+    await logOut(page);
     await database.user.update({ where: { email: customer.email }, data: { email: "first@example.com" } });
 
     await page.goto("/pages/register.html");

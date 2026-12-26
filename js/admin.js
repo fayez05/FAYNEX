@@ -474,31 +474,62 @@ async function runAdminTask(errorTitle, task) {
     }
 }
 
-// The demo has no admin account, so its link only opens the Login page
-function initializeAdminLogout() {
 
-    const logoutLink = document.querySelector(".sidebar .logout a");
 
-    if (!SERVER_DATA || !logoutLink) {
+/* ==================================================
+   9. ADMIN NAME AND LOGOUT
+================================================== */
+
+// The demo has no admin account, so it keeps the word "Admin"
+function renderAdminName() {
+
+    const admin = SERVER_DATA?.user;
+
+    if (!admin) {
         return;
     }
 
-    logoutLink.addEventListener("click", async function (event) {
+    const name = `${admin.firstName} ${admin.lastName}`.trim();
+
+    document.querySelectorAll("[data-admin-name]").forEach(function (element) {
+        element.textContent = name;
+    });
+
+    document.querySelectorAll("[data-admin-initials]").forEach(function (element) {
+        element.textContent = getInitials(name);
+    });
+}
+
+async function logOutAdmin() {
+
+    closeAdminModal();
+
+    // The demo has nothing to log out from
+    if (!SERVER_DATA || await runAdminTask("Not Logged Out", logoutUser)) {
+        window.location.href = "../pages/login.html?loggedout=true";
+    }
+}
+
+function initializeAdminLogout() {
+
+    document.querySelector(".sidebar .logout a")?.addEventListener("click", function (event) {
 
         event.preventDefault();
 
-        if (await runAdminTask("Not Logged Out", logoutUser)) {
-            window.location.href = "../pages/login.html?loggedout=true";
-        }
+        openAdminModal("Log Out", "<p>Are you sure you want to log out?</p>", [
+            { text: "Cancel", onClick: closeAdminModal },
+            { text: "Log Out", className: "modal-save-btn", onClick: logOutAdmin }
+        ]);
     });
 }
 
 
 /* ==================================================
-   9. INITIALIZE ADMIN
+   10. INITIALIZE ADMIN
 ================================================== */
 
 document.addEventListener("DOMContentLoaded", function () {
     initializeAdminSidebar();
     initializeAdminLogout();
+    renderAdminName();
 });

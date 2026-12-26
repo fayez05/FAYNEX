@@ -31,6 +31,31 @@ export async function registerAndLogIn(page) {
 }
 
 
+// Confirms the question, and ends on the Login page
+export async function logOut(page) {
+
+    if (!page.url().includes("/dashboard/")) {
+        await page.goto("/pages/profile.html");
+    }
+
+    await page.locator("#logout-link, .sidebar .logout a").click();
+    await page.getByRole("button", { name: "Log Out" }).click();
+
+    await expect(page).toHaveURL(/login\.html/);
+}
+
+
+/* ==================== Add to Cart ==================== */
+
+// Adding a product opens the cart
+export async function addToCart(page, productId = "apple-watch-ultra") {
+    await page.goto(`/pages/product-details.html?id=${productId}`);
+    await page.locator(".add-cart-btn").click();
+
+    await expect(page).toHaveURL(/cart\.html/);
+}
+
+
 /* ==================== Place an Order ==================== */
 
 export async function fillAddress(page) {
@@ -56,8 +81,7 @@ export async function createCustomerWithOrder(page) {
     await page.goto("/pages/register.html");
     await registerAndLogIn(page);
 
-    await page.goto("/pages/product-details.html?id=apple-watch-ultra");
-    await page.locator(".add-cart-btn").click();
+    await addToCart(page);
 
     await page.goto("/pages/checkout.html");
     await placeOrder(page);

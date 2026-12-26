@@ -35,9 +35,19 @@ const SITE_LINKS = [
     { text: "Contact", href: "pages/contact.html" }
 ];
 
+// Is this link the open page? The address of Home can end without index.html
+function isOpenPage(link) {
+    const getPath = path => path.replace(/index\.html$/, "");
+    const linkPath = new URL(COMPONENTS_ROOT + link.href, window.location.href).pathname;
+
+    return getPath(linkPath) === getPath(window.location.pathname);
+}
+
 function createSiteLinks() {
     return SITE_LINKS.map(function (link) {
-        return `<li><a href="${COMPONENTS_ROOT}${link.href}">${link.text}</a></li>`;
+        const current = isOpenPage(link) ? ' aria-current="page"' : "";
+
+        return `<li><a href="${COMPONENTS_ROOT}${link.href}"${current}>${link.text}</a></li>`;
     }).join("");
 }
 
