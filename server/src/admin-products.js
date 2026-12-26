@@ -9,7 +9,7 @@ import { getChanges, saveToAuditLog } from "./audit-log.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
 import { toCents } from "./prices.js";
-import { formatProduct } from "./products.js";
+import { formatAdminProduct } from "./products.js";
 
 
 /* ==================== Data Rules ==================== */
@@ -27,6 +27,7 @@ export const productSchema = z.object({
     // The price before the discount
     originalPrice: z.number("Please enter a valid price.").min(0.01, "Please enter a valid price.").max(1000000),
     discount: z.int().min(0).max(90, "The discount cannot be more than 90%.").default(0),
+    cost: z.number("Please enter a valid cost price.").min(0).max(1000000).nullable().default(null),
     stock: z.int("Please enter a valid stock.").min(0).max(1000000),
     // The stock the admin saw in the form
     previousStock: z.int().min(0).optional(),
@@ -88,7 +89,7 @@ function getProductData({ category, stock, previousStock, sku, ...product }) {
 // The database checks the SKU and the category
 async function saveProduct(save) {
     try {
-        return formatProduct(await db.$transaction(save));
+        return formatAdminProduct(await db.$transaction(save));
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             if (error.code === "P2002") {
@@ -170,7 +171,7 @@ export function editProduct(adminId, id, form) {
         });
 
         await saveToAuditLog(transaction, adminId, "product.edit", id,
-            getChanges(formatProduct(oldProduct), formatProduct(product)));
+            getChanges(formatAdminProduct(oldProduct), formatAdminProduct(product)));
 
         return product;
     });

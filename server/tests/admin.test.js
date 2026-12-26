@@ -304,3 +304,48 @@ test("an admin cannot shop or write reviews", async function () {
     expect(await db.cartItem.count()).toBe(0);
     expect(await db.review.count()).toBe(0);
 });
+
+
+/* ==================== Cost Price ==================== */
+
+test("only the admin sees the cost, and every order keeps its own", async function () {
+
+    const phoneId = "iphone-17-pro-max";
+    const admin = await createAdmin();
+    const browser = await createCustomer();
+
+    // 1099 for 256GB and 1499 for 1TB
+    await db.product.update({ where: { id: phoneId }, data: { cost: 1000 } });
+    await browser.patch("/api/cart").send({
+        items: [
+            { id: phoneId, color: "Black", storage: "1TB", quantity: 1 },
+            { id: "playstation-6", quantity: 1 }
+        ]
+    }).expect(200);
+
+    const { body: placed } = await browser.post("/api/orders").send({
+        customer: { firstName: "Ahmad", lastName: "Test", email: customer.email, phone: customer.phone },
+        shippingAddress: { country: "Jordan", governorate: "Amman", streetAddress: "Street 1" },
+        paymentMethod: "CashOnDelivery",
+        expectedSubtotal: 1738.84 + 636.84
+    }).expect(201);
+
+    const answers = [
+        placed,
+        (await browser.get("/api/orders").expect(200)).body,
+        (await browser.get("/api/products").expect(200)).body,
+        (await browser.get(`/api/products/${phoneId}`).expect(200)).body,
+        (await browser.get("/js/server-data.js?page=dashboard").expect(200)).text,
+        (await browser.post(`/api/orders/${placed.order.orderNumber}/cancel`).expect(200)).body
+    ];
+
+    answers.forEach(answer => expect(JSON.stringify(answer)).not.toMatch(/cost\W/));
+
+    // A new cost does not change the old order
+    await db.product.update({ where: { id: phoneId }, data: { cost: 1 } });
+
+    const { body } = await admin.get("/api/admin/dashboard").expect(200);
+
+    expect(body.orders[0].products.map(product => product.cost)).toEqual([1363.97, null]);
+    expect(body.products.find(product => product.id === phoneId).cost).toBe(1);
+});

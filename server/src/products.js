@@ -35,17 +35,31 @@ export function formatProduct(product) {
 }
 
 
+// The cost is a secret of the store, so it is only in this one
+export function formatAdminProduct(product) {
+    return {
+        ...formatProduct(product),
+        cost: product.cost === null ? null : Number(product.cost)
+    };
+}
+
+
 /* ==================== Read Products ==================== */
 
-export async function getProducts({ includeHidden = false } = {}) {
-
-    const products = await db.product.findMany({
-        where: includeHidden ? {} : { status: "Active" },
+function findProducts(where) {
+    return db.product.findMany({
+        where,
         include: { category: true },
         orderBy: { position: "asc" }
     });
+}
 
-    return products.map(formatProduct);
+export async function getProducts() {
+    return (await findProducts({ status: "Active" })).map(formatProduct);
+}
+
+export async function getAdminProducts() {
+    return (await findProducts({})).map(formatAdminProduct);
 }
 
 export async function getProduct(id) {

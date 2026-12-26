@@ -154,3 +154,48 @@ test("the store shows the new settings", async function ({ page }) {
     await page.goto("/index.html");
     await expect(page.locator(".footer")).toContainText("Phone: 0790000000");
 });
+
+
+/* ==================== Low Stock ==================== */
+
+test("a product with low stock shows an alert until it is restocked", async function ({ page }) {
+
+    async function setStock(stock) {
+        await openDashboard(page, "add-product.html?id=apple-watch-ultra");
+        await page.locator("#product-stock").fill(String(stock));
+        await page.locator("#product-cost").fill("500");
+        await page.locator("#product-form .save-btn").click();
+        await expect(page).toHaveURL(/products\.html/);
+    }
+
+    const row = page.locator("#products-body tr").filter({ hasText: "Apple Watch Ultra" });
+
+    await setStock(3);
+    await expect(row.locator(".status")).toHaveText("Low Stock");
+
+    await page.goto("/dashboard/dashboard.html");
+    await expect(page.locator("#messages-count")).toHaveText("1");
+    await page.locator("#messages-btn").click();
+    await expect(page.locator("#low-stock-list li")).toHaveText(/Apple Watch Ultra\s+3 left/);
+
+    // Reading it is not enough: the stock is still low
+    await expect(page.locator("#messages-count")).toHaveText("1");
+
+
+    /* The Customer */
+
+    await leaveDashboard(page);
+    await page.goto("/pages/shop.html");
+    await expect(page.locator(".low-stock-badge")).toHaveText(["Only 3 left"]);
+
+    await page.goto("/pages/product-details.html?id=apple-watch-ultra");
+    await expect(page.locator("#low-stock")).toHaveText("Only 3 left");
+
+
+    /* Restock */
+
+    await setStock(4);
+    await expect(row.locator(".status")).toHaveText("Active");
+    await page.goto("/dashboard/dashboard.html");
+    await expect(page.locator("#messages-count")).toBeHidden();
+});

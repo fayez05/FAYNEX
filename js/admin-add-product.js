@@ -15,6 +15,7 @@ const productCategoryInput = document.getElementById("product-category");
 const productBrandInput = document.getElementById("product-brand");
 const productPriceInput = document.getElementById("product-price");
 const productDiscountInput = document.getElementById("product-discount");
+const productCostInput = document.getElementById("product-cost");
 const productStockInput = document.getElementById("product-stock");
 const productSkuInput = document.getElementById("product-sku");
 const productStatusInput = document.getElementById("product-status");
@@ -52,6 +53,7 @@ function fillProductForm(product) {
     productBrandInput.value = product.brand || "";
     productPriceInput.value = product.originalPrice || product.price;
     productDiscountInput.value = product.discount || "";
+    productCostInput.value = product.cost ?? "";
     productStockInput.value = product.stock ?? 0;
     productSkuInput.value = product.sku || "";
     productStatusInput.value = product.status === "Hidden" ? "Hidden" : "Active";
@@ -265,6 +267,8 @@ async function saveProductForm({ name, description, originalPrice, discount, fin
         price: finalPrice,
         originalPrice,
         discount,
+        // Empty: the reports do not know the profit of this product
+        cost: productCostInput.value === "" ? null : Math.round(Number(productCostInput.value) * 100) / 100,
         stock: Math.max(0, Math.floor(Number(productStockInput.value) || 0)),
         sku: productSkuInput.value.trim() || "SKU-" + Date.now().toString().slice(-6),
         status: productStatusInput.value,

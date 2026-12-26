@@ -414,7 +414,11 @@ if (checkoutForm) {
             paymentMethod,
 
             // Orders keep the price the customer paid, with tax
-            products: cart.map(product => ({ ...product, price: getCheckoutPrice(product.price) })),
+            products: cart.map(product => ({
+                ...product,
+                price: getCheckoutPrice(product.price),
+                cost: getItemCost(getProductById(product.id), product.storage)
+            })),
 
             subtotal,
             discount,

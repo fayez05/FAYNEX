@@ -949,3 +949,37 @@ body:has(.options-window[open]) {
 .options-window .options-add-btn.confirm-cancel:hover {
     background: #D1D5DB;
 }
+
+
+/* ==================================================
+   LOW STOCK
+   Shown when 3 or fewer pieces are left
+================================================== */
+
+.product-image {
+    position: relative;
+}
+
+.low-stock-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #FEF3C7;
+    color: #92400E;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.product-image .low-stock-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+}
+
+.product-right .low-stock-badge {
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+.low-stock-badge[hidden] {
+    display: none;
+}

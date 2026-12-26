@@ -620,6 +620,10 @@
     color:#fff;
 }
 
+.details-list a{
+    color:var(--primary);
+}
+
 /* View button used as a link (Categories page) */
 a.view-btn{
     display:inline-flex;

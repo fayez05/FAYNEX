@@ -178,25 +178,62 @@ function renderCustomersOverview() {
 
 
 /* ==============================
-   7. CUSTOMER MESSAGES
+   7. NOTIFICATIONS
+   Customer messages, and products that need more stock
 ============================== */
 
-function renderMessagesCount() {
+// Hidden products are not sold, so their stock does not matter
+function getLowStockProducts() {
+    return getVisibleProducts()
+        .filter(isLowStock)
+        .sort((a, b) => a.stock - b.stock);
+}
+
+// Messages leave the count after reading them,
+// and products leave it after adding more stock
+function renderNotificationsCount() {
 
     const newMessages = getContactMessages().filter(message => message.status === "New");
+    const count = newMessages.length + getLowStockProducts().length;
 
     const badge = document.getElementById("messages-count");
 
-    badge.textContent = newMessages.length;
-    badge.hidden = newMessages.length === 0;
+    badge.textContent = count;
+    badge.hidden = count === 0;
+}
+
+function createLowStockHTML() {
+
+    const products = getLowStockProducts();
+
+    if (products.length === 0) {
+        return "";
+    }
+
+    const items = products.map(function (product) {
+
+        const link = "add-product.html?id=" + encodeURIComponent(product.id);
+
+        return `
+            <li>
+                <a href="${escapeAdminHTML(link)}">${escapeAdminHTML(product.name)}</a>
+                <strong>${product.stock > 0 ? `${product.stock} left` : "Out of stock"}</strong>
+            </li>
+        `;
+    }).join("");
+
+    return `
+        <h3 class="details-title">Low Stock</h3>
+        <ul class="details-list" id="low-stock-list">${items}</ul>
+    `;
 }
 
 
-function openMessagesModal() {
+function openNotifications() {
 
     const messages = getContactMessages().slice().reverse();
 
-    const body = messages.length
+    const messagesHTML = messages.length
         ? messages.map(function (message) {
             return `
                 <div class="details-grid">
@@ -211,7 +248,11 @@ function openMessagesModal() {
         }).join("")
         : '<p class="empty-row">No messages yet.</p>';
 
-    openAdminModal("Customer Messages", body);
+    openAdminModal("Notifications", `
+        ${createLowStockHTML()}
+        <h3 class="details-title">Customer Messages</h3>
+        ${messagesHTML}
+    `);
 
     // Opening the list marks all messages as read
     const readMessages = getContactMessages().map(function (message) {
@@ -227,7 +268,7 @@ function openMessagesModal() {
         localStorage.setItem("faynexMessages", JSON.stringify(readMessages));
     }
 
-    renderMessagesCount();
+    renderNotificationsCount();
 }
 
 
@@ -242,9 +283,9 @@ document.addEventListener("DOMContentLoaded", function () {
     renderSalesOverview();
     renderTopProducts();
     renderCustomersOverview();
-    renderMessagesCount();
+    renderNotificationsCount();
 
     document.getElementById("messages-btn")
-        .addEventListener("click", openMessagesModal);
+        .addEventListener("click", openNotifications);
 
 });

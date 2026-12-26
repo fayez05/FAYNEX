@@ -35,6 +35,7 @@ The store works in two ways:
 
 - Sales, orders, and customers at a glance
 - Add, edit, and delete products, with image upload
+- Alerts when 3 or fewer pieces of a product are left, and a cost price that customers never see
 - Order details and status updates
 - Customers and newsletter subscribers
 - Reports with a sales chart and top selling products
