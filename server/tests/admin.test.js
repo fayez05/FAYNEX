@@ -349,3 +349,53 @@ test("only the admin sees the cost, and every order keeps its own", async functi
     expect(body.orders[0].products.map(product => product.cost)).toEqual([1363.97, null]);
     expect(body.products.find(product => product.id === phoneId).cost).toBe(1);
 });
+
+
+/* ==================== Categories ==================== */
+
+test("adds a category, and deletes only an empty one", async function () {
+
+    const admin = await createAdmin();
+    const form = { name: "Smart Home", description: "Lights and sensors", icon: "fa-house-signal", image: "tv.jpg" };
+
+    const { body } = await admin.post("/api/admin/categories").send(form).expect(201);
+    expect(body.category).toEqual({ id: "smart-home", ...form });
+
+    await admin.post("/api/admin/categories").send({ ...form, name: " smart home " }).expect(409);
+
+    // Arabic names have no English letters for the id
+    for (const id of ["category", "category-2"]) {
+        const { body: arabic } = await admin.post("/api/admin/categories")
+            .send({ ...form, name: id === "category" ? "كاميرات" : "طابعات" }).expect(201);
+        expect(arabic.category.id).toBe(id);
+    }
+
+    const { body: list } = await request(app).get("/api/categories").expect(200);
+    expect(list.categories.map(category => category.id).slice(5)).toEqual(["gaming", "smart-home", "category", "category-2"]);
+
+    const { body: refused } = await admin.delete("/api/admin/categories/laptops").expect(409);
+    expect(refused.error.code).toBe("CATEGORY_HAS_PRODUCTS");
+
+    await admin.delete("/api/admin/categories/smart-home").expect(204);
+    await admin.delete("/api/admin/categories/smart-home").expect(404);
+
+    const { body: log } = await admin.get("/api/admin/audit-log").expect(200);
+    expect(log.logs.map(item => item.action)).toEqual([
+        "category.delete", "category.add", "category.add", "category.add"
+    ]);
+});
+
+test("refuses wrong categories, and customers cannot change them", async function () {
+
+    const admin = await createAdmin();
+    const browser = await createCustomer();
+    const form = { name: "Cameras", icon: "fa-camera", image: "tv.jpg" };
+
+    for (const change of [{ name: " " }, { icon: 'fa-x" onload="' }, { image: "https://example.com/a.jpg" }]) {
+        await admin.post("/api/admin/categories").send({ ...form, ...change }).expect(400);
+    }
+
+    await browser.post("/api/admin/categories").send(form).expect(403);
+    await browser.delete("/api/admin/categories/gaming").expect(403);
+    expect(await db.category.count()).toBe(6);
+});

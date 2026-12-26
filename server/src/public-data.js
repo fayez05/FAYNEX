@@ -6,7 +6,8 @@
 ================================================== */
 
 import { config } from "./config.js";
-import { getCategories, getProducts } from "./products.js";
+import { getCategories } from "./categories.js";
+import { getProducts } from "./products.js";
 import { getReviews } from "./reviews.js";
 import { getSettings } from "./settings.js";
 

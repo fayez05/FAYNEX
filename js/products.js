@@ -202,20 +202,78 @@ const FAYNEX_PRODUCTS = [
 ============================== */
 
 const DEFAULT_CATEGORIES = [
-    { id: "smartphones", name: "Smartphones", icon: "fa-mobile-screen" },
-    { id: "laptops", name: "Laptops", icon: "fa-laptop" },
-    { id: "tvs", name: "TVs", icon: "fa-tv" },
-    { id: "smart-watches", name: "Smart Watches", icon: "fa-clock" },
-    { id: "accessories", name: "Accessories", icon: "fa-headphones" },
-    { id: "gaming", name: "Gaming", icon: "fa-gamepad" }
+    {
+        id: "smartphones",
+        name: "Smartphones",
+        icon: "fa-mobile-screen",
+        image: "phones.jpg",
+        description: "Explore our latest smartphones."
+    },
+    {
+        id: "laptops",
+        name: "Laptops",
+        icon: "fa-laptop",
+        image: "laptops.jpg",
+        description: "Powerful laptops for work and gaming."
+    },
+    {
+        id: "tvs",
+        name: "TVs",
+        icon: "fa-tv",
+        image: "tv.jpg",
+        description: "Enjoy stunning picture and immersive entertainment."
+    },
+    {
+        id: "smart-watches",
+        name: "Smart Watches",
+        icon: "fa-clock",
+        image: "smartwatch.jpg",
+        description: "Stay connected wherever you go."
+    },
+    {
+        id: "accessories",
+        name: "Accessories",
+        icon: "fa-headphones",
+        image: "accessories.jpg",
+        description: "Find useful accessories for your devices."
+    },
+    {
+        id: "gaming",
+        name: "Gaming",
+        icon: "fa-gamepad",
+        image: "gaming.jpg",
+        description: "Discover consoles and gaming devices."
+    }
 ];
 
-// The server sends its own categories
-const FAYNEX_CATEGORIES = SERVER_DATA?.categories ?? DEFAULT_CATEGORIES;
+// The categories of the database, or the ones saved in the demo
+function getStoreCategories() {
+
+    if (SERVER_DATA) {
+        return SERVER_DATA.categories;
+    }
+
+    try {
+        const categories = JSON.parse(localStorage.getItem("faynexCategories"));
+        return Array.isArray(categories) ? categories : DEFAULT_CATEGORIES;
+    } catch {
+        return DEFAULT_CATEGORIES;
+    }
+}
+
+function saveStoreCategories(categories) {
+
+    if (SERVER_DATA) {
+        SERVER_DATA.categories = categories;
+        return;
+    }
+
+    localStorage.setItem("faynexCategories", JSON.stringify(categories));
+}
 
 // Get a category name from its id
 function getCategoryName(categoryId) {
-    const category = FAYNEX_CATEGORIES.find(function (item) {
+    const category = getStoreCategories().find(function (item) {
         return item.id === categoryId;
     });
 
@@ -642,3 +700,87 @@ function renderStoreProductCards() {
 
 // Run now, before main.js connects the cart and favorite buttons
 renderStoreProductCards();
+
+
+/* ==============================
+   8. CATEGORY CARDS AND LISTS
+   Filled from the categories store, like the products
+============================== */
+
+function createCategoryLink(category, shopPath, className) {
+
+    const link = document.createElement("a");
+    link.className = className;
+    link.href = shopPath + "?category=" + encodeURIComponent(category.id);
+
+    return link;
+}
+
+function createCategoryImage(category, imagesPath) {
+
+    const image = document.createElement("img");
+    image.src = getProductImageSrc(category, imagesPath);
+    image.alt = category.name;
+
+    return image;
+}
+
+// Home page: the whole card is a link
+function createSmallCategoryCard(category, shopPath, imagesPath) {
+
+    const card = createCategoryLink(category, shopPath, "category-card");
+    const name = document.createElement("h3");
+    name.textContent = category.name;
+
+    card.append(createCategoryImage(category, imagesPath), name);
+
+    return card;
+}
+
+// Categories page: with the description and a button
+function createBigCategoryCard(category, shopPath, imagesPath) {
+
+    const card = document.createElement("article");
+    card.className = "customer-category-card";
+
+    const imageBox = document.createElement("div");
+    imageBox.className = "customer-category-image";
+    imageBox.appendChild(createCategoryImage(category, imagesPath));
+
+    const info = document.createElement("div");
+    info.className = "customer-category-info";
+
+    const name = document.createElement("h2");
+    name.textContent = category.name;
+
+    const description = document.createElement("p");
+    description.textContent = category.description;
+
+    const link = createCategoryLink(category, shopPath, "explore-btn");
+    link.innerHTML = 'Explore Category <i class="fa-solid fa-arrow-right"></i>';
+
+    info.append(name, description, link);
+    card.append(imageBox, info);
+
+    return card;
+}
+
+function renderStoreCategories() {
+
+    const categories = getStoreCategories();
+
+    document.querySelectorAll("[data-store-categories]").forEach(function (container) {
+
+        const { storeCategories: size, shopPath, imagesPath } = container.dataset;
+        const createCard = size === "small" ? createSmallCategoryCard : createBigCategoryCard;
+
+        container.replaceChildren(...categories.map(category => createCard(category, shopPath, imagesPath)));
+    });
+
+    // Lists in the forms (Shop filter and Add Product)
+    document.querySelectorAll("[data-category-options]").forEach(function (select) {
+        select.append(...categories.map(category => new Option(category.name, category.id)));
+    });
+}
+
+renderStoreCategories();

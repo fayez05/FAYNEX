@@ -9,11 +9,17 @@ import { db } from "../src/db.js";
 import { createFirstAdmin } from "../src/users.js";
 import { defaultCategories, defaultProducts } from "./default-data.js";
 
-await db.category.createMany({ data: defaultCategories, skipDuplicates: true });
+// Only the first time, so what the admin deleted does not come back
+if (await db.category.count() === 0) {
+    await db.category.createMany({ data: defaultCategories });
+}
 
-// Only the first time, so a product the admin deleted does not come back
+const categoryIds = (await db.category.findMany()).map(category => category.id);
+
 if (await db.product.count() === 0) {
-    await db.product.createMany({ data: defaultProducts });
+    await db.product.createMany({
+        data: defaultProducts.filter(product => categoryIds.includes(product.categoryId))
+    });
 }
 
 // The first admin. After that, these variables are not used anymore.

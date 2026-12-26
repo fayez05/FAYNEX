@@ -77,57 +77,7 @@ function fillProductForm(product) {
 
 /* ==============================
    3. IMAGE UPLOAD
-   The image is made smaller here. The server saves it as a
-   file, and the demo saves it as text (data URL).
 ============================== */
-
-function resizeImage(file, maxSize = 600) {
-
-    return new Promise(function (resolve, reject) {
-
-        const reader = new FileReader();
-
-        reader.onload = function () {
-
-            const image = new Image();
-
-            image.onload = function () {
-
-                const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
-
-                const canvas = document.createElement("canvas");
-                canvas.width = Math.round(image.width * scale);
-                canvas.height = Math.round(image.height * scale);
-
-                const context = canvas.getContext("2d");
-
-                // White background for transparent images
-                context.fillStyle = "#FFFFFF";
-                context.fillRect(0, 0, canvas.width, canvas.height);
-                context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-                resolve(canvas.toDataURL("image/jpeg", 0.8));
-            };
-
-            image.onerror = reject;
-            image.src = reader.result;
-        };
-
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
-}
-
-
-// Turns the data URL into a file, to send it to the server
-function createImageFile(imageData) {
-
-    const bytes = Uint8Array.from(atob(imageData.split(",")[1]), function (character) {
-        return character.charCodeAt(0);
-    });
-
-    return new Blob([bytes], { type: "image/jpeg" });
-}
 
 productImageInput.addEventListener("change", async function () {
 

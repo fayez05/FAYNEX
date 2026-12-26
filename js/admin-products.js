@@ -11,6 +11,21 @@
 const productsSearch = document.getElementById("products-search");
 const productsBody = document.getElementById("products-body");
 const productsPagination = document.getElementById("products-pagination");
+
+// One card for each category
+document.querySelector(".categories-grid").innerHTML = getStoreCategories().map(function (category) {
+
+    const id = escapeAdminHTML(category.id);
+
+    return `
+        <div class="category-card" data-filter="${id}">
+            <i class="fa-solid ${escapeAdminHTML(category.icon)}"></i>
+            <h3>${escapeAdminHTML(category.name)}</h3>
+            <span id="count-${id}">0 Products</span>
+        </div>
+    `;
+}).join("");
+
 const productFilterCards = document.querySelectorAll("[data-filter]");
 
 const PRODUCTS_PER_PAGE = 8;

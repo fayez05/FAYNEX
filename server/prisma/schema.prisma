@@ -10,11 +10,14 @@ datasource db {
 }
 
 model Category {
-  id       String    @id
-  name     String
-  icon     String
-  position Int
-  products Product[]
+  id          String    @id
+  name        String
+  icon        String
+  // The card on the Home and Categories pages
+  image       String    @default("")
+  description String    @default("")
+  position    Int
+  products    Product[]
 }
 
 model Product {
