@@ -255,3 +255,46 @@ test("the admin adds and deletes a category", async function ({ page }) {
     await page.reload();
     await expect(page.locator("#categories-body tr")).toHaveCount(6);
 });
+
+
+/* ==================== Admin Profile ==================== */
+
+test("the admin changes the name and picture, and the dashboard shows them", async function ({ page }) {
+
+    await openDashboard(page, "dashboard.html");
+    await expect(page.locator(".admin-profile [data-admin-name]")).toHaveText("Store Admin");
+
+    // The card has the same height as the bell next to it
+    const [bell, card] = await Promise.all([".notification-btn", ".admin-profile"]
+        .map(selector => page.locator(selector).boundingBox()));
+    expect(card.height).toBe(bell.height);
+    expect(card.y).toBe(bell.y);
+
+    // The text stays inside the card
+    const text = await page.locator(".admin-profile small").boundingBox();
+    expect(text.y + text.height).toBeLessThan(card.y + card.height);
+
+    await page.locator(".admin-profile").click();
+    await expect(page).toHaveURL(/dashboard\/profile\.html/);
+
+    await page.locator("#edit-first-name").fill("<b>Fayiz</b>");
+    await page.locator("#edit-last-name").fill("Test");
+    await page.locator("#edit-phone").fill("0791234567");
+    await page.locator("#profile-edit-form button[type=submit]").click();
+
+    await page.locator("#picture-input").setInputFiles("images/FAYNEX-logo.png");
+    await expect(page.getByText("Your new picture has been saved.")).toBeVisible();
+
+    await page.goto("/dashboard/dashboard.html");
+    await expect(page.locator(".admin-profile [data-admin-name]")).toHaveText("<b>Fayiz</b> Test");
+
+    const image = page.locator(".admin-profile img");
+    expect(await image.evaluate(element => element.decode().then(() => element.naturalWidth))).toBeGreaterThan(0);
+
+    await page.locator(".admin-profile").click();
+    await page.locator("#remove-picture-btn").click();
+    await expect(page.locator("#remove-picture-btn")).toBeHidden();
+
+    await page.goto("/dashboard/dashboard.html");
+    await expect(page.locator(".admin-profile img")).toHaveCount(0);
+});

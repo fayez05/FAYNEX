@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <!-- Meta -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FAYNEX | My Profile</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="../images/favicon.png">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/settings.css">
+    <link rel="stylesheet" href="../css/admin-profile.css">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="admin-dashboard">
+
+    <!-- ================= Sidebar ================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <a href="dashboard.html">
+
+                <img src="../images/FAYNEX-logo.png" alt="FAYNEX Logo">
+
+            </a>
+
+        </div>
+
+        <ul class="sidebar-menu">
+
+            <li>
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            <li>
+                <a href="products.html">
+                    <i class="fa-solid fa-box"></i>
+                    Products
+                </a>
+            </li>
+
+            <li>
+                <a href="categories.html">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Categories</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="add-product.html">
+                    <i class="fa-solid fa-square-plus"></i>
+                    Add Product
+                </a>
+            </li>
+
+            <li>
+                <a href="orders.html">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Orders
+                </a>
+            </li>
+
+            <li>
+                <a href="customers.html">
+                    <i class="fa-solid fa-users"></i>
+                    Customers
+                </a>
+            </li>
+
+            <li>
+                <a href="reports.html">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Reports
+                </a>
+            </li>
+
+            <li>
+                <a href="settings.html">
+                    <i class="fa-solid fa-gear"></i>
+                    Settings
+                </a>
+            </li>
+
+        </ul>
+
+        <div class="logout">
+
+            <a href="../pages/login.html">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+
+                Logout
+
+            </a>
+
+        </div>
+
+    </aside>
+
+        <!-- ================= Main Content ================= -->
+
+    <main class="dashboard-content">
+
+    <!-- ================= Header ================= -->
+
+    <header class="dashboard-header">
+
+        <div>
+
+            <h1>My Profile</h1>
+
+            <p>Manage your admin account</p>
+
+        </div>
+
+    </header>
+
+    <!-- ================= Name and Picture ================= -->
+
+    <section class="settings-card">
+
+        <h2>Personal Information</h2>
+
+        <div class="account-picture">
+
+            <img src="../images/profile.png" alt="Your picture" id="account-picture">
+
+            <button type="button" id="change-picture-btn">Change Picture</button>
+
+            <button type="button" id="remove-picture-btn" hidden>Remove</button>
+
+            <input type="file" id="picture-input" accept="image/*" aria-label="Choose a picture" hidden>
+
+        </div>
+
+        <form class="settings-form" id="profile-edit-form">
+
+            <div class="input-group">
+
+                <label for="edit-first-name">First Name</label>
+
+                <input id="edit-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="100" required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label for="edit-last-name">Last Name</label>
+
+                <input id="edit-last-name" name="lastName" type="text" autocomplete="family-name" maxlength="100" required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label for="edit-phone">Phone</label>
+
+                <input id="edit-phone" name="phone" type="tel" autocomplete="tel"
+                    pattern="(07[789])[0-9]{7}|\+9627[789][0-9]{7}"
+                    title="Enter a valid Jordanian phone number, e.g. 079******* or +96279*******" required>
+
+            </div>
+
+            <button type="submit" class="save-btn">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                Save Changes
+
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- The demo has no admin login -->
+
+    <p class="demo-note" id="demo-note" hidden>
+        The demo has no admin login, so the email and password can be changed only on the live store.
+    </p>
+
+    <!-- ================= Change Email ================= -->
+
+    <section class="settings-card" data-needs-login>
+
+        <h2>Change Email</h2>
+
+        <p class="account-note">Your email now is <strong id="current-email"></strong></p>
+
+        <form class="settings-form" id="email-form">
+
+            <div class="input-group">
+
+                <label for="new-email">New Email</label>
+
+                <input id="new-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label for="confirm-email">Confirm New Email</label>
+
+                <input id="confirm-email" name="confirmEmail" type="email" autocomplete="off" required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label for="email-password">Current Password</label>
+
+                <input id="email-password" name="currentPassword" type="password" autocomplete="current-password" required>
+
+            </div>
+
+            <button type="submit" class="save-btn">
+
+                <i class="fa-solid fa-envelope"></i>
+
+                Change Email
+
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- ================= Change Password ================= -->
+
+    <section class="settings-card" data-needs-login>
+
+        <h2>Change Password</h2>
+
+        <form class="settings-form" id="password-form">
+
+            <div class="input-group">
+
+                <label for="current-password">Current Password</label>
+
+                <input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label for="new-password">New Password</label>
+
+                <input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label for="confirm-new-password">Confirm New Password</label>
+
+                <input id="confirm-new-password" name="confirmPassword" type="password" autocomplete="new-password" required>
+
+            </div>
+
+            <button type="submit" class="save-btn">
+
+                <i class="fa-solid fa-key"></i>
+
+                Change Password
+
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+<!-- JavaScript -->
+
+<script src="../js/server-data.js?page=dashboard"></script>
+<script src="../js/main.js"></script>
+<script src="../js/products.js"></script>
+<script src="../js/admin.js"></script>
+<script src="../js/account.js"></script>
+<script src="../js/admin-profile.js"></script>
+
+</body>
+
+</html>

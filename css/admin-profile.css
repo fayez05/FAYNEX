@@ -1,0 +1,88 @@
+/*==================================================
+                ADMIN PROFILE PAGE
+==================================================*/
+
+.account-picture{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:15px;
+    margin-bottom:30px;
+}
+
+.account-picture img{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    object-fit:cover;
+}
+
+.account-picture button{
+    padding:12px 20px;
+    border:1px solid #CBD5E1;
+    border-radius:12px;
+    background:#fff;
+    color:#111827;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.account-picture button:hover{
+    background:#F1F5F9;
+}
+
+.account-picture button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.account-note,
+.demo-note{
+    color:#64748B;
+    line-height:1.6;
+}
+
+.account-note{
+    margin:-15px 0 25px;
+}
+
+.demo-note{
+    margin-top:30px;
+}
+
+/*================ Password Fields =================*/
+
+.password-field{
+    position:relative;
+}
+
+.input-group .password-field input{
+    box-sizing:border-box;
+    width:100%;
+    padding-right:52px;
+}
+
+/* Edge has its own button */
+.password-field input::-ms-reveal{
+    display:none;
+}
+
+.password-toggle{
+    position:absolute;
+    top:0;
+    right:0;
+    width:48px;
+    height:100%;
+    border:none;
+    background:none;
+    color:#64748B;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.password-toggle:hover{
+    color:var(--primary);
+}

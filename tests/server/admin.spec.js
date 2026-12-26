@@ -100,3 +100,33 @@ test("every page opens with real data", async function ({ page, database }) {
         await expect(page.locator(".sidebar")).toBeVisible();
     }
 });
+
+
+/* ==================== Admin Profile ==================== */
+
+test("the admin changes the email and password", async function ({ page }) {
+
+    const newLogin = { email: "owner@example.com", password: "New-admin-password-1" };
+
+    await openDashboard(page, "profile.html");
+    await expect(page.locator("#demo-note")).toBeHidden();
+    await expect(page.locator("#current-email")).toHaveText("admin@example.com");
+
+    await page.locator("#new-email").fill(newLogin.email);
+    await page.locator("#confirm-email").fill(newLogin.email);
+    await page.locator("#email-password").fill(customer.password);
+    await page.locator("#email-form button[type=submit]").click();
+    await expect(page.locator("#current-email")).toHaveText(newLogin.email);
+
+    await page.locator("#current-password").fill(customer.password);
+    await page.locator("#new-password").fill(newLogin.password);
+    await page.locator("#confirm-new-password").fill(newLogin.password);
+    await page.locator("#password-form button[type=submit]").click();
+    await expect(page.getByText("Your password has been changed.")).toBeVisible();
+
+    await logOut(page);
+    await page.locator("#login-email").fill(newLogin.email);
+    await page.locator("#login-password").fill(newLogin.password);
+    await page.locator("#login-form button[type=submit]").click();
+    await expect(page).toHaveURL(/dashboard\/dashboard\.html/);
+});

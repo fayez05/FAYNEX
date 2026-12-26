@@ -43,6 +43,7 @@ The store works in two ways:
 - Reports with a sales chart and top selling products
 - Store settings
 - A separate admin account that cannot shop or write reviews
+- A profile page for the admin's name, picture, phone, email, and password
 
 All pages work on desktop, tablet, and mobile.
 
