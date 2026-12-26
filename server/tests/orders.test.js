@@ -240,24 +240,28 @@ test("a customer cannot see or cancel the orders of others", async function () {
 
 /* ==================== Reviews ==================== */
 
-test("only customers who bought the product are verified", async function () {
+test("only customers who bought the product can review it", async function () {
 
     const buyer = await createCustomer();
     const visitor = await createCustomer({ email: "second@example.com" });
     const review = { rating: 5, comment: "Very good watch", verified: true };
+    const order = await createOrder(buyer);
 
-    await createOrder(buyer);
-    await visitor.put(`/api/products/${watchId}/review`).send(review).expect(200);
+    const { body: refused } = await visitor.put(`/api/products/${watchId}/review`).send(review).expect(403);
+    expect(refused.error.code).toBe("NOT_BOUGHT");
+
     await buyer.put(`/api/products/${watchId}/review`).send(review).expect(200);
 
-    // A second review replaces the first one
-    const { body } = await buyer.put(`/api/products/${watchId}/review`)
-        .send({ ...review, rating: 3 }).expect(200);
+    // A second review replaces the first one, and stars are enough
+    const { body } = await buyer.put(`/api/products/${watchId}/review`).send({ rating: 3 }).expect(200);
 
-    expect(body.reviews.map(item => [item.rating, item.verified])).toEqual([[3, true], [5, false]]);
+    expect(body.reviews).toMatchObject([{ rating: 3, comment: "", verified: true }]);
 
+    // A cancelled order is not a purchase, but the old review can be deleted
+    await buyer.post(`/api/orders/${order.orderNumber}/cancel`).expect(200);
+    await buyer.put(`/api/products/${watchId}/review`).send(review).expect(403);
     await buyer.delete(`/api/products/${watchId}/review`).expect(200);
-    expect((await request(app).get("/api/reviews")).body.reviews).toHaveLength(1);
+    expect((await request(app).get("/api/reviews")).body.reviews).toHaveLength(0);
 });
 
 test("refuses wrong reviews", async function () {
@@ -265,7 +269,8 @@ test("refuses wrong reviews", async function () {
     const browser = await createCustomer();
 
     await browser.put(`/api/products/${watchId}/review`).send({ rating: 6, comment: "Very good" }).expect(400);
-    await browser.put(`/api/products/${watchId}/review`).send({ rating: 5, comment: "ok" }).expect(400);
+    await browser.put(`/api/products/${watchId}/review`).send({ rating: 5, comment: "a".repeat(1001) }).expect(400);
+    await browser.put(`/api/products/${watchId}/review`).send({ comment: "No stars" }).expect(400);
     await browser.put("/api/products/nothing/review").send({ rating: 5, comment: "Very good" }).expect(404);
     await request(app).put(`/api/products/${watchId}/review`).send({ rating: 5, comment: "Very good" }).expect(401);
 });

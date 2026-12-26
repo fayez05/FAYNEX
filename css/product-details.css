@@ -666,7 +666,8 @@
     border-radius: 8px;
     font-size: 15px;
     font-family: inherit;
-    resize: vertical;
+    max-height: 260px;
+    resize: none;
 }
 
 .review-form textarea:focus {

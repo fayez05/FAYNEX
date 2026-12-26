@@ -184,7 +184,8 @@
 
 .form-group textarea {
     min-height: 140px;
-    resize: vertical;
+    max-height: 300px;
+    resize: none;
     line-height: 1.7;
 }
 

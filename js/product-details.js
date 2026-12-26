@@ -521,10 +521,14 @@ function renderReviews() {
             day: "2-digit", month: "short", year: "numeric"
         });
 
-        const comment = document.createElement("p");
-        comment.textContent = review.comment;
+        item.append(header, date);
 
-        item.append(header, date, comment);
+        // The comment is optional
+        if (review.comment) {
+            const comment = document.createElement("p");
+            comment.textContent = review.comment;
+            item.appendChild(comment);
+        }
 
         if (currentUser && review.userId === currentUser.id) {
             item.classList.add("my-review");
@@ -535,7 +539,7 @@ function renderReviews() {
 }
 
 
-// Show the form for logged in customers, a message for guests
+// Show the form for customers who bought the product, a message for others
 function renderReviewForm() {
 
     const currentUser = getCurrentUser();
@@ -543,22 +547,30 @@ function renderReviewForm() {
 
     document.getElementById("review-login-note").hidden = Boolean(currentUser);
 
-    // An admin cannot review the products of the store
-    reviewForm.hidden = !currentUser || currentUser.isAdmin === true;
-
-    if (reviewForm.hidden) {
-        return;
-    }
-
     // One review per customer: edit it if it already exists
-    const myReview = getAllReviews().find(function (review) {
+    const myReview = currentUser && getAllReviews().find(function (review) {
         return review.productId === currentProduct.id && review.userId === currentUser.id;
     });
+
+    // An old review can always be deleted
+    const canReview = Boolean(currentUser) && (hasCustomerBoughtProduct(currentUser) || Boolean(myReview));
+
+    reviewForm.hidden = !canReview;
+    document.getElementById("review-buyers-note").hidden =
+        !currentUser || currentUser.isAdmin === true || canReview;
+
+    if (!canReview) {
+        return;
+    }
 
     document.getElementById("review-form-title").textContent = myReview ? "Edit Your Review" : "Write a Review";
     document.getElementById("review-submit-btn").textContent = myReview ? "Update Review" : "Submit Review";
     document.getElementById("review-delete-btn").hidden = !myReview;
-    document.getElementById("review-comment").value = myReview ? myReview.comment : "";
+
+    const commentInput = document.getElementById("review-comment");
+
+    commentInput.value = myReview ? myReview.comment : "";
+    fitTextArea(commentInput);
 
     setReviewRating(myReview ? myReview.rating : 0);
 }
@@ -635,9 +647,8 @@ function initializeReviews() {
             return;
         }
 
-        if (comment.length < 5) {
-            showNotification("Please write at least 5 characters.", "Review Too Short", "error");
-            commentInput.focus();
+        if (!hasCustomerBoughtProduct(currentUser)) {
+            showNotification("Only customers who bought this product can review it.", "Review Not Saved", "error");
             return;
         }
 
@@ -654,7 +665,7 @@ function initializeReviews() {
             userName: `${currentUser.firstName} ${currentUser.lastName}`,
             rating: selectedReviewRating,
             comment,
-            verified: hasCustomerBoughtProduct(currentUser),
+            verified: true,
             date: new Date().toISOString()
         });
 
