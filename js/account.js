@@ -14,6 +14,7 @@
 ============================== */
 
 const accountForm = document.getElementById("profile-edit-form");
+const languageForm = document.getElementById("language-form");
 const emailForm = document.getElementById("email-form");
 const passwordForm = document.getElementById("password-form");
 const deleteAccountForm = document.getElementById("delete-account-form");
@@ -216,6 +217,32 @@ removePictureButton.addEventListener("click", function () {
             : saveDemoAccount({ image: "" });
     }, "Your picture has been removed.", "Picture Removed");
 });
+
+
+/* ==============================
+   MAIN LANGUAGE
+============================== */
+
+if (languageForm && getAccount()) {
+
+    fillLanguageList(languageForm.elements.language, getAccount().language ?? getMainLanguage() ?? pageLanguage);
+
+    connectAccountForm(languageForm, t("account.languageNotSaved"), async function ({ language }) {
+
+        const account = SERVER_DATA
+            ? (await sendToServer("PUT", "account/language", { language })).user
+            : saveDemoAccount({ language });
+
+        if (isAdminAccount) {
+            saveAdminAccount(account);
+        } else {
+            setCurrentUser(account);
+        }
+
+        openInAccountLanguage(account);
+        window.location.reload();
+    });
+}
 
 
 /* ==============================

@@ -93,6 +93,8 @@ model User {
   image        String    @default("")
   passwordHash String
   role         UserRole  @default(Customer)
+  // The main language of the pages and emails: "en" or "ar"
+  language     String    @default("en")
   createdAt    DateTime  @default(now())
   sessions     Session[]
   cart         CartItem[]

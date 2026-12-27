@@ -123,6 +123,7 @@ To open the dashboard on your computer, log in with `admin@example.com` and the 
 | `POST /api/auth/forgot-password` | Sends the email with the link. The answer is the same without an account |
 | `POST /api/auth/reset-password` | Saves the new password, with the token of the link |
 | `GET /api/account`, `PUT /api/account` | The account of the logged in customer |
+| `PUT /api/account/language` | Changes the main language of the account |
 | `PUT /api/account/password` | Changes the password |
 | `PUT /api/account/email` | Changes the email, with the current password |
 | `PUT /api/account/image`, `DELETE /api/account/image` | The picture of the account |
@@ -207,6 +208,8 @@ FAYNEX/
 │   ├── colors.css     Brand colors
 │   └── base.css       Shared store styles
 ├── js/                One file per page, plus shared code
+│   ├── i18n.js        The language and direction of the page
+│   ├── locales/       The texts, with one file for each language
 │   ├── main.js        Cart, wishlist, accounts, and currency
 │   ├── account.js     Account forms for customers and the admin
 │   ├── products.js    Products, reviews, and stock

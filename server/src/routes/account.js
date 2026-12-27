@@ -9,7 +9,7 @@ import { endOtherSessions, endSession, requireCustomer, requireUser, startSessio
 import {
     changeEmail, changeEmailSchema, changePassword, changePasswordSchema, changePicture,
     checkLogin, createUser, deleteAccount, deleteAccountSchema, formatUser,
-    loginSchema, profileSchema, registerSchema, updateUser
+    languageSchema, loginSchema, profileSchema, registerSchema, updateUser
 } from "../users.js";
 
 export const accountRouter = Router();
@@ -64,6 +64,12 @@ accountRouter.get("/account", requireUser, function (req, res) {
 
 accountRouter.put("/account", requireUser, async function (req, res) {
     const user = await updateUser(req.user.id, validate(profileSchema, req.body));
+
+    res.json({ user: formatUser(user) });
+});
+
+accountRouter.put("/account/language", requireUser, async function (req, res) {
+    const user = await updateUser(req.user.id, validate(languageSchema, req.body));
 
     res.json({ user: formatUser(user) });
 });

@@ -209,7 +209,7 @@
 
 .orders-table th{
 
-    text-align:left;
+    text-align:start;
 
     padding:15px;
 
@@ -522,7 +522,7 @@
 
     .dashboard-content{
 
-        margin-left:0;
+        margin-inline-start:0;
 
         padding:20px;
 

@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Create a FAYNEX account to place orders, track them, and save your favorite products.">
 
-    <title>FAYNEX | Register</title>
+    <title data-i18n="register.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -22,6 +22,11 @@
 
     <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- Languages -->
+    <script src="../js/locales/en.js"></script>
+    <script src="../js/locales/ar.js"></script>
+    <script src="../js/i18n.js"></script>
 
     <!-- Shared Navbar & Footer -->
     <script src="../js/components.js"></script>
@@ -50,14 +55,10 @@
     <div class="register-box">
 
 
-        <h1>Create Account</h1>
+        <h1 data-i18n="register.createAccount"></h1>
 
 
-        <p>
-
-            Join FAYNEX and start shopping today.
-
-        </p>
+        <p data-i18n="register.joinFaynexAndStartShopping"></p>
 
 
 
@@ -66,10 +67,10 @@
 
             <div class="input-group">
 
-                <label for="register-first-name">First Name</label>
+                <label for="register-first-name" data-i18n="common.firstName"></label>
 
                 <input type="text" id="register-first-name" name="firstName"
-                    placeholder="Enter your first name"
+                    data-i18n-placeholder="register.enterYourFirstName"
                     autocomplete="given-name" required>
 
             </div>
@@ -77,10 +78,10 @@
 
             <div class="input-group">
 
-                <label for="register-last-name">Last Name</label>
+                <label for="register-last-name" data-i18n="common.lastName"></label>
 
                 <input type="text" id="register-last-name" name="lastName"
-                    placeholder="Enter your last name"
+                    data-i18n-placeholder="register.enterYourLastName"
                     autocomplete="family-name" required>
 
             </div>
@@ -88,10 +89,10 @@
 
             <div class="input-group">
 
-                <label for="register-email">Email</label>
+                <label for="register-email" data-i18n="common.email"></label>
 
                 <input type="email" id="register-email" name="email"
-                    placeholder="Enter your email"
+                    data-i18n-placeholder="common.enterYourEmail"
                     autocomplete="email" required>
 
             </div>
@@ -99,12 +100,12 @@
 
             <div class="input-group">
 
-                <label for="register-phone">Phone Number</label>
+                <label for="register-phone" data-i18n="common.phoneNumber"></label>
 
                 <input type="tel" id="register-phone" name="phone"
-                    placeholder="Enter your phone number (e.g. 0791234567)"
+                    data-i18n-placeholder="register.enterYourPhoneNumberE"
                     pattern="(07[789])[0-9]{7}|\+9627[789][0-9]{7}"
-                    title="Enter a valid Jordanian phone number, e.g. 079******* or +96279*******"
+                    data-i18n-title="common.enterAValidJordanianPhone"
                     autocomplete="tel" required>
 
             </div>
@@ -112,10 +113,10 @@
 
             <div class="input-group">
 
-                <label for="register-password">Password</label>
+                <label for="register-password" data-i18n="common.password"></label>
 
                 <input type="password" id="register-password" name="password"
-                    placeholder="Enter your password"
+                    data-i18n-placeholder="common.enterYourPassword"
                     autocomplete="new-password" minlength="8" required>
 
             </div>
@@ -123,20 +124,26 @@
 
             <div class="input-group">
 
-                <label for="register-confirm-password">Confirm Password</label>
+                <label for="register-confirm-password" data-i18n="common.confirmPassword"></label>
 
                 <input type="password" id="register-confirm-password" name="confirmPassword"
-                    placeholder="Confirm your password"
+                    data-i18n-placeholder="register.confirmYourPassword"
                     autocomplete="new-password" minlength="8" required>
 
             </div>
 
 
-            <button type="submit">
+            <div class="input-group">
 
-                Create Account
+                <label for="register-language" data-i18n="common.mainLanguage"></label>
 
-            </button>
+                <!-- Filled by register.js -->
+                <select id="register-language" name="language"></select>
+
+            </div>
+
+
+            <button type="submit" data-i18n="register.createAccount"></button>
 
 
         </form>
@@ -145,9 +152,9 @@
 
         <p class="login-link">
 
-            Already have an account?
+            <span data-i18n="register.alreadyHaveAnAccount"></span>
 
-            <a href="login.html">Login</a>
+            <a href="login.html" data-i18n="common.login"></a>
 
         </p>
 
