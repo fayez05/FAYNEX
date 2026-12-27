@@ -23,6 +23,7 @@ The store works in two ways:
 
 - Search in Arabic and English, sorting, pagination, and filters by category, price, options, and specifications
 - Product pages with colors and options, where every combination has its own price and stock, a table of specifications, and related products
+- 54 products in six categories. The pictures of the new ones are drawings made for this project
 - Models of the same product, such as iPhone 17, Pro, and Pro Max, chosen from the product page or before adding to the cart
 - Stars and reviews from customers who bought the product
 - Every price includes the 16% tax, and the order shows how much of it is tax
@@ -223,6 +224,7 @@ FAYNEX/
 │   ├── locales/       The texts, with one file for each language
 │   ├── main.js        Cart, wishlist, accounts, and currency
 │   ├── account.js     Account forms for customers and the admin
+│   ├── default-products.js  The first products, in both languages
 │   ├── products.js    Products, reviews, and stock
 │   ├── components.js  Navbar and footer
 │   └── admin.js       Shared dashboard code

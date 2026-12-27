@@ -1,5 +1,6 @@
 import request from "supertest";
 import { beforeEach, expect, test } from "vitest";
+import { defaultProducts } from "../prisma/default-data.js";
 import { app } from "../src/app.js";
 import { db } from "../src/db.js";
 import { resetDatabase } from "./reset-database.js";
@@ -13,7 +14,7 @@ test("sends the products in the store order", async function () {
 
     const { body } = await request(app).get("/api/products").expect(200);
 
-    expect(body.products).toHaveLength(8);
+    expect(body.products).toHaveLength(defaultProducts.length);
     expect(body.products[0]).toMatchObject({
         id: "iphone-17-pro-max",
         categoryName: "Smartphones",

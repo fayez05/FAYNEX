@@ -1,5 +1,6 @@
 import request from "supertest";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { defaultProducts } from "../prisma/default-data.js";
 import { app } from "../src/app.js";
 import { db } from "../src/db.js";
 import { clearPublicData } from "../src/public-data.js";
@@ -43,7 +44,7 @@ test("many visitors read the products once", async function () {
     const pages = await Promise.all(Array.from({ length: 20 }, () => getPageData()));
 
     expect(readProducts).toHaveBeenCalledTimes(1);
-    expect(pages.every(page => page.products.length === 8 && page.user === null)).toBe(true);
+    expect(pages.every(page => page.products.length === defaultProducts.length && page.user === null)).toBe(true);
 });
 
 test("a change in the dashboard shows at once", async function () {
@@ -105,5 +106,5 @@ test("a database error is not kept", async function () {
     vi.spyOn(db.product, "findMany").mockRejectedValueOnce(new Error("No connection"));
 
     expect((await getPageData()).isUnavailable).toBe(true);
-    expect((await getPageData()).products).toHaveLength(8);
+    expect((await getPageData()).products).toHaveLength(defaultProducts.length);
 });

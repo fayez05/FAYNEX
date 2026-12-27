@@ -1,5 +1,6 @@
 import request from "supertest";
 import { beforeEach, expect, test } from "vitest";
+import { defaultProducts } from "../prisma/default-data.js";
 import { app } from "../src/app.js";
 import { db } from "../src/db.js";
 import { createFirstAdmin } from "../src/users.js";
@@ -173,7 +174,7 @@ test("refuses wrong products", async function () {
         await admin.post("/api/admin/products").send({ ...optionsForm, ...change }).expect(400);
     }
 
-    expect(await db.product.count()).toBe(8);
+    expect(await db.product.count()).toBe(defaultProducts.length);
 });
 
 test("every combination of the options has its own price, cost, and stock", async function () {

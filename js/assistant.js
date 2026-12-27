@@ -128,7 +128,7 @@ function addAssistantProducts(ids) {
    3. READY QUESTIONS
 ============================== */
 
-const ASSISTANT_BUDGETS = [500, 1000, 1500, 2000];
+const ASSISTANT_BUDGETS = [100, 250, 500, 1000, 1500, 2000];
 
 function answerReadyQuestion(categoryId, budget) {
 

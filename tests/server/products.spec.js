@@ -13,7 +13,7 @@ test("the pages show the products of the database", async function ({ page }) {
     await expect(page.locator(".product-card").first()).toContainText("iPhone 17 Pro Max");
 
     await page.goto("/pages/shop.html");
-    await expect(page.locator(".product-card")).toHaveCount(8);
+    await expect(page.locator(".product-card")).toHaveCount(54);
 
     const card = page.locator(".product-card").filter({ hasText: "Apple Watch From Database" });
 
@@ -32,7 +32,7 @@ test("the shop hides hidden products and stops sold out ones", async function ({
 
     await page.goto("/pages/shop.html");
 
-    await expect(page.locator(".product-card")).toHaveCount(7);
+    await expect(page.locator(".product-card").filter({ hasText: "PlayStation 6" })).toHaveCount(0);
     await expect(page.locator(".product-card").filter({ hasText: "Samsung OLED TV" })
         .locator(".cart-btn")).toHaveText("Out of Stock");
 });

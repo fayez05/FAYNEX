@@ -126,14 +126,14 @@ test("the ready questions suggest what fits the budget", async function ({ page 
         await page.getByRole("button", { name: "Show suggestions" }).click();
     }
 
-    // The price with tax: 810.84 and 1,274.84
-    await ask("Smartphones", "Up to 1,000 JOD");
-    await expect(names).toHaveText(["Samsung Galaxy S26"]);
+    // 219 and 369 before the tax, and nothing above the budget
+    await ask("Smartphones", "Up to 500 JOD");
+    await expect(names).toHaveText(["Samsung Galaxy A56", "Redmi Note 14 Pro 5G"]);
 
-    // The laptop costs more, so it says that it is only the closest
-    await ask("Laptops", "Up to 1,000 JOD");
+    // The cheapest television costs 300.44, so it says that it is only the closest
+    await ask("TVs", "Up to 250 JOD");
     await expect(page.locator(".assistant-message").last()).toContainText("Nothing fits this budget");
-    await expect(names.last()).toHaveText("MacBook Pro M5");
+    await expect(names.last()).toHaveText("Samsung Crystal UHD TV");
 
     // The chat needs the server and a login
     await expect(page.locator(".assistant-window textarea")).toHaveCount(0);
@@ -148,7 +148,7 @@ test("the ready questions suggest what fits the budget", async function ({ page 
 
     await page.locator(".assistant-button").click();
     await names.last().click();
-    await expect(page.locator(".product-right h1")).toHaveText("MacBook Pro M5");
+    await expect(page.locator(".product-right h1")).toHaveText("Samsung Crystal UHD TV");
 });
 
 test("the shop searches, filters, and sorts products", async function ({ page }) {
@@ -162,8 +162,8 @@ test("the shop searches, filters, and sorts products", async function ({ page })
 
     /* Search */
 
-    await page.locator("#product-search").fill("samsung");
-    await expect(names).toHaveText(["Samsung Galaxy S26", "Samsung OLED TV"]);
+    await page.locator("#product-search").fill("sony");
+    await expect(names).toHaveText(["Sony WH-1000XM6", "Sony BRAVIA 8"]);
 
     await page.locator("#product-search").fill("nothing like this");
     await expect(products).toHaveCount(0);
@@ -177,21 +177,21 @@ test("the shop searches, filters, and sorts products", async function ({ page })
 
     await page.locator("#category-filter").selectOption("gaming");
     await page.locator("#sort-products").selectOption("price-low");
-    await expect(names).toHaveText(["PlayStation 6", "ASUS ROG Strix"]);
+    await expect(names.first()).toHaveText("DualSense Controller");
 
     await page.locator("#sort-products").selectOption("price-high");
-    await expect(names).toHaveText(["ASUS ROG Strix", "PlayStation 6"]);
+    await expect(names.first()).toHaveText("ASUS ROG Strix");
 
 
     /* Pages */
 
     await page.locator("#category-filter").selectOption("all");
     await page.locator("#products-per-page").selectOption("4");
-    await expect(names.first()).toHaveText("MacBook Pro M5");
+    await expect(names.first()).toHaveText("Lenovo ThinkPad X1 Carbon");
     await expect(products).toHaveCount(4);
 
     await page.locator("#next-page").click();
-    await expect(names.last()).toHaveText("Sony WH-1000XM6");
+    await expect(names.last()).toHaveText("MacBook Air 15 M5");
     await expect(products).toHaveCount(4);
 });
 
@@ -209,9 +209,9 @@ test("the shop filters by price, options, and specifications", async function ({
 
     /* Price With Tax */
 
-    await expect(page.locator("#price-min")).toHaveAttribute("placeholder", "346");
-    await page.locator("#price-max").fill("700");
-    await expect(names).toHaveText(["Sony WH-1000XM6", "PlayStation 6"]);
+    await expect(page.locator("#price-min")).toHaveAttribute("placeholder", "45");
+    await page.locator("#price-max").fill("90");
+    await expect(names).toHaveText(["Keychron K2 Keyboard", "Anker Power Bank 20,000", "DualSense Controller"]);
     await expect(count).toHaveText("1");
     await page.locator("#price-max").fill("");
     await expect(count).toBeHidden();
@@ -222,21 +222,20 @@ test("the shop filters by price, options, and specifications", async function ({
 
     await expect(groups).toHaveCount(0);
     await page.locator("#category-filter").selectOption("smartphones");
-    await expect(groups).toHaveText(["Color", "Storage", "Processor", "Screen", "Camera", "Battery"]);
-    await expect(page.getByRole("group", { name: "Storage" }).locator("label")).toHaveText(["256GB", "512GB", "1TB"]);
+    await expect(groups).toHaveText(["Color", "Storage", "Processor", "Memory", "Screen", "Camera", "Battery"]);
+    await expect(page.getByRole("group", { name: "Storage" }).locator("label")).toHaveText(["128GB", "256GB", "512GB", "1TB"]);
 
     // The card shows the price of 1TB
     await page.getByLabel("1TB").check();
-    await expect(names).toHaveText(["iPhone 17 Pro Max"]);
-    await expect(products.locator(".price")).toHaveText("1,738.84 JOD");
-    await expect(products.locator(".old-price")).toHaveText("");
+    await expect(names).toHaveText(["iPhone 17 Pro Max", "iPhone Air", "iPhone 17 Pro", "Samsung Galaxy S26 Ultra"]);
+    await expect(products.first().locator(".price")).toHaveText("1,738.84 JOD");
+    await expect(products.first().locator(".old-price")).toHaveText("");
 
     // 512GB or 1TB, and the price is for the same option
     await page.getByLabel("512GB").check();
-    await expect(products).toHaveCount(2);
-    await page.locator("#price-max").fill("1000");
-    await expect(names).toHaveText(["Samsung Galaxy S26"]);
-    await expect(products.locator(".price")).toHaveText("915.24 JOD");
+    await page.locator("#price-max").fill("920");
+    await expect(names).toHaveText(["Samsung Galaxy S26", "iPhone 17e", "Xiaomi 15T Pro", "Redmi Note 14 Pro 5G"]);
+    await expect(products.first().locator(".price")).toHaveText("915.24 JOD");
 
     await page.getByLabel("Apple A19 Pro").check();
     await expect(page.locator("#no-products")).toBeVisible();
@@ -249,7 +248,7 @@ test("the shop filters by price, options, and specifications", async function ({
     await expect(products).toHaveCount(8);
     await expect(count).toBeHidden();
     await expect(page.locator("#price-max")).toHaveValue("");
-    await expect(products.filter({ hasText: "iPhone" }).locator(".price")).toHaveText("1,274.84 JOD");
+    await expect(products.filter({ hasText: "iPhone 17 Pro Max" }).locator(".price")).toHaveText("1,274.84 JOD");
 });
 
 
@@ -257,8 +256,25 @@ test("a category link opens the shop with its products", async function ({ page 
 
     await page.goto("/pages/shop.html?category=laptops");
 
-    await expect(page.locator(".products-container .product-card:visible h3"))
-        .toHaveText(["MacBook Pro M5"]);
+    const names = page.locator(".products-container .product-card:visible h3");
+
+    await expect(names.first()).toHaveText("MacBook Pro M5");
+    await expect(names.filter({ hasText: "iPhone" })).toHaveCount(0);
+});
+
+
+/* ==================== Models ==================== */
+
+test("the customer goes from one iPhone model to another", async function ({ page }) {
+
+    await page.goto("/pages/product-details.html?id=iphone-17");
+
+    const models = page.locator("#models a");
+
+    await expect(models).toHaveText(["iPhone 17e", "iPhone 17", "Air", "Pro", "Pro Max"]);
+    await models.filter({ hasText: "Pro Max" }).click();
+    await expect(page.locator(".product-right h1")).toHaveText("iPhone 17 Pro Max");
+    await expect(models.last()).toHaveAttribute("aria-current", "true");
 });
 
 
