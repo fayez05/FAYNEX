@@ -37,3 +37,36 @@
     --navy-light: #003060;
 
 }
+
+
+/* ==================================================
+   DIRECTION OF THE LANGUAGE
+   The styles use start and end instead of left and
+   right. These are for what CSS cannot turn alone.
+================================================== */
+
+:root {
+    --direction: 1;
+}
+
+:root[dir="rtl"] {
+    --direction: -1;
+}
+
+[dir="rtl"] :is(.fa-arrow-right, .fa-angle-left, .fa-angle-right) {
+    transform: scaleX(-1);
+}
+
+/* Phone numbers are written from the left, but their hints are Arabic */
+[dir="rtl"] input[type="tel"] {
+    text-align: right;
+}
+
+[dir="rtl"] input[type="tel"]:placeholder-shown {
+    direction: rtl;
+}
+
+/* The space between the letters breaks Arabic words */
+[dir="rtl"] body * {
+    letter-spacing: 0 !important;
+}

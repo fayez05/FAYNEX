@@ -440,7 +440,7 @@ body.order-modal-open {
 
 .order-price-row span:last-child {
     color: #111827;
-    text-align: right;
+    text-align: end;
 }
 
 .order-price-row .order-discount {

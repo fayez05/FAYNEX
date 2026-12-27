@@ -146,6 +146,7 @@ if (loginForm) {
                     });
 
                     setCurrentUser(user);
+                    openInAccountLanguage(user);
 
                     // A problem with the cart must not stop the login.
                     // An admin has no cart.
@@ -194,6 +195,7 @@ if (loginForm) {
         /* Save Logged In User */
 
         setCurrentUser(user);
+        openInAccountLanguage(user);
 
 
         /* Go to Checkout or Home Page */

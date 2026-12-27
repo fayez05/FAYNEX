@@ -28,11 +28,11 @@ const COMPONENTS_ROOT = document.currentScript
 ============================== */
 
 const SITE_LINKS = [
-    { text: "Home", href: "index.html" },
-    { text: "Shop", href: "pages/shop.html" },
-    { text: "Categories", href: "pages/categories-customers.html" },
-    { text: "About", href: "pages/about.html" },
-    { text: "Contact", href: "pages/contact.html" }
+    { text: "nav.home", href: "index.html" },
+    { text: "nav.shop", href: "pages/shop.html" },
+    { text: "nav.categories", href: "pages/categories-customers.html" },
+    { text: "nav.about", href: "pages/about.html" },
+    { text: "nav.contact", href: "pages/contact.html" }
 ];
 
 // Is this link the open page? The address of Home can end without index.html
@@ -47,7 +47,7 @@ function createSiteLinks() {
     return SITE_LINKS.map(function (link) {
         const current = isOpenPage(link) ? ' aria-current="page"' : "";
 
-        return `<li><a href="${COMPONENTS_ROOT}${link.href}"${current}>${link.text}</a></li>`;
+        return `<li><a href="${COMPONENTS_ROOT}${link.href}"${current}>${t(link.text)}</a></li>`;
     }).join("");
 }
 
@@ -66,7 +66,7 @@ class SiteNavbar extends HTMLElement {
                 <!-- Logo -->
                 <div class="logo">
                     <a href="${COMPONENTS_ROOT}index.html">
-                        <img src="${COMPONENTS_ROOT}images/FAYNEX-logo.png" alt="FAYNEX Logo">
+                        <img src="${COMPONENTS_ROOT}images/FAYNEX-logo.png" alt="${t("nav.logo")}">
                     </a>
                 </div>
 
@@ -80,11 +80,14 @@ class SiteNavbar extends HTMLElement {
                 <!-- Icons -->
                 <div class="nav-icons">
 
+                    <!-- Language -->
+                    ${createLanguageButton()}
+
                     <!-- Search -->
                     <div class="search-container">
 
                         <button class="search-toggle" type="button"
-                            aria-label="Open search" aria-expanded="false">
+                            aria-label="${t("nav.openSearch")}" aria-expanded="false">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </button>
 
@@ -94,12 +97,12 @@ class SiteNavbar extends HTMLElement {
                             <input
                                 type="search"
                                 name="search"
-                                placeholder="Search products..."
-                                aria-label="Search products"
+                                placeholder="${t("nav.searchHint")}"
+                                aria-label="${t("nav.searchProducts")}"
                                 autocomplete="off"
                             >
 
-                            <button type="submit" aria-label="Submit search">
+                            <button type="submit" aria-label="${t("nav.submitSearch")}">
                                 <i class="fa-solid fa-arrow-right"></i>
                             </button>
 
@@ -109,7 +112,7 @@ class SiteNavbar extends HTMLElement {
 
 
                     <!-- Cart -->
-                    <a href="${COMPONENTS_ROOT}pages/cart.html" class="cart-icon" aria-label="Shopping Cart">
+                    <a href="${COMPONENTS_ROOT}pages/cart.html" class="cart-icon" aria-label="${t("nav.cart")}">
 
                         <i class="fa-solid fa-cart-shopping"></i>
 
@@ -119,7 +122,7 @@ class SiteNavbar extends HTMLElement {
 
 
                     <!-- Profile (main.js opens Profile when logged in) -->
-                    <a href="${COMPONENTS_ROOT}pages/login.html" aria-label="My Account">
+                    <a href="${COMPONENTS_ROOT}pages/login.html" class="account-link" aria-label="${t("nav.account")}">
                         <i class="fa-solid fa-user"></i>
                     </a>
 
@@ -128,7 +131,7 @@ class SiteNavbar extends HTMLElement {
 
                 <!-- Mobile Menu Button -->
                 <button class="menu-toggle" type="button"
-                    aria-label="Toggle navigation" aria-expanded="false">
+                    aria-label="${t("nav.toggleMenu")}" aria-expanded="false">
 
                     <i class="fa-solid fa-bars"></i>
 
@@ -162,12 +165,9 @@ class SiteFooter extends HTMLElement {
                     <!-- Logo & About -->
                     <div class="footer-box">
 
-                        <h2>FAYNEX</h2>
+                        <h2>${t("common.storeName")}</h2>
 
-                        <p>
-                            Your trusted store for the latest
-                            electronics and smart devices.
-                        </p>
+                        <p>${t("footer.about")}</p>
 
                     </div>
 
@@ -175,7 +175,7 @@ class SiteFooter extends HTMLElement {
                     <!-- Quick Links -->
                     <div class="footer-box">
 
-                        <h3>Quick Links</h3>
+                        <h3>${t("footer.quickLinks")}</h3>
 
                         <ul>
                             ${createSiteLinks()}
@@ -187,13 +187,13 @@ class SiteFooter extends HTMLElement {
                     <!-- Contact -->
                     <div class="footer-box">
 
-                        <h3>Contact Us</h3>
+                        <h3>${t("footer.contactUs")}</h3>
 
-                        <p>Email: info@faynex.com</p>
+                        <p>${t("common.email")}: <bdi data-store-setting="storeEmail"></bdi></p>
 
-                        <p>Phone: +962 7XX XXX XXX</p>
+                        <p>${t("common.phone")}: <bdi dir="ltr" data-store-setting="storePhone"></bdi></p>
 
-                        <p>Amman, Jordan</p>
+                        <p data-store-setting="storeAddress"></p>
 
                     </div>
 
@@ -202,7 +202,7 @@ class SiteFooter extends HTMLElement {
 
                 <div class="footer-bottom">
 
-                    <p>© 2026 FAYNEX. All Rights Reserved.</p>
+                    <p>${t("footer.rights")}</p>
 
                 </div>
 

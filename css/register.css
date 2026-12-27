@@ -74,6 +74,23 @@
 }
 
 
+.input-group select{
+
+    width: 100%;
+
+    padding: 14px;
+
+    background-color: white;
+
+    border: 1px solid #CBD5E1;
+
+    border-radius: 8px;
+
+    font-size: 16px;
+
+}
+
+
 .input-group input{
 
     width: 100%;

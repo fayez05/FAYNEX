@@ -9,7 +9,7 @@
     <meta name="description" content="FAYNEX is an online electronics store in Jordan. Shop smartphones, laptops, watches, headphones, gaming consoles, and TVs.">
 
     <!-- Website Title -->
-    <title>FAYNEX | Electronics Store</title>
+    <title data-i18n="home.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="images/favicon.png">
@@ -21,6 +21,11 @@
     <!-- Font Awesome -->
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- Languages -->
+    <script src="js/locales/en.js"></script>
+    <script src="js/locales/ar.js"></script>
+    <script src="js/i18n.js"></script>
 
     <!-- Shared Navbar & Footer -->
     <script src="js/components.js"></script>
@@ -40,25 +45,18 @@
         <!-- Hero Content -->
         <div class="hero-content">
 
-            <h1>
-                Latest Technology For Your Smart Life
-            </h1>
+            <h1 data-i18n="home.latestTechnologyForYourSmart"></h1>
 
-            <p>
-                Discover premium electronics and smart devices
-                designed to make your life easier.
-            </p>
+            <p data-i18n="home.discoverPremiumElectronicsAndSmart"></p>
 
-            <a href="pages/shop.html" class="hero-btn">
-                Shop Now
-            </a>
+            <a href="pages/shop.html" class="hero-btn" data-i18n="home.shopNow"></a>
 
         </div>
 
         <!-- Hero Image -->
         <div class="hero-image">
 
-            <img src="images/hero.webp" alt="Electronics">
+            <img src="images/hero.webp" data-i18n-alt="home.electronics">
 
         </div>
 
@@ -69,7 +67,7 @@
 
     <section class="categories">
 
-        <h2>Shop By Category</h2>
+        <h2 data-i18n="home.shopByCategory"></h2>
 
         <!-- Cards are added by products.js -->
         <div class="category-container" data-store-categories="small"
@@ -82,7 +80,7 @@
 
     <section class="featured-products">
 
-    <h2>Featured Products</h2>
+    <h2 data-i18n="home.featuredProducts"></h2>
 
     <!-- Cards are rebuilt by js/products.js from the products store -->
     <div class="products-container" data-store-products data-limit="8"
@@ -99,32 +97,23 @@
 
     <div class="offer-content">
 
-        <h2>
-            Special Offers
-        </h2>
+        <h2 data-i18n="home.specialOffers"></h2>
 
 
-        <h3>
-            Up To <span id="biggest-offer"></span>% OFF On Latest Electronics
-        </h3>
+        <h3 id="biggest-offer"></h3>
 
 
-        <p>
-            Discover amazing deals on smartphones,
-            laptops, gaming devices and smart accessories.
-        </p>
+        <p data-i18n="home.discoverAmazingDealsOnSmartphones"></p>
 
 
-        <a href="pages/shop.html" class="offer-btn">
-            Shop Offers
-        </a>
+        <a href="pages/shop.html" class="offer-btn" data-i18n="home.shopOffers"></a>
 
     </div>
 
 
     <div class="offer-image">
 
-        <img src="images/offer.webp" alt="Special Offers">
+        <img src="images/offer.webp" data-i18n-alt="home.specialOffers">
 
     </div>
 
@@ -135,9 +124,7 @@
 
 <section class="why-choose">
 
-    <h2>
-        Why Choose FAYNEX?
-    </h2>
+    <h2 data-i18n="home.whyChooseFaynex"></h2>
 
 
     <div class="features-container">
@@ -147,13 +134,9 @@
 
             <i class="fa-solid fa-truck"></i>
 
-            <h3>
-                Fast Delivery
-            </h3>
+            <h3 data-i18n="home.fastDelivery"></h3>
 
-            <p>
-                Quick and reliable delivery to your doorstep.
-            </p>
+            <p data-i18n="home.quickAndReliableDeliveryTo"></p>
 
         </div>
 
@@ -163,13 +146,9 @@
 
             <i class="fa-solid fa-lock"></i>
 
-            <h3>
-                Secure Payment
-            </h3>
+            <h3 data-i18n="home.securePayment"></h3>
 
-            <p>
-                Safe and protected payment methods.
-            </p>
+            <p data-i18n="home.safeAndProtectedPaymentMethods"></p>
 
         </div>
 
@@ -179,13 +158,9 @@
 
             <i class="fa-solid fa-star"></i>
 
-            <h3>
-                Quality Products
-            </h3>
+            <h3 data-i18n="home.qualityProducts"></h3>
 
-            <p>
-                Premium electronics from trusted brands.
-            </p>
+            <p data-i18n="home.premiumElectronicsFromTrustedBrands"></p>
 
         </div>
 
@@ -195,13 +170,9 @@
 
             <i class="fa-solid fa-headset"></i>
 
-            <h3>
-                24/7 Support
-            </h3>
+            <h3 data-i18n="home.247Support"></h3>
 
-            <p>
-                Our team is always ready to help you.
-            </p>
+            <p data-i18n="home.ourTeamIsAlwaysReady"></p>
 
         </div>
 
@@ -219,14 +190,10 @@
     <div class="newsletter-content">
 
 
-        <h2>
-            Subscribe To Our Newsletter
-        </h2>
+        <h2 data-i18n="home.subscribeToOurNewsletter"></h2>
 
 
-        <p>
-            Get the latest updates, new products and special offers.
-        </p>
+        <p data-i18n="home.getTheLatestUpdatesNew"></p>
 
         
         <div class="newsletter-form">
@@ -234,13 +201,11 @@
             <input
                 type="email"
                 id="newsletter-email"
-                placeholder="Enter your email"
-                aria-label="Email address"
+                data-i18n-placeholder="common.enterYourEmail"
+                data-i18n-aria-label="home.emailAddress"
                 required>
 
-            <button type="button" id="newsletter-subscribe">
-                Subscribe
-            </button>
+            <button type="button" id="newsletter-subscribe" data-i18n="home.subscribe"></button>
 
         </div>
 

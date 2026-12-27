@@ -38,6 +38,33 @@ test("a customer registers on one device and logs in from another", async functi
 });
 
 
+/* ==================== Language on Another Device ==================== */
+
+test("a new main language opens on the other device too", async function ({ page, browser }) {
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+
+    const phone = await openNewDevice(browser);
+
+    await phone.goto(new URL("/pages/login.html", page.url()).href);
+    await phone.locator("#login-email").fill(customer.email);
+    await phone.locator("#login-password").fill(customer.password);
+    await phone.locator("#login-form button[type=submit]").click();
+    await expect(phone).toHaveURL(/index\.html/);
+    await expect(phone.locator("html")).toHaveAttribute("lang", "en");
+
+    await page.goto("/pages/profile.html#settings");
+    await page.locator("#language-form select").selectOption("ar");
+    await page.locator("#language-form button").click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+
+    await phone.reload();
+    await expect(phone.locator("html")).toHaveAttribute("lang", "ar");
+    await phone.context().close();
+});
+
+
 /* ==================== Used Email ==================== */
 
 test("an email has only one account", async function ({ page, database }) {

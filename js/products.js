@@ -597,7 +597,7 @@ function getFirstVariant(product) {
 // The options of a cart or order product: ["Color: Black", "Storage: 256GB"]
 function getOptionLines(item) {
 
-    const lines = item.color ? [`Color: ${item.color}`] : [];
+    const lines = item.color ? [`${t("product.color")}: ${item.color}`] : [];
 
     if (item.option) {
 
@@ -607,7 +607,7 @@ function getOptionLines(item) {
         // The product of an old order can be deleted or changed
         lines.push(...(names.length === values.length
             ? values.map((value, index) => `${names[index]}: ${value}`)
-            : [`Options: ${item.option}`]));
+            : [`${t("product.options")}: ${item.option}`]));
     }
 
     return lines;
@@ -687,8 +687,8 @@ function renderRatingSummary(element, productId) {
 
     const count = document.createElement("span");
     count.textContent = summary.count
-        ? ` ${summary.average} (${summary.count} ${summary.count === 1 ? "Review" : "Reviews"})`
-        : " No reviews yet";
+        ? ` ${summary.average} (${t("product.reviewsCount", { count: summary.count })})`
+        : ` ${t("product.noReviews")}`;
 
     element.append(stars, count);
 }
@@ -725,7 +725,7 @@ function isLowStock({ stock }) {
 
 // Text for customers, or "" when there is enough
 function getLowStockText(item) {
-    return isLowStock(item) && item.stock > 0 ? `Only ${item.stock} left` : "";
+    return isLowStock(item) && item.stock > 0 ? t("product.itemsLeft", { count: item.stock }) : "";
 }
 
 // direction: -1 = take from stock, +1 = give back
@@ -774,7 +774,7 @@ function getStockProblems(cartItems) {
         const product = products.find(p => p.id === item.id || p.name === item.name);
         const variant = product && findVariant(product, item);
         const variantText = getVariantText(item);
-        const name = (item.name || "A product") + (variantText ? ` (${variantText})` : "");
+        const name = (item.name || t("product.aProduct")) + (variantText ? ` (${variantText})` : "");
 
         // Deleted or hidden by the admin: can't be bought anymore
         if (!variant || product.status === "Hidden") {
@@ -842,7 +842,7 @@ function createProductCard(product, detailsPath, imagesPath) {
     if (hasOffer(product)) {
         const badge = document.createElement("span");
         badge.className = "offer-badge";
-        badge.textContent = `-${product.discount}%`;
+        badge.textContent = t("product.discountBadge", { percent: product.discount });
         imageBox.appendChild(badge);
     }
 
@@ -877,7 +877,7 @@ function createProductCard(product, detailsPath, imagesPath) {
 
     const cartButton = document.createElement("button");
     cartButton.className = "cart-btn";
-    cartButton.textContent = isOutOfStock ? "Out of Stock" : "Add to Cart";
+    cartButton.textContent = t(isOutOfStock ? "product.outOfStock" : "product.addToCart");
     cartButton.disabled = isOutOfStock;
 
     const favoriteButton = document.createElement("button");
@@ -970,7 +970,7 @@ function createBigCategoryCard(category, shopPath, imagesPath) {
     description.textContent = category.description;
 
     const link = createCategoryLink(category, shopPath, "explore-btn");
-    link.innerHTML = 'Explore Category <i class="fa-solid fa-arrow-right"></i>';
+    link.innerHTML = `${t("categoriesPage.explore")} <i class="fa-solid fa-arrow-right"></i>`;
 
     info.append(name, description, link);
     card.append(imageBox, info);
@@ -1004,7 +1004,7 @@ function renderSpecialOffers() {
     const biggestOffer = Math.max(0, ...getVisibleProducts().filter(hasOffer).map(product => product.discount));
 
     document.querySelectorAll(".special-offers").forEach(function (section) {
-        section.querySelector("#biggest-offer").textContent = biggestOffer;
+        section.querySelector("#biggest-offer").textContent = t("home.biggestOffer", { percent: biggestOffer });
         section.hidden = biggestOffer === 0;
     });
 }

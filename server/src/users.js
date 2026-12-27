@@ -32,7 +32,15 @@ export const profileSchema = z.object({
     phone: phoneRule
 });
 
-export const registerSchema = profileSchema.extend({ email: emailRule, password: passwordRule });
+const languageRule = z.enum(["en", "ar"], "Please choose a language.");
+
+export const languageSchema = z.object({ language: languageRule });
+
+export const registerSchema = profileSchema.extend({
+    email: emailRule,
+    password: passwordRule,
+    language: languageRule.default("en")
+});
 
 export const loginSchema = z.object({
     email: z.string("Please enter your email.").trim().toLowerCase(),
@@ -67,6 +75,7 @@ export function formatUser(user) {
         email: user.email,
         phone: user.phone,
         image: user.image,
+        language: user.language,
         isAdmin: user.role === "Admin",
         createdAt: user.createdAt
     };

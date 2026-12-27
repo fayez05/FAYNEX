@@ -11,6 +11,9 @@ const registerEmail = document.getElementById("register-email");
 const registerPhone = document.getElementById("register-phone");
 const registerPassword = document.getElementById("register-password");
 const registerConfirmPassword = document.getElementById("register-confirm-password");
+const registerLanguage = document.getElementById("register-language");
+
+fillLanguageList(registerLanguage, pageLanguage);
 
 // The user came from Checkout: keep the way back there
 const isCheckoutRegister =
@@ -29,7 +32,7 @@ function checkPasswordsMatch() {
 
     if (registerConfirmPassword.value && registerConfirmPassword.value !== registerPassword.value) {
 
-        registerConfirmPassword.setCustomValidity("Passwords do not match.");
+        registerConfirmPassword.setCustomValidity(t("register.passwordsDoNotMatch"));
 
     } else {
 
@@ -85,6 +88,7 @@ if (registerForm) {
         const email = registerEmail.value.trim().toLowerCase();
         const phone = registerPhone.value.trim();
         const password = registerPassword.value;
+        const language = registerLanguage.value;
 
 
         /* Check Empty Names (spaces only) */
@@ -92,8 +96,8 @@ if (registerForm) {
         if (!firstName || !lastName) {
 
             showNotification(
-                "Please enter your first and last name.",
-                "Name Required",
+                t("register.enterNames"),
+                t("register.nameRequired"),
                 "error"
             );
 
@@ -105,8 +109,10 @@ if (registerForm) {
         /* Create the Account on the Server */
 
         if (SERVER_DATA) {
-            await runFormTask(registerForm, "Account Not Created", async function () {
-                await sendToServer("POST", "auth/register", { firstName, lastName, email, phone, password });
+            await runFormTask(registerForm, t("register.notCreated"), async function () {
+                await sendToServer("POST", "auth/register", {
+                    firstName, lastName, email, phone, password, language
+                });
                 goToLogin(email);
             });
 
@@ -119,8 +125,8 @@ if (registerForm) {
         if (findUserByEmail(email)) {
 
             showNotification(
-                "An account with this email already exists. Please log in.",
-                "Email Already Registered",
+                t("register.usedEmail"),
+                t("register.usedEmailTitle"),
                 "error"
             );
 
@@ -140,6 +146,7 @@ if (registerForm) {
             email,
             phone,
             passwordHash: await hashPassword(password),
+            language,
             createdAt: new Date().toISOString()
         };
 

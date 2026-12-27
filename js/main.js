@@ -9,7 +9,7 @@
 ================================================== */
 
 // link (optional): { text: "Login", href: "..." }
-function showNotification(message, title = "Success", type = "success", link = null) {
+function showNotification(message, title = t("notice.success"), type = "success", link = null) {
 
     // Remove any existing notification
     const oldNotification = document.querySelector(
@@ -61,7 +61,7 @@ function showNotification(message, title = "Success", type = "success", link = n
 
     const closeButton = document.createElement("button");
     closeButton.className = "notification-close";
-    closeButton.setAttribute("aria-label", "Close notification");
+    closeButton.setAttribute("aria-label", t("notice.close"));
     closeButton.innerHTML = '<i class="fa-solid fa-xmark"></i>';
 
     notification.append(icon, content, closeButton);
@@ -92,7 +92,7 @@ function askToConfirm(title, message, confirmText) {
             <h2 id="confirm-title"></h2>
             <p></p>
             <div class="confirm-actions">
-                <button value="" class="options-add-btn confirm-cancel">Cancel</button>
+                <button value="" class="options-add-btn confirm-cancel">${t("common.cancel")}</button>
                 <button value="confirm" class="options-add-btn"></button>
             </div>
         </form>
@@ -265,7 +265,7 @@ function initializeCartButtons() {
 // The button still works, so customers can see the price
 function showIfInStock(button, isInStock) {
     button.classList.toggle("out-of-stock", !isInStock);
-    button.title = isInStock ? "" : "Out of stock";
+    button.title = isInStock ? "" : t("product.outOfStock");
 }
 
 // Opens when a product with colors or options is added from its card
@@ -280,7 +280,7 @@ function openOptionsWindow(product, imagesPath) {
     optionsWindow.innerHTML = `
         <div class="options-content">
 
-            <button type="button" class="options-close" aria-label="Close">
+            <button type="button" class="options-close" aria-label="${t("common.close")}">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
@@ -295,7 +295,7 @@ function openOptionsWindow(product, imagesPath) {
             <!-- One group for the color and each option -->
             <div class="options-groups"></div>
 
-            <button type="button" class="options-add-btn">Add to Cart</button>
+            <button type="button" class="options-add-btn">${t("product.addToCart")}</button>
 
         </div>
     `;
@@ -319,7 +319,7 @@ function openOptionsWindow(product, imagesPath) {
         const title = group.querySelector("h3");
 
         colorName.className = "options-color-name";
-        title.append(isColor ? name + ": " : name, isColor ? colorName : "");
+        title.append(isColor ? t("product.color") + ": " : name, isColor ? colorName : "");
 
         const container = group.querySelector("div");
         container.className = isColor ? "options-colors" : "options-values";
@@ -378,7 +378,7 @@ function openOptionsWindow(product, imagesPath) {
         });
 
         addButton.disabled = isOutOfStock;
-        addButton.textContent = isOutOfStock ? "Out of Stock" : "Add to Cart";
+        addButton.textContent = t(isOutOfStock ? "product.outOfStock" : "product.addToCart");
     }
 
 
@@ -458,9 +458,7 @@ function updateFavoriteButton(button, isFavorite) {
 
     button.setAttribute(
         "aria-label",
-        isFavorite
-            ? "Remove from favorites"
-            : "Add to favorites"
+        t(isFavorite ? "product.removeFromFavorites" : "product.addToFavorites")
     );
 
     button.textContent = isFavorite ? "❤️" : "♡";
@@ -503,11 +501,11 @@ function initializeFavoriteButtons() {
             if (!getCurrentUser()) {
 
                 showNotification(
-                    "Please log in to save products to your wishlist.",
-                    "Login Required",
+                    t("notice.loginForWishlist"),
+                    t("notice.loginRequired"),
                     "error",
                     {
-                        text: "Login",
+                        text: t("common.login"),
                         href: COMPONENTS_ROOT + "pages/login.html"
                     }
                 );
@@ -537,8 +535,8 @@ function initializeFavoriteButtons() {
                 updateFavoriteButton(button, false);
 
                 showNotification(
-                    name + " removed from favorites.",
-                    "Removed from Favorites"
+                    t("notice.removedFromFavorites", { name }),
+                    t("notice.removedFromFavoritesTitle")
                 );
 
             } else {
@@ -595,8 +593,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (SERVER_DATA?.isUnavailable) {
         showNotification(
-            "The store is not available right now. Please try again later.",
-            "Something Went Wrong",
+            t("notice.storeNotAvailable"),
+            t("notice.somethingWentWrong"),
             "error"
         );
     }
@@ -734,7 +732,7 @@ function initializePasswordFields() {
 
         function setVisible(isVisible) {
             input.type = isVisible ? "text" : "password";
-            button.setAttribute("aria-label", isVisible ? "Hide password" : "Show password");
+            button.setAttribute("aria-label", t(isVisible ? "common.hidePassword" : "common.showPassword"));
             button.innerHTML = `<i class="fa-solid ${isVisible ? "fa-eye-slash" : "fa-eye"}"></i>`;
         }
 
@@ -803,8 +801,8 @@ function initializeNewsletter() {
 
         if (!email) {
             showNotification(
-                "Please enter your email address.",
-                "Email Required"
+                t("newsletter.enterEmail"),
+                t("newsletter.emailRequired")
             );
 
             emailInput.focus();
@@ -813,8 +811,8 @@ function initializeNewsletter() {
 
         if (!emailInput.checkValidity()) {
             showNotification(
-                "Please enter a valid email address.",
-                "Invalid Email"
+                t("newsletter.enterValidEmail"),
+                t("newsletter.invalidEmail")
             );
 
             emailInput.focus();
@@ -830,13 +828,13 @@ function initializeNewsletter() {
                 await sendToServer("POST", "subscribers", { email });
 
                 showNotification(
-                    "Thank you for subscribing to FAYNEX!",
-                    "Subscription Successful"
+                    t("newsletter.thankYou"),
+                    t("newsletter.subscribed")
                 );
 
                 emailInput.value = "";
             } catch (error) {
-                showNotification(error.message, "Not Subscribed", "error");
+                showNotification(error.message, t("newsletter.notSubscribed"), "error");
             } finally {
                 subscribeButton.disabled = false;
             }
@@ -861,8 +859,8 @@ function initializeNewsletter() {
 
         if (subscribers.some(subscriber => subscriber.email === normalizedEmail)) {
             showNotification(
-                "This email is already subscribed to our newsletter.",
-                "Already Subscribed",
+                t("newsletter.usedEmail"),
+                t("newsletter.alreadySubscribed"),
                 "error"
             );
 
@@ -877,8 +875,8 @@ function initializeNewsletter() {
         localStorage.setItem("faynexSubscribers", JSON.stringify(subscribers));
 
         showNotification(
-            "Thank you for subscribing to FAYNEX!",
-            "Subscription Successful"
+            t("newsletter.thankYou"),
+            t("newsletter.subscribed")
         );
 
         emailInput.value = "";
@@ -977,6 +975,7 @@ function setCurrentUser(user) {
         email: user.email,
         phone: user.phone,
         image: user.image,
+        language: user.language,
         createdAt: user.createdAt
     };
 
@@ -1050,7 +1049,7 @@ function updateAccountLink() {
     }
 
     const accountLinks = document.querySelectorAll(
-        '.nav-icons a[aria-label="My Account"]'
+        ".nav-icons .account-link"
     );
 
     accountLinks.forEach(function (link) {
@@ -1059,6 +1058,10 @@ function updateAccountLink() {
 }
 
 document.addEventListener("DOMContentLoaded", updateAccountLink);
+
+if (getCurrentUser()) {
+    useAccountLanguage(getCurrentUser());
+}
 
 
 /* ==============================
@@ -1090,27 +1093,24 @@ function getStoreSettings() {
     }
 }
 
+// The first address has a translation. The admin writes any other one.
+function getStoreAddress() {
+
+    const { storeAddress } = getStoreSettings();
+
+    return storeAddress === DEFAULT_STORE_SETTINGS.storeAddress ? t("footer.address") : storeAddress;
+}
+
 // Show the saved contact details in the footer
 function applyStoreSettings() {
 
     const settings = getStoreSettings();
 
-    document.querySelectorAll(".footer p").forEach(function (paragraph) {
-
-        const text = paragraph.textContent.trim();
-
-        if (text.startsWith("Email:")) {
-            paragraph.textContent = "Email: " + settings.storeEmail;
-        } else if (text.startsWith("Phone:")) {
-            paragraph.textContent = "Phone: " + settings.storePhone;
-        } else if (text === DEFAULT_STORE_SETTINGS.storeAddress) {
-            paragraph.textContent = settings.storeAddress;
-        }
-    });
-
-    // Any element with data-store-setting="storeEmail" (e.g. Contact page)
+    // Any element with data-store-setting="storeEmail" (e.g. the footer)
     document.querySelectorAll("[data-store-setting]").forEach(function (element) {
-        const value = settings[element.dataset.storeSetting];
+
+        const name = element.dataset.storeSetting;
+        const value = name === "storeAddress" ? getStoreAddress() : settings[name];
 
         if (value) {
             element.textContent = value;
@@ -1126,7 +1126,6 @@ document.addEventListener("DOMContentLoaded", applyStoreSettings);
    One place for price formatting in the whole store
 ============================== */
 
-const STORE_CURRENCY = "JOD";
 
 // Jordan general sales tax (16%)
 const STORE_TAX_PERCENT = 16;
@@ -1163,12 +1162,15 @@ function getOrderTotals(subtotal, discountPercent) {
 // formatCurrency(1099) -> "1,099.00 JOD"
 // formatCurrency(1099, 0) -> "1,099 JOD"
 function formatCurrency(value, decimals = 2) {
+
     const amount = Number(String(value ?? 0).replace(/[^0-9.-]/g, "")) || 0;
 
-    return amount.toLocaleString("en-US", {
+    const text = amount.toLocaleString(LANGUAGES[pageLanguage].locale, {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
-    }) + " " + STORE_CURRENCY;
+    });
+
+    return `${text} ${t("common.currency")}`;
 }
 
 
@@ -1234,11 +1236,9 @@ async function checkCoupon(code) {
     let message = "";
 
     if (!coupon) {
-        message = "This coupon code is not valid.";
+        message = t("coupon.notValid");
     } else if (limit && getCurrentUser() && countCouponUses(coupon) >= limit) {
-        message = limit === 1
-            ? "You have already used this coupon."
-            : `You have already used this coupon ${limit} times.`;
+        message = t("coupon.used", { count: limit });
     }
 
     if (message) {
@@ -1295,7 +1295,11 @@ async function sendToServer(method, path, data) {
     try {
         response = await fetch("/api/" + path, {
             method,
-            headers: { "Content-Type": isImage ? data.type : "application/json" },
+            headers: {
+                "Content-Type": isImage ? data.type : "application/json",
+                // The language of the messages in the answer
+                "Accept-Language": pageLanguage
+            },
             // Finish sending even if the customer opens another page.
             // The browser allows this for small requests only.
             keepalive: !isImage,
@@ -1305,7 +1309,7 @@ async function sendToServer(method, path, data) {
         // 204 = done, and there is nothing to send back
         result = response.status === 204 ? {} : await response.json();
     } catch {
-        throw new Error("Could not reach the store. Please check your connection and try again.");
+        throw new Error(t("notice.noConnection"));
     }
 
     if (!response.ok) {
@@ -1472,7 +1476,7 @@ async function sendChanges(listName) {
         result = await sendToServer("PATCH", listName, { [fieldName]: items });
     } catch (error) {
 
-        showNotification(error.message, "Not Saved", "error");
+        showNotification(error.message, t("notice.notSaved"), "error");
 
         // No connection: keep the changes, the next page tries again
         if (!error.code) {

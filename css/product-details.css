@@ -620,7 +620,7 @@
 .product-specifications th,
 .product-specifications td {
     padding: 16px 25px;
-    text-align: left;
+    text-align: start;
     line-height: 1.5;
     overflow-wrap: anywhere;
 }
@@ -811,7 +811,7 @@
 }
 
 .review-item.my-review {
-    border-left: 4px solid var(--primary);
+    border-inline-start: 4px solid var(--primary);
 }
 
 .review-header {

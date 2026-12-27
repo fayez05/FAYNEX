@@ -187,7 +187,7 @@
     content: "";
     width: 8px;
     height: 8px;
-    margin-left: auto;
+    margin-inline-start: auto;
     border-right: 2px solid #64748B;
     border-bottom: 2px solid #64748B;
     transform: rotate(45deg);

@@ -215,6 +215,26 @@ test("a customer edits the profile", async function () {
     expect(body.user).toMatchObject({ firstName: "Omar", isAdmin: false });
 });
 
+test("the main language is saved with the account", async function () {
+
+    const browser = await createCustomer({ language: "ar" });
+    const { body } = await browser.get("/api/account").expect(200);
+    expect(body.user.language).toBe("ar");
+
+    // Another change does not touch it
+    await browser.put("/api/account").send({ ...customer, language: "en" }).expect(200);
+    expect((await db.user.findFirstOrThrow()).language).toBe("ar");
+
+    await browser.put("/api/account/language").send({ language: "xx" }).expect(400);
+    await browser.put("/api/account/language").send({ language: "en" }).expect(200);
+    expect((await db.user.findFirstOrThrow()).language).toBe("en");
+
+    await request(app).put("/api/account/language").send({ language: "en" }).expect(401);
+    await createCustomer({ email: "wrong@example.com", language: undefined });
+    await request(app).post("/api/auth/register")
+        .send({ ...customer, email: "other@example.com", language: "<b>" }).expect(400);
+});
+
 test("changing the email needs the password and an unused email", async function () {
 
     const browser = await createCustomer();

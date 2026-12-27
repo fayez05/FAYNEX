@@ -21,7 +21,7 @@
     background:var(--navy);
     color:#fff;
     position:fixed;
-    left:0;
+    inset-inline-start:0;
     top:0;
     height:100vh;
     display:flex;
@@ -108,7 +108,7 @@ img.admin-avatar{
 /*================ Main =================*/
 
 .dashboard-content{
-    margin-left:270px;
+    margin-inline-start:270px;
     flex:1;
     padding:35px;
 }
@@ -157,7 +157,7 @@ img.admin-avatar{
 .notification-btn span{
     position:absolute;
     top:8px;
-    right:8px;
+    inset-inline-end:8px;
     width:20px;
     height:20px;
     border-radius:50%;
@@ -249,7 +249,7 @@ img.admin-avatar{
         height:100vh;
         z-index:2000;
         overflow-y:auto;
-        transform:translateX(-100%);
+        transform:translateX(calc(-100% * var(--direction)));
         transition:transform .3s ease;
     }
 
@@ -266,7 +266,7 @@ img.admin-avatar{
     }
 
     .admin-dashboard .dashboard-content{
-        margin-left:0;
+        margin-inline-start:0;
         padding:20px;
         min-width:0;
     }
@@ -295,7 +295,7 @@ img.admin-avatar{
 .faynex-notification{
     position:fixed;
     top:25px;
-    right:25px;
+    inset-inline-end:25px;
     z-index:9999;
     display:flex;
     align-items:center;
@@ -305,13 +305,13 @@ img.admin-avatar{
     padding:18px;
     background:#fff;
     border:1px solid #E5E7EB;
-    border-left:4px solid var(--primary);
+    border-inline-start:4px solid var(--primary);
     border-radius:12px;
     box-shadow:0 10px 30px rgba(0,0,0,.12);
 }
 
 .faynex-notification.error{
-    border-left-color:#DC2626;
+    border-inline-start-color:#DC2626;
 }
 
 .notification-icon{
@@ -625,7 +625,7 @@ img.admin-avatar{
 }
 
 .sales-profit strong{
-    margin-left:6px;
+    margin-inline-start:6px;
     color:#15803D;
 }
 

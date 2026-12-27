@@ -62,7 +62,7 @@
 .input-group .password-field input{
     box-sizing:border-box;
     width:100%;
-    padding-right:52px;
+    padding-inline-end:52px;
 }
 
 /* Edge has its own button */
@@ -73,7 +73,7 @@
 .password-toggle{
     position:absolute;
     top:0;
-    right:0;
+    inset-inline-end:0;
     width:48px;
     height:100%;
     border:none;
