@@ -36,9 +36,10 @@ const FAYNEX_PRODUCTS = [
             { name: "Blue", image: "iphone17proMaxBlue.jpg" },
             { name: "Gold", image: "iphone17proMaxGold.jpg" }
         ],
-        storage: ["256GB", "512GB", "1TB"],
-        // Price for each storage size (JOD)
-        storagePrices: { "256GB": 1099, "512GB": 1299, "1TB": 1499 }
+        stock: 120,
+        optionNames: ["Storage"],
+        // Price for each option (JOD)
+        optionPrices: { "256GB": 1099, "512GB": 1299, "1TB": 1499 }
     },
 
     {
@@ -59,9 +60,10 @@ const FAYNEX_PRODUCTS = [
             "5G Connectivity"
         ],
         colors: [],
-        storage: ["256GB", "512GB"],
-        // Price for each storage size (JOD)
-        storagePrices: { "256GB": 699, "512GB": 789 }
+        stock: 40,
+        optionNames: ["Storage"],
+        // Price for each option (JOD)
+        optionPrices: { "256GB": 699, "512GB": 789 }
     },
 
     {
@@ -82,9 +84,15 @@ const FAYNEX_PRODUCTS = [
             "Thunderbolt Ports"
         ],
         colors: [],
-        storage: ["512GB", "1TB", "2TB"],
-        // Price for each storage size (JOD)
-        storagePrices: { "512GB": 1399, "1TB": 1599, "2TB": 1899 }
+        stock: 60,
+        optionNames: ["Memory", "Storage"],
+        // Price for each option (JOD)
+        optionPrices: {
+            "16GB / 512GB": 1399,
+            "16GB / 1TB": 1599,
+            "24GB / 1TB": 1749,
+            "24GB / 2TB": 1899
+        }
     },
 
     {
@@ -105,9 +113,14 @@ const FAYNEX_PRODUCTS = [
             "Wi-Fi 6E"
         ],
         colors: [],
-        storage: ["1TB", "2TB"],
-        // Price for each storage size (JOD)
-        storagePrices: { "1TB": 1299, "2TB": 1449 }
+        stock: 40,
+        optionNames: ["Memory", "Storage"],
+        // Price for each option (JOD)
+        optionPrices: {
+            "16GB / 1TB": 1299,
+            "32GB / 1TB": 1399,
+            "32GB / 2TB": 1449
+        }
     },
 
     {
@@ -127,8 +140,7 @@ const FAYNEX_PRODUCTS = [
             "Health & Fitness Tracking",
             "Water Resistant"
         ],
-        colors: [],
-        storage: []
+        colors: []
     },
 
     {
@@ -148,8 +160,7 @@ const FAYNEX_PRODUCTS = [
             "Quick Charging",
             "Comfortable Lightweight Design"
         ],
-        colors: [],
-        storage: []
+        colors: []
     },
 
     {
@@ -169,8 +180,7 @@ const FAYNEX_PRODUCTS = [
             "Wireless Controller",
             "3D Audio"
         ],
-        colors: [],
-        storage: []
+        colors: []
     },
 
     {
@@ -190,8 +200,7 @@ const FAYNEX_PRODUCTS = [
             "Dolby Atmos Sound",
             "Slim Modern Design"
         ],
-        colors: [],
-        storage: []
+        colors: []
     }
 
 ];
@@ -289,24 +298,50 @@ function getCategoryName(categoryId) {
    With the server, the products come from the database.
 ============================== */
 
+// Every color with every option, with its own price and stock.
+// The stock is divided between them.
+function createVariants({ colors, optionPrices, price, stock }) {
+
+    if (colors.length === 0 && !optionPrices) {
+        return [];
+    }
+
+    const colorNames = colors.length > 0 ? colors.map(color => color.name) : [""];
+    const prices = Object.entries(optionPrices || { "": price });
+    const count = colorNames.length * prices.length;
+
+    return colorNames
+        .flatMap(color => prices.map(([option, optionPrice]) => ({ color, option, price: optionPrice })))
+        .map(function (variant, index) {
+            return {
+                ...variant,
+                originalPrice: variant.price,
+                stock: Math.floor(stock / count) + (index < stock % count ? 1 : 0)
+            };
+        });
+}
+
 // Add the admin fields to a product
-function completeProductData(product, index) {
-    return {
+function completeProductData({ optionPrices, ...product }, index) {
+
+    const completeProduct = {
         brand: "",
         sku: "SKU-" + String(1001 + index),
         stock: 20,
         status: "Active",
         createdAt: "2026-10-" + String(10 + index).padStart(2, "0"),
         colors: [],
-        storage: [],
+        optionNames: [],
         features: [],
         ...product
     };
+
+    return { variants: createVariants({ ...completeProduct, optionPrices }), ...completeProduct };
 }
 
 // Change this number when FAYNEX_PRODUCTS changes (e.g. new prices),
 // so browsers with an old saved list get the new data.
-const PRODUCTS_DATA_VERSION = "2";
+const PRODUCTS_DATA_VERSION = "3";
 
 // Get all products (saved list or the default list)
 function getStoreProducts() {
@@ -339,7 +374,7 @@ function getStoreProducts() {
             return !defaultIds.includes(product.id);
         });
 
-        const updatedProducts = defaultProducts.concat(adminProducts);
+        const updatedProducts = defaultProducts.concat(adminProducts.map(completeProductData));
 
         saveStoreProducts(updatedProducts);
 
@@ -404,13 +439,116 @@ function getRelatedProducts(product, limit = 4) {
     return sameCategory.concat(otherProducts).slice(0, limit);
 }
 
-// Price of a storage size (or the normal price)
-function getStoragePrice(product, storageSize) {
-    const storagePrice = product.storagePrices?.[storageSize];
 
-    return Number.isFinite(Number(storagePrice)) && storagePrice !== undefined
-        ? Number(storagePrice)
-        : Number(product.price);
+/* ==============================
+   PRODUCT VARIANTS
+   One combination of a color and options, for example
+   "Black" and "16GB / 512GB", with its own price, cost,
+   and stock. server/src/variants.js has the same rules.
+============================== */
+
+// Between the values of one variant
+const OPTION_SEPARATOR = " / ";
+
+// The options that a new product usually needs. The admin can change them.
+const CATEGORY_OPTIONS = {
+    smartphones: ["Storage"],
+    laptops: ["Memory", "Storage"],
+    tvs: ["Size"],
+    "smart-watches": ["Size"],
+    gaming: ["Storage"]
+};
+
+// What customers can buy: the variants, or the product itself when it has none
+function getVariants(product) {
+    return product.variants?.length > 0 ? product.variants : [product];
+}
+
+function hasVariants(product) {
+    return product.variants?.length > 0;
+}
+
+function findVariant(product, { color, option }) {
+
+    if (!hasVariants(product)) {
+        return color || option ? undefined : product;
+    }
+
+    return product.variants.find(function (variant) {
+        return variant.color === (color || "") && variant.option === (option || "");
+    });
+}
+
+// "Black / 256GB", or "" for a product without variants
+function getVariantText({ color, option }) {
+    return [color, option].filter(Boolean).join(OPTION_SEPARATOR);
+}
+
+// ["Black", "16GB", "512GB"]: the color is always the first one
+function getVariantValues(variant) {
+    return [variant.color, ...variant.option.split(OPTION_SEPARATOR)];
+}
+
+// What the customer has to choose: [{ name: "Color", position: 0, values: ["Black"] }]
+function getOptionGroups(product) {
+
+    if (!hasVariants(product)) {
+        return [];
+    }
+
+    const names = [product.colors.length > 0 ? "Color" : "", ...product.optionNames];
+
+    return names
+        .map(function (name, position) {
+            const values = product.variants.map(variant => getVariantValues(variant)[position]);
+
+            return { name, position, values: [...new Set(values)] };
+        })
+        .filter(group => group.name);
+}
+
+// The variant after the customer changes one value. The other values stay
+// the same if this combination exists, or the closest one is chosen.
+function changeVariant(product, variant, position, value) {
+
+    const oldValues = getVariantValues(variant);
+
+    function countSameValues(item) {
+        return getVariantValues(item).filter((itemValue, index) => itemValue === oldValues[index]).length;
+    }
+
+    return product.variants
+        .filter(item => getVariantValues(item)[position] === value)
+        .sort((a, b) => countSameValues(b) - countSameValues(a) || Number(b.stock > 0) - Number(a.stock > 0))[0];
+}
+
+// Can the customer buy what this value leads to?
+function isValueInStock(product, variant, position, value) {
+    return Number(changeVariant(product, variant, position, value).stock) > 0;
+}
+
+// The first one that customers can buy now
+function getFirstVariant(product) {
+    return getVariants(product).find(variant => variant.stock > 0) || getVariants(product)[0];
+}
+
+// The options of a cart or order product: ["Color: Black", "Storage: 256GB"]
+function getOptionLines(item) {
+
+    const lines = item.color ? [`Color: ${item.color}`] : [];
+
+    if (item.option) {
+
+        const names = getStoreProducts().find(product => product.id === item.id)?.optionNames || [];
+        const values = item.option.split(OPTION_SEPARATOR);
+
+        // The product of an old order can be deleted or changed
+        lines.push(...(names.length === values.length
+            ? values.map((value, index) => `${names[index]}: ${value}`)
+            : [`Options: ${item.option}`]));
+    }
+
+    return lines;
 }
 
 
@@ -500,29 +638,12 @@ function renderRatingSummary(element, productId) {
    already after the discount.
 ============================== */
 
-function hasOffer(product) {
-    return product.discount > 0 && product.originalPrice > product.price;
+function getDiscountedPrice(originalPrice, percent) {
+    return Math.round(Math.round(originalPrice * 100) * (100 - percent) / 100) / 100;
 }
 
-
-/* ==============================
-   COST PRICE
-   What the store pays for a product. With the server,
-   only the dashboard gets it, and orders save it there.
-============================== */
-
-// A bigger storage size costs more, in the same ratio as its price
-function getItemCost(product, storageSize) {
-
-    if (!product || (product.cost ?? null) === null) {
-        return null;
-    }
-
-    const originalPrice = product.originalPrice || product.price;
-    const discount = originalPrice - product.price;
-    const ratio = (getStoragePrice(product, storageSize) + discount) / originalPrice;
-
-    return Math.round(Math.round(product.cost * 100) * ratio) / 100;
+function hasOffer(product) {
+    return product.discount > 0 && product.originalPrice > product.price;
 }
 
 
@@ -535,13 +656,14 @@ function getItemCost(product, storageSize) {
 
 const LOW_STOCK_LIMIT = 3;
 
-function isLowStock(product) {
-    return Number(product.stock) <= LOW_STOCK_LIMIT;
+// For a variant, or a product
+function isLowStock({ stock }) {
+    return Number(stock) <= LOW_STOCK_LIMIT;
 }
 
 // Text for customers, or "" when there is enough
-function getLowStockText(product) {
-    return isLowStock(product) && product.stock > 0 ? `Only ${product.stock} left` : "";
+function getLowStockText(item) {
+    return isLowStock(item) && item.stock > 0 ? `Only ${item.stock} left` : "";
 }
 
 // direction: -1 = take from stock, +1 = give back
@@ -559,9 +681,20 @@ function changeProductsStock(orderProducts, direction) {
             return;
         }
 
-        const quantity = Number(item.quantity) || 1;
+        const variant = findVariant(product, item);
+        const change = direction * (Number(item.quantity) || 1);
 
-        product.stock = Math.max(0, (Number(product.stock) || 0) + direction * quantity);
+        // The admin deleted this combination
+        if (!variant) {
+            return;
+        }
+
+        variant.stock = Math.max(0, (Number(variant.stock) || 0) + change);
+
+        // The product keeps the stock of all its variants together
+        if (variant !== product) {
+            product.stock = product.variants.reduce((sum, { stock }) => sum + Number(stock), 0);
+        }
     });
 
     saveStoreProducts(products);
@@ -571,33 +704,29 @@ function changeProductsStock(orderProducts, direction) {
 function getStockProblems(cartItems) {
 
     const products = getStoreProducts();
-    const neededByProduct = {};
     const unavailableProducts = [];
+    const stockProblems = [];
 
-    // The same product can be in the cart more than once (different colors)
     (cartItems || []).forEach(function (item) {
 
         const product = products.find(p => p.id === item.id || p.name === item.name);
+        const variant = product && findVariant(product, item);
+        const variantText = getVariantText(item);
+        const name = (item.name || "A product") + (variantText ? ` (${variantText})` : "");
 
         // Deleted or hidden by the admin: can't be bought anymore
-        if (!product || product.status === "Hidden") {
-
-            if (!unavailableProducts.some(problem => problem.name === item.name)) {
-                unavailableProducts.push({ name: item.name || "A product", unavailable: true });
-            }
-
+        if (!variant || product.status === "Hidden") {
+            unavailableProducts.push({ name, unavailable: true });
             return;
         }
 
-        neededByProduct[product.id] = (neededByProduct[product.id] || 0) + (Number(item.quantity) || 1);
-    });
+        const needed = Number(item.quantity) || 1;
+        const stock = Number(variant.stock) || 0;
 
-    const stockProblems = Object.entries(neededByProduct)
-        .map(function ([productId, needed]) {
-            const product = products.find(p => p.id === productId);
-            return { name: product.name, needed, stock: Number(product.stock) || 0 };
-        })
-        .filter(problem => problem.needed > problem.stock);
+        if (needed > stock) {
+            stockProblems.push({ name, needed, stock });
+        }
+    });
 
     return unavailableProducts.concat(stockProblems);
 }

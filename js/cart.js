@@ -79,8 +79,7 @@ function formatPrice(price) {
 }
 
 
-// Most this row can have: the product stock minus the same
-// product in other rows (different color/storage). null = no limit known.
+// Most this row can have: the stock of the chosen variant. null = no limit known.
 function getMaxQuantity(cart, index) {
 
     if (typeof getStoreProducts !== "function") {
@@ -97,19 +96,7 @@ function getMaxQuantity(cart, index) {
         return null;
     }
 
-    const inOtherRows = cart.reduce(function (sum, other, otherIndex) {
-
-        const sameProduct = other.id
-            ? other.id === product.id
-            : other.name === product.name;
-
-        return otherIndex !== index && sameProduct
-            ? sum + (Number(other.quantity) || 1)
-            : sum;
-
-    }, 0);
-
-    return Math.max(1, (Number(product.stock) || 0) - inOtherRows);
+    return Math.max(1, Number(findVariant(product, item)?.stock) || 0);
 
 }
 
@@ -196,17 +183,8 @@ function renderCart() {
 
                         <h3></h3>
 
-                        ${
-                            product.color
-                                ? `<p class="product-color"></p>`
-                                : ""
-                        }
-
-                        ${
-                            product.storage
-                                ? `<p class="product-storage"></p>`
-                                : ""
-                        }
+                        <!-- Color and options -->
+                        <div class="product-choice"></div>
 
                     </div>
 
@@ -281,18 +259,13 @@ function renderCart() {
         ).textContent = product.name || "Product";
 
 
-        const colorElement = row.querySelector(".product-color");
+        const choice = row.querySelector(".product-choice");
 
-        if (colorElement) {
-            colorElement.textContent = `Color: ${product.color}`;
-        }
-
-
-        const storageElement = row.querySelector(".product-storage");
-
-        if (storageElement) {
-            storageElement.textContent = `Storage: ${product.storage}`;
-        }
+        getOptionLines(product).forEach(function (line) {
+            const text = document.createElement("p");
+            text.textContent = line;
+            choice.appendChild(text);
+        });
 
 
         cartItemsBody.appendChild(row);

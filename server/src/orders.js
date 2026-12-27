@@ -3,12 +3,12 @@
 ================================================== */
 
 import { z } from "zod";
-import { getOptionPrice, hasOptions } from "./cart.js";
 import { getActiveCoupon } from "./coupons.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
 import { addTax, calculateTotals, toCents } from "./prices.js";
 import { emailRule, profileSchema } from "./users.js";
+import { findVariant, getItemImage, getVariantName, withVariants } from "./variants.js";
 
 
 /* ==================== Data Rules ==================== */
@@ -67,7 +67,7 @@ export function formatOrder(order) {
                 name: item.name,
                 image: item.image,
                 color: item.color || undefined,
-                storage: item.storage || undefined,
+                option: item.option || undefined,
                 price: Number(item.price),
                 quantity: item.quantity
             };
@@ -118,69 +118,56 @@ async function lockProducts(transaction, productIds) {
         SELECT 1 FROM "Product" WHERE "id" = ANY(${productIds}) ORDER BY "id" FOR UPDATE
     `;
 
-    return transaction.product.findMany({ where: { id: { in: productIds } } });
-}
-
-function countByProduct(items) {
-
-    const counts = new Map();
-
-    items.forEach(function ({ productId, quantity }) {
-        // The product of an old order can be deleted
-        if (productId) {
-            counts.set(productId, (counts.get(productId) ?? 0) + quantity);
-        }
-    });
-
-    return counts;
+    return transaction.product.findMany({ where: { id: { in: productIds } }, include: withVariants });
 }
 
 // direction: -1 = take from stock, +1 = give back
 export async function changeStock(transaction, items, direction) {
 
-    const counts = countByProduct(items);
-    const products = await lockProducts(transaction, [...counts.keys()]);
+    // The product of an old order can be deleted
+    const productIds = [...new Set(items.map(item => item.productId).filter(Boolean))];
+    const products = await lockProducts(transaction, productIds);
 
-    for (const product of products) {
+    for (const item of items) {
 
-        const change = direction * counts.get(product.id);
+        const product = products.find(({ id }) => id === item.productId);
+        const variant = product && findVariant(product, item);
 
-        if (product.stock + change < 0) {
-            throw new ApiError(409, "NOT_ENOUGH_STOCK", product.stock === 0
-                ? `${product.name} is out of stock.`
-                : `Only ${product.stock} of ${product.name} left in stock.`);
+        // The admin deleted it. New orders are stopped in getOrderItems().
+        if (!variant) {
+            continue;
         }
 
-        await transaction.product.update({
-            where: { id: product.id },
-            data: { stock: { increment: change } }
-        });
+        const change = direction * item.quantity;
+
+        if (variant.stock + change < 0) {
+            const name = getVariantName(product, item);
+
+            throw new ApiError(409, "NOT_ENOUGH_STOCK", variant.stock === 0
+                ? `${name} is out of stock.`
+                : `Only ${variant.stock} of ${name} left in stock.`);
+        }
+
+        const data = { stock: { increment: change } };
+
+        // The product keeps the stock of all its variants together
+        await transaction.product.update({ where: { id: product.id }, data });
+
+        if (variant !== product) {
+            await transaction.productVariant.update({ where: { id: variant.id }, data });
+        }
     }
 }
 
 
 /* ==================== Place an Order ==================== */
 
-// A bigger storage size costs more, in the same ratio as its price.
-// js/products.js has the same function for the demo.
-function getItemCost(product, storage) {
-
-    if (product.cost === null) {
-        return null;
-    }
-
-    // The ratio of the prices before the discount
-    const originalPrice = Number(product.originalPrice ?? product.price);
-    const discount = originalPrice - Number(product.price);
-    const ratio = (getOptionPrice(product, storage) + discount) / originalPrice;
-
-    return Math.round(toCents(product.cost) * ratio) / 100;
-}
-
 function getOrderItems(cart) {
-    return cart.map(function ({ product, color, storage, quantity }) {
+    return cart.map(function ({ product, color, option, quantity }) {
 
-        if (product.status !== "Active" || !hasOptions(product, { color, storage })) {
+        const variant = findVariant(product, { color, option });
+
+        if (product.status !== "Active" || !variant) {
             throw new ApiError(409, "PRODUCT_NOT_AVAILABLE",
                 `${product.name} is no longer available. Please remove it from your cart.`);
         }
@@ -188,11 +175,11 @@ function getOrderItems(cart) {
         return {
             productId: product.id,
             name: product.name,
-            image: product.colors.find(item => item.name === color)?.image ?? product.image,
+            image: getItemImage(product, color),
             color,
-            storage,
-            price: addTax(getOptionPrice(product, storage)),
-            cost: getItemCost(product, storage),
+            option,
+            price: addTax(Number(variant.price)),
+            cost: variant.cost,
             quantity
         };
     });
@@ -216,7 +203,7 @@ export function placeOrder(userId, { customer, shippingAddress, paymentMethod, c
         // The products are locked now, so their prices cannot change
         const cart = await transaction.cartItem.findMany({
             where: { userId },
-            include: { product: true },
+            include: { product: { include: withVariants } },
             orderBy: { id: "asc" }
         });
 

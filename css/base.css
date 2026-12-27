@@ -825,8 +825,14 @@ body:has(.options-window[open]) {
     font-weight: normal;
 }
 
+.options-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
 .options-colors,
-.options-storage {
+.options-values {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
@@ -865,9 +871,17 @@ body:has(.options-window[open]) {
     border-radius: 6px;
 }
 
-.options-storage button {
+.options-values button {
     padding: 11px 20px;
     font-size: 15px;
+}
+
+/* This choice is out of stock. Also on the product page. */
+.options-group button.out-of-stock,
+.option-buttons button.out-of-stock,
+.color-images img.out-of-stock {
+    opacity: 0.45;
+    text-decoration: line-through;
 }
 
 /* ---------- Add to Cart ---------- */
@@ -885,6 +899,11 @@ body:has(.options-window[open]) {
 
 .options-window .options-add-btn:hover {
     background: var(--primary-dark);
+}
+
+.options-window .options-add-btn:disabled {
+    background: #94A3B8;
+    cursor: not-allowed;
 }
 
 

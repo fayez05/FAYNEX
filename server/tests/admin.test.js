@@ -17,6 +17,18 @@ const form = {
     stock: 5, status: "Active", description: "A phone.", image: "FAYNEX-logo.png", colors: []
 };
 
+// Two colors, and only three of the four combinations
+const optionsForm = {
+    ...form,
+    colors: [{ name: "Black", image: "FAYNEX-logo.png" }, { name: "Blue", image: "iphone17proMaxBlue.jpg" }],
+    optionNames: ["Memory", "Storage"],
+    variants: [
+        { color: "Black", option: "8GB / 256GB", originalPrice: 300, cost: 200, stock: 4 },
+        { color: "Black", option: "16GB / 512GB", originalPrice: 400, cost: 250, stock: 0 },
+        { color: "Blue", option: "8GB / 256GB", originalPrice: 200, cost: 150, stock: 3 }
+    ]
+};
+
 const settings = {
     storeName: "FAYNEX", storeEmail: "shop@example.com", storePhone: "0790000000",
     storeAddress: "Irbid", storeWebsite: ""
@@ -125,15 +137,53 @@ test("refuses wrong products", async function () {
     ]) {
         await admin.post("/api/admin/products").send({ ...form, ...change }).expect(400);
     }
+
+    const [variant] = optionsForm.variants;
+
+    for (const change of [
+        { variants: [] },
+        { variants: [variant, variant] },
+        { variants: [{ ...variant, color: "Pink" }] },
+        { variants: [{ ...variant, color: "" }] },
+        { variants: [{ ...variant, option: "8GB" }] },
+        { variants: [{ ...variant, option: "8GB / " }] },
+        { variants: [{ ...variant, stock: -1 }] },
+        { variants: [{ ...variant, cost: -1 }] },
+        { variants: [{ ...variant, originalPrice: 0 }] },
+        { colors: [], optionNames: [] },
+        { optionNames: ["Memory", "Memory"] },
+        { colors: [optionsForm.colors[0], optionsForm.colors[0]] },
+        { colors: [{ name: "Black", image: "javascript:alert(1)" }] }
+    ]) {
+        await admin.post("/api/admin/products").send({ ...optionsForm, ...change }).expect(400);
+    }
+
+    expect(await db.product.count()).toBe(8);
 });
 
-test("a new price moves the storage prices too", async function () {
+test("every combination of the options has its own price, cost, and stock", async function () {
 
     const admin = await createAdmin();
-    const { body } = await admin.put(`/api/admin/products/${phoneId}`)
-        .send({ ...form, originalPrice: 999, discount: 0 }).expect(200);
+    const { body: { product } } = await admin.post("/api/admin/products").send(optionsForm).expect(201);
 
-    expect(body.product.storagePrices).toEqual({ "256GB": 999, "512GB": 1199, "1TB": 1399 });
+    // The shop shows the lowest price, and all the stock
+    expect(product).toMatchObject({ price: 180, originalPrice: 200, cost: 150, stock: 7 });
+    expect(product.variants[0]).toEqual({
+        color: "Black", option: "8GB / 256GB", price: 270, originalPrice: 300, cost: 200, stock: 4
+    });
+
+    // One combination is removed, and another one is changed
+    const variants = [{ ...optionsForm.variants[0], originalPrice: 500, stock: 9, previousStock: 4 }];
+    const { body } = await admin.put(`/api/admin/products/${product.id}`)
+        .send({ ...optionsForm, variants }).expect(200);
+
+    expect(body.product).toMatchObject({ price: 450, stock: 9 });
+    expect(body.product.variants).toHaveLength(1);
+
+    // And back to a product without options
+    const { body: simple } = await admin.put(`/api/admin/products/${product.id}`).send(form).expect(200);
+
+    expect(simple.product).toMatchObject({ price: 180, variants: [], colors: [], optionNames: [] });
 });
 
 test("orders placed while the form is open are not lost", async function () {
@@ -146,6 +196,25 @@ test("orders placed while the form is open are not lost", async function () {
         .send({ ...form, stock: 30, previousStock: 20 }).expect(200);
 
     expect(await getStock()).toBe(28);
+});
+
+test("orders of an option are not lost while the form is open", async function () {
+
+    const admin = await createAdmin();
+    const { body: { product } } = await admin.post("/api/admin/products").send(optionsForm).expect(201);
+
+    // The form was opened with 4, and 1 was sold after that
+    await db.productVariant.updateMany({ where: { productId: product.id, stock: 4 }, data: { stock: 3 } });
+
+    const variants = optionsForm.variants.map(variant => ({ ...variant, previousStock: variant.stock }));
+
+    variants[0].stock = 10;
+
+    const { body } = await admin.put(`/api/admin/products/${product.id}`)
+        .send({ ...optionsForm, variants }).expect(200);
+
+    expect(body.product.variants.map(variant => variant.stock)).toEqual([9, 0, 3]);
+    expect(body.product.stock).toBe(12);
 });
 
 test("deletes a product, and old orders keep it", async function () {
@@ -314,11 +383,15 @@ test("only the admin sees the cost, and every order keeps its own", async functi
     const admin = await createAdmin();
     const browser = await createCustomer();
 
-    // 1099 for 256GB and 1499 for 1TB
-    await db.product.update({ where: { id: phoneId }, data: { cost: 1000 } });
+    // Every option has its own cost
+    const setCost = cost => db.productVariant.updateMany({
+        where: { productId: phoneId, option: "1TB" }, data: { cost }
+    });
+
+    await setCost(1200);
     await browser.patch("/api/cart").send({
         items: [
-            { id: phoneId, color: "Black", storage: "1TB", quantity: 1 },
+            { id: phoneId, color: "Black", option: "1TB", quantity: 1 },
             { id: "playstation-6", quantity: 1 }
         ]
     }).expect(200);
@@ -342,12 +415,12 @@ test("only the admin sees the cost, and every order keeps its own", async functi
     answers.forEach(answer => expect(JSON.stringify(answer)).not.toMatch(/cost\W/));
 
     // A new cost does not change the old order
-    await db.product.update({ where: { id: phoneId }, data: { cost: 1 } });
+    await setCost(1);
 
     const { body } = await admin.get("/api/admin/dashboard").expect(200);
 
-    expect(body.orders[0].products.map(product => product.cost)).toEqual([1363.97, null]);
-    expect(body.products.find(product => product.id === phoneId).cost).toBe(1);
+    expect(body.orders[0].products.map(product => product.cost)).toEqual([1200, null]);
+    expect(body.products.find(product => product.id === phoneId).variants[2]).toMatchObject({ option: "1TB", cost: 1 });
 });
 
 
@@ -416,9 +489,9 @@ test("an offer changes the prices together, and ending it returns them exactly",
     const { body } = await saveOffer({ discount: 15 }).expect(200);
     const phone = body.products.find(product => product.id === phoneId);
 
-    // 1099 - 15%, and 1TB is still 400 more
+    // 1099 - 15%, and 1TB is 1499 - 15%
     expect(phone).toMatchObject({ originalPrice: 1099, price: 934.15, discount: 15 });
-    expect(phone.storagePrices["1TB"]).toBe(1334.15);
+    expect(phone.variants[2]).toMatchObject({ option: "1TB", originalPrice: 1499, price: 1274.15 });
 
     // A second offer is from the original price, not from the first offer
     await saveOffer({ discount: 33 }).expect(200);

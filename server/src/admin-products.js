@@ -10,7 +10,8 @@ import { db } from "./db.js";
 import { ApiError } from "./errors.js";
 import { createId } from "./ids.js";
 import { toCents } from "./prices.js";
-import { formatAdminProduct } from "./products.js";
+import { formatAdminProduct, productDetails } from "./products.js";
+import { getProductSummary, OPTION_SEPARATOR } from "./variants.js";
 
 
 /* ==================== Data Rules ==================== */
@@ -21,17 +22,52 @@ export const imageRule = z.string("Please choose an image.")
 
 const requiredText = (message, maxLength) => z.string(message).trim().min(1, message).max(maxLength);
 
+// The product and every variant have these
+const saleFields = {
+    // The price before the discount
+    originalPrice: z.number("Please enter a valid price.").min(0.01, "Please enter a valid price.").max(1000000),
+    cost: z.number("Please enter a valid cost price.").min(0).max(1000000).nullable().default(null),
+    stock: z.int("Please enter a valid stock.").min(0).max(1000000),
+    // The stock the admin saw in the form
+    previousStock: z.int().min(0).optional()
+};
+
+const variantSchema = z.object({
+    color: z.string().max(50).default(""),
+    option: z.string().max(200).default(""),
+    ...saleFields
+});
+
+const isUnique = values => new Set(values).size === values.length;
+
+// Every variant needs a color of the product, and a value for each option
+function hasRightVariants({ colors, optionNames, variants }) {
+
+    if (colors.length === 0 && optionNames.length === 0) {
+        return variants.length === 0;
+    }
+
+    const colorNames = colors.length > 0 ? colors.map(color => color.name) : [""];
+
+    return variants.length > 0
+        && isUnique(variants.map(({ color, option }) => JSON.stringify([color, option])))
+        && variants.every(function ({ color, option }) {
+
+            const values = option === "" ? [] : option.split(OPTION_SEPARATOR);
+
+            return colorNames.includes(color)
+                && values.length === optionNames.length
+                && values.every(value => value !== "" && value === value.trim());
+        });
+}
+
 export const productSchema = z.object({
     name: requiredText("Please enter the product name.", 200),
     category: requiredText("Please choose a category.", 100),
     brand: z.string().trim().max(100).default(""),
-    // The price before the discount
-    originalPrice: z.number("Please enter a valid price.").min(0.01, "Please enter a valid price.").max(1000000),
     discount: z.int().min(0).max(90, "The discount cannot be more than 90%.").default(0),
-    cost: z.number("Please enter a valid cost price.").min(0).max(1000000).nullable().default(null),
-    stock: z.int("Please enter a valid stock.").min(0).max(1000000),
-    // The stock the admin saw in the form
-    previousStock: z.int().min(0).optional(),
+    // Not used when there are variants
+    ...saleFields,
     sku: z.string().trim().max(100).default(""),
     status: z.enum(["Active", "Hidden"]),
     description: requiredText("Please enter the product description.", 5000),
@@ -40,12 +76,14 @@ export const productSchema = z.object({
         name: requiredText("Please choose a color.", 50),
         image: imageRule
     })).max(20).default([])
-});
+        .refine(colors => isUnique(colors.map(color => color.name)), "Every color needs a different name."),
+    optionNames: z.array(requiredText("Please enter the name of the option.", 50)).max(3).default([])
+        .refine(isUnique, "Every option needs a different name."),
+    variants: z.array(variantSchema).max(100, "A product can have up to 100 combinations.").default([])
+}).refine(hasRightVariants, "Please check the options of the product.");
 
 
 /* ==================== Helpers ==================== */
-
-const includeCategory = { category: true };
 
 async function createProductId(transaction, name) {
 
@@ -65,18 +103,26 @@ function getPrices({ originalPrice, discount }) {
     };
 }
 
-// Every storage size keeps its extra price
-function getStorage(oldProduct, newPrice) {
+// Customers can buy while the form is open. Save the difference the
+// admin made, so those orders are not lost.
+function getNewStock({ stock, previousStock }, savedStock) {
+    return Math.max(0, savedStock + stock - (previousStock ?? savedStock));
+}
 
-    const priceChange = toCents(newPrice) - toCents(oldProduct.price);
+function getNewVariants({ variants, discount }, oldVariants = []) {
+    return variants.map(function (variant) {
 
-    return oldProduct.storage.map(function ({ size, price }) {
-        return { size, price: Math.max(1, toCents(price) + priceChange) / 100 };
+        const { color, option, cost } = variant;
+        const { originalPrice, price } = getPrices({ ...variant, discount });
+        const oldVariant = oldVariants.find(item => item.color === color && item.option === option);
+        const stock = oldVariant ? getNewStock(variant, oldVariant.stock) : variant.stock;
+
+        return { color, option, originalPrice, price, cost, stock };
     });
 }
 
 // The fields that are saved the same way when adding and editing
-function getProductData({ category, stock, previousStock, sku, ...product }) {
+function getProductData({ category, stock, previousStock, sku, variants, ...product }) {
     return { ...product, ...getPrices(product), categoryId: category };
 }
 
@@ -103,7 +149,7 @@ async function lockProduct(transaction, id) {
 
     await transaction.$queryRaw`SELECT 1 FROM "Product" WHERE "id" = ${id} FOR UPDATE`;
 
-    const product = await transaction.product.findUnique({ where: { id }, include: includeCategory });
+    const product = await transaction.product.findUnique({ where: { id }, include: productDetails });
 
     if (!product) {
         throw new ApiError(404, "NOT_FOUND", "This product does not exist.");
@@ -119,15 +165,18 @@ export function addProduct(adminId, form) {
     return saveProduct(async function (transaction) {
 
         const id = await createProductId(transaction, form.name);
+        const variants = getNewVariants(form);
 
         const product = await transaction.product.create({
             data: {
                 ...getProductData(form),
                 id,
                 stock: form.stock,
+                ...(variants.length > 0 && getProductSummary(variants)),
+                variants: { create: variants },
                 sku: form.sku || `SKU-${Date.now().toString().slice(-8)}`
             },
-            include: includeCategory
+            include: productDetails
         });
 
         await saveToAuditLog(transaction, adminId, "product.add", id, { name: { from: null, to: form.name } });
@@ -140,21 +189,18 @@ export function editProduct(adminId, id, form) {
     return saveProduct(async function (transaction) {
 
         const oldProduct = await lockProduct(transaction, id);
-        const data = getProductData(form);
-
-        // Customers can buy while the form is open. Save the difference the
-        // admin made, so those orders are not lost.
-        const stockChange = form.stock - (form.previousStock ?? oldProduct.stock);
+        const variants = getNewVariants(form, oldProduct.variants);
 
         const product = await transaction.product.update({
             where: { id },
             data: {
-                ...data,
-                storage: getStorage(oldProduct, data.price),
-                stock: Math.max(0, oldProduct.stock + stockChange),
+                ...getProductData(form),
+                stock: getNewStock(form, oldProduct.stock),
+                ...(variants.length > 0 && getProductSummary(variants)),
+                variants: { deleteMany: {}, create: variants },
                 sku: form.sku || oldProduct.sku
             },
-            include: includeCategory
+            include: productDetails
         });
 
         await saveToAuditLog(transaction, adminId, "product.edit", id,
@@ -195,12 +241,19 @@ export function saveOffer(adminId, { productIds, discount }) {
         for (const id of [...new Set(productIds)].sort()) {
 
             const oldProduct = await lockProduct(transaction, id);
-            const prices = getPrices({ originalPrice: oldProduct.originalPrice ?? oldProduct.price, discount });
+
+            // Every variant gets the same percent
+            for (const variant of oldProduct.variants) {
+                await transaction.productVariant.update({
+                    where: { id: variant.id },
+                    data: { price: getPrices({ originalPrice: variant.originalPrice, discount }).price }
+                });
+            }
 
             const product = await transaction.product.update({
                 where: { id },
-                data: { ...prices, storage: getStorage(oldProduct, prices.price) },
-                include: includeCategory
+                data: getPrices({ originalPrice: oldProduct.originalPrice ?? oldProduct.price, discount }),
+                include: productDetails
             });
 
             await saveToAuditLog(transaction, adminId, "product.offer", id,

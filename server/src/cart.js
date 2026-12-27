@@ -5,6 +5,7 @@
 import { z } from "zod";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
+import { findVariant, getItemImage, withVariants } from "./variants.js";
 
 
 /* ==================== Data Rules ==================== */
@@ -14,7 +15,7 @@ const MAX_QUANTITY = 1000;
 const cartItemSchema = z.object({
     id: z.string("Please choose a product."),
     color: z.string().default(""),
-    storage: z.string().default(""),
+    option: z.string().default(""),
     // 0 removes the product
     quantity: z.int("The quantity is not valid.").min(0).max(MAX_QUANTITY)
 });
@@ -32,43 +33,25 @@ export const wishlistSchema = z.object({
 });
 
 
-/* ==================== Product Options ==================== */
-
-export function getOptionPrice(product, storage) {
-    const option = product.storage.find(item => item.size === storage);
-
-    return Number(option?.price ?? product.price);
-}
-
-// The color and storage must be real options of the product
-export function hasOptions(product, { color, storage }) {
-    const colors = product.colors.map(item => item.name);
-    const sizes = product.storage.map(item => item.size);
-
-    return (colors.length ? colors.includes(color) : color === "")
-        && (sizes.length ? sizes.includes(storage) : storage === "");
-}
-
-
 /* ==================== Read ==================== */
 
 export async function getCart(userId) {
 
     const items = await db.cartItem.findMany({
         where: { userId },
-        include: { product: true },
+        include: { product: { include: withVariants } },
         orderBy: { id: "asc" }
     });
 
-    return items.map(function ({ product, color, storage, quantity }) {
+    return items.map(function ({ product, color, option, quantity }) {
         return {
             id: product.id,
             name: product.name,
-            price: getOptionPrice(product, storage),
-            image: product.colors.find(item => item.name === color)?.image ?? product.image,
+            price: Number((findVariant(product, { color, option }) ?? product).price),
+            image: getItemImage(product, color),
             quantity,
             color: color || undefined,
-            storage: storage || undefined
+            option: option || undefined
         };
     });
 }
@@ -101,21 +84,23 @@ function changeAccount(userId, change) {
 async function getValidItems(transaction, items) {
 
     const products = await transaction.product.findMany({
-        where: { id: { in: items.map(item => item.id) }, status: "Active" }
+        where: { id: { in: items.map(item => item.id) }, status: "Active" },
+        include: withVariants
     });
 
     return items.filter(function (item) {
         const product = products.find(({ id }) => id === item.id);
 
-        return product && hasOptions(product, item);
+        // The color and options must be a real variant of the product
+        return product && findVariant(product, item);
     });
 }
 
 // getQuantity: gets the saved quantity, and returns the new one
-async function saveItem(transaction, userId, { id, color, storage }, getQuantity) {
+async function saveItem(transaction, userId, { id, color, option }, getQuantity) {
 
-    const key = { userId, productId: id, color, storage };
-    const where = { userId_productId_color_storage: key };
+    const key = { userId, productId: id, color, option };
+    const where = { userId_productId_color_option: key };
     const savedItem = await transaction.cartItem.findUnique({ where });
     const quantity = Math.min(MAX_QUANTITY, getQuantity(savedItem?.quantity ?? 0));
 
@@ -131,8 +116,8 @@ export async function changeCart(userId, items) {
     await changeAccount(userId, async function (transaction) {
 
         // Removing always works, even if the product is not sold anymore
-        for (const { id, color, storage } of items.filter(item => item.quantity === 0)) {
-            await transaction.cartItem.deleteMany({ where: { userId, productId: id, color, storage } });
+        for (const { id, color, option } of items.filter(item => item.quantity === 0)) {
+            await transaction.cartItem.deleteMany({ where: { userId, productId: id, color, option } });
         }
 
         const newItems = items.filter(item => item.quantity > 0);

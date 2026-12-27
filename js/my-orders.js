@@ -324,13 +324,11 @@ function showOrderDetails(order) {
 
             const image = getSavedImageSrc(product.image);
 
-            // Color and storage are shown only if the product has them
             const productDetails = [
-                product.color ? `Color: ${product.color}` : "",
-                product.storage ? `Storage: ${product.storage}` : "",
+                ...getOptionLines(product),
                 `Quantity: ${quantity}`,
                 `Price: ${formatOrderPrice(price)}`
-            ].filter(Boolean);
+            ];
 
             return `
                 <div class="order-product-row">

@@ -177,11 +177,13 @@ function renderCustomersOverview() {
    Customer messages, and products that need more stock
 ============================== */
 
-// Hidden products are not sold, so their stock does not matter
-function getLowStockProducts() {
+// Every variant has its own stock.
+// Hidden products are not sold, so their stock does not matter.
+function getLowStockItems() {
     return getVisibleProducts()
-        .filter(isLowStock)
-        .sort((a, b) => a.stock - b.stock);
+        .flatMap(product => getVariants(product).map(variant => ({ product, variant })))
+        .filter(({ variant }) => isLowStock(variant))
+        .sort((a, b) => a.variant.stock - b.variant.stock);
 }
 
 // Messages leave the count after reading them,
@@ -189,7 +191,7 @@ function getLowStockProducts() {
 function renderNotificationsCount() {
 
     const newMessages = getContactMessages().filter(message => message.status === "New");
-    const count = newMessages.length + getLowStockProducts().length;
+    const count = newMessages.length + getLowStockItems().length;
 
     const badge = document.getElementById("messages-count");
 
@@ -199,20 +201,24 @@ function renderNotificationsCount() {
 
 function createLowStockHTML() {
 
-    const products = getLowStockProducts();
+    const lowStockItems = getLowStockItems();
 
-    if (products.length === 0) {
+    if (lowStockItems.length === 0) {
         return "";
     }
 
-    const items = products.map(function (product) {
+    const items = lowStockItems.map(function ({ product, variant }) {
 
         const link = "add-product.html?id=" + encodeURIComponent(product.id);
+        const choice = variant === product ? "" : getVariantText(variant);
 
         return `
             <li>
-                <a href="${escapeAdminHTML(link)}">${escapeAdminHTML(product.name)}</a>
-                <strong>${product.stock > 0 ? `${product.stock} left` : "Out of stock"}</strong>
+                <span>
+                    <a href="${escapeAdminHTML(link)}">${escapeAdminHTML(product.name)}</a>
+                    ${choice ? `<small>(${escapeAdminHTML(choice)})</small>` : ""}
+                </span>
+                <strong>${variant.stock > 0 ? `${variant.stock} left` : "Out of stock"}</strong>
             </li>
         `;
     }).join("");

@@ -110,16 +110,15 @@ function renderCheckout() {
 
         /* Display Optional Product Details */
 
-        if (product.color || product.storage) {
+        const optionLines = getOptionLines(product);
+
+        if (optionLines.length > 0) {
 
             const details = document.createElement("p");
 
             details.className = "checkout-product-details";
 
-            details.textContent = [
-                product.color ? `Color: ${product.color}` : "",
-                product.storage ? `Storage: ${product.storage}` : ""
-            ].filter(Boolean).join(" | ");
+            details.textContent = optionLines.join(" | ");
 
             checkoutItems.appendChild(details);
 
@@ -433,7 +432,7 @@ if (checkoutForm) {
             products: cart.map(product => ({
                 ...product,
                 price: getCheckoutPrice(product.price),
-                cost: getItemCost(getProductById(product.id), product.storage)
+                cost: findVariant(getProductById(product.id), product).cost ?? null
             })),
 
             subtotal,

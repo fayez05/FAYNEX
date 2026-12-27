@@ -205,6 +205,45 @@ test("refuses an empty cart, a wrong address, and a hidden product", async funct
 });
 
 
+/* ==================== Options ==================== */
+
+test("an order takes the stock of its option only, and cancelling returns it", async function () {
+
+    const browser = await createCustomer();
+    const phone = { id: "iphone-17-pro-max", color: "Black", option: "1TB", quantity: 2 };
+    const getVariants = () => db.productVariant.findMany({ where: { productId: phone.id }, orderBy: { id: "asc" } });
+    const getStocks = async () => (await getVariants()).map(variant => variant.stock);
+    const data = { ...orderData, expectedTotal: 3477.68 };
+
+    await browser.patch("/api/cart").send({ items: [phone] }).expect(200);
+
+    const { body } = await browser.post("/api/orders").send(data).expect(201);
+
+    expect(body.order.products[0]).toMatchObject({ color: "Black", option: "1TB", price: 1738.84 });
+    expect(await getStocks()).toEqual([10, 10, 10, 10, 10, 8, 10, 10, 10, 10, 10, 10]);
+    expect(await getStock(phone.id)).toBe(118);
+
+    await browser.post(`/api/orders/${body.order.orderNumber}/cancel`).expect(200);
+    expect(await getStocks()).toEqual(Array(12).fill(10));
+    expect(await getStock(phone.id)).toBe(120);
+
+
+    /* This option is out of stock, and the others are not */
+
+    await db.productVariant.updateMany({ where: { color: "Black", option: "1TB" }, data: { stock: 0 } });
+    await browser.patch("/api/cart").send({ items: [phone] }).expect(200);
+
+    const { body: refused } = await browser.post("/api/orders").send(data).expect(409);
+
+    expect(refused.error.message).toBe("iPhone 17 Pro Max (Black / 1TB) is out of stock.");
+
+    await browser.patch("/api/cart").send({
+        items: [{ ...phone, quantity: 0 }, { ...phone, color: "Blue" }]
+    }).expect(200);
+    await browser.post("/api/orders").send(data).expect(201);
+});
+
+
 /* ==================== At the Same Time ==================== */
 
 test("only one customer can buy the last item", async function () {

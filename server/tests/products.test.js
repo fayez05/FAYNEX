@@ -18,10 +18,12 @@ test("sends the products in the store order", async function () {
         id: "iphone-17-pro-max",
         categoryName: "Smartphones",
         price: 1099,
-        stock: 20,
-        storage: ["256GB", "512GB", "1TB"],
-        storagePrices: { "256GB": 1099, "512GB": 1299, "1TB": 1499 }
+        stock: 120,
+        optionNames: ["Storage"]
     });
+    expect(body.products[0].variants).toHaveLength(12);
+    expect(body.products[0].variants[2])
+        .toEqual({ color: "Silver", option: "1TB", price: 1499, originalPrice: 1499, stock: 10 });
 });
 
 test("sends one product", async function () {
@@ -53,6 +55,7 @@ test("the database refuses a negative stock", async function () {
         where: { id: "playstation-6" },
         data: { stock: -1 }
     })).rejects.toThrow();
+    await expect(db.productVariant.updateMany({ data: { stock: -1 } })).rejects.toThrow();
 });
 
 

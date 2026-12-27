@@ -38,9 +38,13 @@ export const defaultProducts = products.map(function (product) {
         image: product.image,
         features: [...product.features],
         colors: [...product.colors],
-        storage: [...product.storage].map(function (size) {
-            return { size, price: product.storagePrices?.[size] ?? product.price };
-        }),
+        optionNames: [...product.optionNames],
         createdAt: new Date(product.createdAt)
     };
+});
+
+export const defaultVariants = products.flatMap(function (product) {
+    return [...product.variants].map(function ({ color, option, price, stock }) {
+        return { productId: product.id, color, option, price, originalPrice: price, stock };
+    });
 });
