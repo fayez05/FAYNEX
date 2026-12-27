@@ -253,7 +253,9 @@
 
 }
 
-.choice-row input.option-values{
+.choice-row input.option-values,
+
+.choice-row input.specification-value{
 
     flex:2;
 
@@ -503,6 +505,8 @@
     }
 
     .choice-row input.option-values,
+
+    .choice-row input.specification-value,
 
     .color-picture{
 

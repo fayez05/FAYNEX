@@ -77,6 +77,11 @@ export const productSchema = z.object({
         image: imageRule
     })).max(20).default([])
         .refine(colors => isUnique(colors.map(color => color.name)), "Every color needs a different name."),
+    specifications: z.array(z.object({
+        name: requiredText("Please enter the name of the specification.", 50),
+        value: requiredText("Please enter the value of the specification.", 200)
+    })).max(30).default([])
+        .refine(list => isUnique(list.map(item => item.name)), "Every specification needs a different name."),
     optionNames: z.array(requiredText("Please enter the name of the option.", 50)).max(3).default([])
         .refine(isUnique, "Every option needs a different name."),
     variants: z.array(variantSchema).max(100, "A product can have up to 100 combinations.").default([])

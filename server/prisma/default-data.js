@@ -39,6 +39,7 @@ export const defaultProducts = products.map(function (product) {
         features: [...product.features],
         colors: [...product.colors],
         optionNames: [...product.optionNames],
+        specifications: [...product.specifications],
         createdAt: new Date(product.createdAt)
     };
 });

@@ -254,6 +254,7 @@ async function saveProductForm({ name, description }) {
         optionNames: getFormOptions().map(option => option.name),
         variants,
         features: editingProduct?.features || [],
+        specifications: getFormSpecifications(),
         rating: editingProduct?.rating || 0,
         reviews: editingProduct?.reviews || 0,
         createdAt: editingProduct?.createdAt || new Date().toISOString().slice(0, 10)
@@ -361,8 +362,11 @@ if (editProductId && !editingProduct) {
 } else {
 
     showCategoryOptions(productCategoryInput.value);
+    showCategorySpecifications(productCategoryInput.value);
     productCategoryInput.addEventListener("change", () => showCategoryOptions(productCategoryInput.value));
 
 }
+
+productCategoryInput.addEventListener("change", () => showCategorySpecifications(productCategoryInput.value));
 
 updatePriceNotes();

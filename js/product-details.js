@@ -59,6 +59,8 @@ function renderProductDetails(product) {
 
     features.hidden = product.features.length === 0;
 
+    renderSpecifications(product.specifications);
+
     renderColorOptions(product);
     renderOtherOptions(product);
     showSelectedVariant();
@@ -103,6 +105,24 @@ function renderColorOptions(product) {
     });
 }
 
+
+function renderSpecifications(specifications) {
+
+    document.getElementById("product-specifications").hidden = specifications.length === 0;
+
+    document.getElementById("specifications-body").replaceChildren(...specifications.map(function ({ name, value }) {
+
+        const row = document.createElement("tr");
+        const title = document.createElement("th");
+
+        title.scope = "row";
+        title.textContent = name;
+        row.append(title);
+        row.insertCell().textContent = value;
+
+        return row;
+    }));
+}
 
 // A title and buttons for each option
 function renderOtherOptions(product) {

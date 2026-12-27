@@ -30,6 +30,13 @@ const FAYNEX_PRODUCTS = [
             "Titanium Design",
             "Face ID & 5G"
         ],
+        specifications: [
+            { name: "Processor", value: "Apple A19 Pro" },
+            { name: "Memory", value: "12GB" },
+            { name: "Screen", value: "6.9-inch Super Retina XDR, 120Hz" },
+            { name: "Camera", value: "Triple 48MP" },
+            { name: "Battery", value: "Up to 39 hours of video" }
+        ],
         colors: [
             { name: "Silver", image: "iphone17proMaxSilver.jpg" },
             { name: "Black", image: "iphone17proMaxBlack.jpg" },
@@ -59,6 +66,13 @@ const FAYNEX_PRODUCTS = [
             "Fast Wireless Charging",
             "5G Connectivity"
         ],
+        specifications: [
+            { name: "Processor", value: "Octa-core" },
+            { name: "Memory", value: "12GB" },
+            { name: "Screen", value: "6.3-inch Dynamic AMOLED 2X, 120Hz" },
+            { name: "Camera", value: "Triple, 50MP main" },
+            { name: "Battery", value: "4300 mAh" }
+        ],
         colors: [],
         stock: 40,
         optionNames: ["Storage"],
@@ -82,6 +96,13 @@ const FAYNEX_PRODUCTS = [
             "All-day Battery Life",
             "Studio-quality Microphones",
             "Thunderbolt Ports"
+        ],
+        specifications: [
+            { name: "Processor", value: "Apple M5, 10-core" },
+            { name: "Graphics Card", value: "Apple M5, 10-core" },
+            { name: "Screen", value: "14.2-inch Liquid Retina XDR, 120Hz" },
+            { name: "Battery", value: "Up to 24 hours" },
+            { name: "Weight", value: "1.55 kg" }
         ],
         colors: [],
         stock: 60,
@@ -112,6 +133,13 @@ const FAYNEX_PRODUCTS = [
             "Advanced Cooling System",
             "Wi-Fi 6E"
         ],
+        specifications: [
+            { name: "Processor", value: "Intel Core Ultra 9" },
+            { name: "Graphics Card", value: "NVIDIA GeForce RTX 5070 Ti" },
+            { name: "Screen", value: "16-inch 2.5K, 240Hz" },
+            { name: "Battery", value: "90 Wh" },
+            { name: "Weight", value: "2.5 kg" }
+        ],
         colors: [],
         stock: 40,
         optionNames: ["Memory", "Storage"],
@@ -140,6 +168,12 @@ const FAYNEX_PRODUCTS = [
             "Health & Fitness Tracking",
             "Water Resistant"
         ],
+        specifications: [
+            { name: "Size", value: "49mm" },
+            { name: "Battery", value: "Up to 36 hours" },
+            { name: "Water Resistance", value: "100 meters" },
+            { name: "Compatibility", value: "iPhone" }
+        ],
         colors: []
     },
 
@@ -159,6 +193,12 @@ const FAYNEX_PRODUCTS = [
             "Long Battery Life",
             "Quick Charging",
             "Comfortable Lightweight Design"
+        ],
+        specifications: [
+            { name: "Connection", value: "Bluetooth 5.3" },
+            { name: "Battery", value: "Up to 30 hours" },
+            { name: "Noise Cancelling", value: "Yes" },
+            { name: "Weight", value: "254 g" }
         ],
         colors: []
     },
@@ -180,6 +220,11 @@ const FAYNEX_PRODUCTS = [
             "Wireless Controller",
             "3D Audio"
         ],
+        specifications: [
+            { name: "Storage", value: "SSD" },
+            { name: "Resolution", value: "4K" },
+            { name: "In the Box", value: "Console, wireless controller, HDMI cable, power cable" }
+        ],
         colors: []
     },
 
@@ -199,6 +244,12 @@ const FAYNEX_PRODUCTS = [
             "Smart TV Apps",
             "Dolby Atmos Sound",
             "Slim Modern Design"
+        ],
+        specifications: [
+            { name: "Resolution", value: "4K" },
+            { name: "Panel Type", value: "OLED" },
+            { name: "Refresh Rate", value: "120Hz" },
+            { name: "System", value: "Tizen" }
         ],
         colors: []
     }
@@ -333,6 +384,7 @@ function completeProductData({ optionPrices, ...product }, index) {
         colors: [],
         optionNames: [],
         features: [],
+        specifications: [],
         ...product
     };
 
@@ -341,7 +393,7 @@ function completeProductData({ optionPrices, ...product }, index) {
 
 // Change this number when FAYNEX_PRODUCTS changes (e.g. new prices),
 // so browsers with an old saved list get the new data.
-const PRODUCTS_DATA_VERSION = "3";
+const PRODUCTS_DATA_VERSION = "4";
 
 // Get all products (saved list or the default list)
 function getStoreProducts() {
@@ -457,6 +509,16 @@ const CATEGORY_OPTIONS = {
     tvs: ["Size"],
     "smart-watches": ["Size"],
     gaming: ["Storage"]
+};
+
+// The specifications that a product of the category usually has
+const CATEGORY_SPECIFICATIONS = {
+    smartphones: ["Processor", "Memory", "Screen", "Camera", "Battery"],
+    laptops: ["Processor", "Graphics Card", "Screen", "Battery", "Weight"],
+    tvs: ["Resolution", "Panel Type", "Refresh Rate", "System"],
+    "smart-watches": ["Battery", "Water Resistance", "Compatibility"],
+    accessories: ["Connection", "Battery", "Noise Cancelling"],
+    gaming: ["Resolution", "In the Box"]
 };
 
 // What customers can buy: the variants, or the product itself when it has none
