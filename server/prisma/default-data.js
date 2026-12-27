@@ -1,7 +1,7 @@
 /* ==================================================
    DEFAULT DATA
    The first products and categories. They are read from
-   js/products.js, so the demo and the database are the same.
+   js/default-products.js, so the demo and the database are the same.
 ================================================== */
 
 import { readFileSync } from "node:fs";
@@ -14,7 +14,7 @@ const readScript = file => readFileSync(path.join(FOLDER, file), "utf8");
 // The file also fills the page, so it gets a page with nothing to fill
 const { products, categories } = runInNewContext(
     // The colors and options get their Arabic from the language file
-    readScript("locales/ar.js") + readScript("products.js") +
+    readScript("locales/ar.js") + readScript("default-products.js") + readScript("products.js") +
     "\n({ products: FAYNEX_PRODUCTS.map(completeProductData), categories: DEFAULT_CATEGORIES });",
     { SERVER_DATA: null, document: { querySelectorAll: () => [] } }
 );

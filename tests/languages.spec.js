@@ -201,7 +201,9 @@ test("a product is found with its English and Arabic name", async function ({ pa
 
     await expect(names).toHaveCount(8);
 
-    for (const [text, name] of [["iphone", "iPhone 17 Pro Max"], ["ايفون", "iPhone 17 Pro Max"], ["ساعه", "Apple Watch Ultra"]]) {
+    for (const [text, name] of [
+        ["iphone 17 pro max", "iPhone 17 Pro Max"], ["ايفون 17 برو ماكس", "iPhone 17 Pro Max"], ["ساعه ابل الترا", "Apple Watch Ultra"]
+    ]) {
         await search.fill(text);
         await expect(names).toHaveText([name]);
     }
@@ -209,7 +211,7 @@ test("a product is found with its English and Arabic name", async function ({ pa
     await page.locator(".language-button").first().click();
     await expect(html(page)).toHaveAttribute("lang", "ar");
 
-    for (const text of ["iphone", "آيفون"]) {
+    for (const text of ["iphone 17 pro max", "آيفون 17 برو ماكس"]) {
         await search.fill(text);
         await expect(names).toHaveText(["آيفون 17 برو ماكس"]);
     }

@@ -444,7 +444,7 @@ test("the admin adds and deletes a category", async function ({ page }) {
 
     await openDashboard(page, "categories.html");
     await page.getByLabel("Delete Laptops").click();
-    await expect(page.locator("#admin-modal")).toContainText("still has 1 product");
+    await expect(page.locator("#admin-modal")).toContainText("still has 9 products");
     await page.getByRole("button", { name: "Close" }).last().click();
 
     await page.getByLabel("Delete Cameras").click();
@@ -516,7 +516,7 @@ test("the admin starts and ends an offer", async function ({ page }) {
     await expect(page.getByText("Please choose at least one product.")).toBeVisible();
 
     await row.getByRole("checkbox").check();
-    await page.locator("#offers-search").fill("sony");
+    await page.locator("#offers-search").fill("sony wh");
     await page.locator("#offer-select-all").check();
     await page.locator("#offer-form").getByRole("button", { name: "Start Offer on 2 Products" }).click();
     await expect(page.getByText("2 products have a 10% discount now.")).toBeVisible();

@@ -2,419 +2,12 @@
 /* ==================================================
    FAYNEX - PRODUCTS CATALOG
    One place for all product information.
-   Images are file names inside the images folder.
+   The first products are in default-products.js.
 ================================================== */
 
 
 /* ==============================
-   1. PRODUCTS LIST
-============================== */
-
-const FAYNEX_PRODUCTS = [
-
-    {
-        id: "iphone-17-pro-max",
-        name: "iPhone 17 Pro Max",
-        category: "smartphones",
-        categoryName: "Smartphones",
-        price: 1099,
-        image: "iphone17proMax.jpg",
-        description:
-            "Experience the iPhone 17 Pro Max with the powerful A19 Pro chip, " +
-            "advanced triple-camera system, titanium design, and an immersive " +
-            "Super Retina XDR display. Built for performance, creativity, and all-day battery life.",
-        features: [
-            "A19 Pro Chip",
-            "6.9-inch Super Retina XDR Display",
-            "Triple 48MP Camera System",
-            "Titanium Design",
-            "Face ID & 5G"
-        ],
-        specifications: [
-            { name: "Processor", value: "Apple A19 Pro" },
-            { name: "Memory", value: "12GB" },
-            { name: "Screen", value: "6.9-inch Super Retina XDR, 120Hz" },
-            { name: "Camera", value: "Triple 48MP" },
-            { name: "Battery", value: "Up to 39 hours of video" }
-        ],
-        colors: [
-            { name: "Silver", image: "iphone17proMaxSilver.jpg" },
-            { name: "Black", image: "iphone17proMaxBlack.jpg" },
-            { name: "Blue", image: "iphone17proMaxBlue.jpg" },
-            { name: "Gold", image: "iphone17proMaxGold.jpg" }
-        ],
-        stock: 120,
-        optionNames: ["Storage"],
-        // Price for each option (JOD)
-        optionPrices: { "256GB": 1099, "512GB": 1299, "1TB": 1499 },
-        translations: {
-            ar: {
-                name: "آيفون 17 برو ماكس",
-                description:
-                    "استمتع بآيفون 17 برو ماكس مع شريحة A19 برو القوية، ونظام كاميرا ثلاثي متطور، " +
-                    "وتصميم من التيتانيوم، وشاشة سوبر ريتنا إكس دي آر الغامرة. " +
-                    "صُمم للأداء والإبداع وبطارية تدوم طوال اليوم.",
-                features: [
-                    "شريحة A19 برو",
-                    "شاشة سوبر ريتنا إكس دي آر قياس 6.9 بوصة",
-                    "نظام كاميرا ثلاثي بدقة 48 ميجابكسل",
-                    "تصميم من التيتانيوم",
-                    "بصمة الوجه وشبكة الجيل الخامس"
-                ],
-                words: {
-                    "Apple A19 Pro": "أبل A19 برو",
-                    "6.9-inch Super Retina XDR, 120Hz": "سوبر ريتنا إكس دي آر 6.9 بوصة، 120 هرتز",
-                    "Triple 48MP": "ثلاثية بدقة 48 ميجابكسل",
-                    "Up to 39 hours of video": "حتى 39 ساعة من الفيديو"
-                }
-            }
-        }
-    },
-
-    {
-        id: "samsung-galaxy-s26",
-        name: "Samsung Galaxy S26",
-        category: "smartphones",
-        categoryName: "Smartphones",
-        price: 699,
-        image: "SamsungGalaxyS26.jpg",
-        description:
-            "The Samsung Galaxy S26 combines a bright AMOLED display, a fast processor, " +
-            "and a versatile camera system in a slim design made for everyday use.",
-        features: [
-            "Dynamic AMOLED 2X Display",
-            "Triple Camera System",
-            "Long-lasting Battery",
-            "Fast Wireless Charging",
-            "5G Connectivity"
-        ],
-        specifications: [
-            { name: "Processor", value: "Octa-core" },
-            { name: "Memory", value: "12GB" },
-            { name: "Screen", value: "6.3-inch Dynamic AMOLED 2X, 120Hz" },
-            { name: "Camera", value: "Triple, 50MP main" },
-            { name: "Battery", value: "4300 mAh" }
-        ],
-        colors: [],
-        stock: 40,
-        optionNames: ["Storage"],
-        // Price for each option (JOD)
-        optionPrices: { "256GB": 699, "512GB": 789 },
-        translations: {
-            ar: {
-                name: "سامسونج جالكسي S26",
-                description:
-                    "يجمع سامسونج جالكسي S26 بين شاشة أموليد ساطعة ومعالج سريع " +
-                    "ونظام كاميرا متعدد الاستخدامات، في تصميم نحيف للاستخدام اليومي.",
-                features: [
-                    "شاشة ديناميك أموليد 2X",
-                    "نظام كاميرا ثلاثي",
-                    "بطارية تدوم طويلًا",
-                    "شحن لاسلكي سريع",
-                    "اتصال بشبكة الجيل الخامس"
-                ],
-                words: {
-                    "Octa-core": "ثماني النواة",
-                    "6.3-inch Dynamic AMOLED 2X, 120Hz": "ديناميك أموليد 2X قياس 6.3 بوصة، 120 هرتز",
-                    "Triple, 50MP main": "ثلاثية، الرئيسية 50 ميجابكسل"
-                }
-            }
-        }
-    },
-
-    {
-        id: "macbook-pro-m5",
-        name: "MacBook Pro M5",
-        category: "laptops",
-        categoryName: "Laptops",
-        price: 1399,
-        image: "MacBookProM5.jpg",
-        description:
-            "MacBook Pro with the M5 chip delivers fast performance for work, design, " +
-            "and development, with a stunning Liquid Retina XDR display and all-day battery life.",
-        features: [
-            "Apple M5 Chip",
-            "Liquid Retina XDR Display",
-            "All-day Battery Life",
-            "Studio-quality Microphones",
-            "Thunderbolt Ports"
-        ],
-        specifications: [
-            { name: "Processor", value: "Apple M5, 10-core" },
-            { name: "Graphics Card", value: "Apple M5, 10-core" },
-            { name: "Screen", value: "14.2-inch Liquid Retina XDR, 120Hz" },
-            { name: "Battery", value: "Up to 24 hours" },
-            { name: "Weight", value: "1.55 kg" }
-        ],
-        colors: [],
-        stock: 60,
-        optionNames: ["Memory", "Storage"],
-        // Price for each option (JOD)
-        optionPrices: {
-            "16GB / 512GB": 1399,
-            "16GB / 1TB": 1599,
-            "24GB / 1TB": 1749,
-            "24GB / 2TB": 1899
-        },
-        translations: {
-            ar: {
-                name: "ماك بوك برو M5",
-                description:
-                    "يقدم ماك بوك برو مع شريحة M5 أداءً سريعًا للعمل والتصميم والبرمجة، " +
-                    "مع شاشة ليكويد ريتنا إكس دي آر المذهلة وبطارية تدوم طوال اليوم.",
-                features: [
-                    "شريحة أبل M5",
-                    "شاشة ليكويد ريتنا إكس دي آر",
-                    "بطارية تدوم طوال اليوم",
-                    "ميكروفونات بجودة الاستوديو",
-                    "منافذ ثندربولت"
-                ],
-                words: {
-                    "Apple M5, 10-core": "أبل M5، بعشر أنوية",
-                    "14.2-inch Liquid Retina XDR, 120Hz": "ليكويد ريتنا إكس دي آر 14.2 بوصة، 120 هرتز",
-                    "Up to 24 hours": "حتى 24 ساعة"
-                }
-            }
-        }
-    },
-
-    {
-        id: "asus-rog-strix",
-        name: "ASUS ROG Strix",
-        category: "gaming",
-        categoryName: "Gaming",
-        price: 1299,
-        image: "ASUS-ROG-Strix.jpg",
-        description:
-            "The ASUS ROG Strix gaming laptop is built for smooth gameplay, with a " +
-            "high refresh rate display, powerful graphics, and an advanced cooling system.",
-        features: [
-            "High Refresh Rate Display",
-            "Dedicated Gaming Graphics",
-            "RGB Backlit Keyboard",
-            "Advanced Cooling System",
-            "Wi-Fi 6E"
-        ],
-        specifications: [
-            { name: "Processor", value: "Intel Core Ultra 9" },
-            { name: "Graphics Card", value: "NVIDIA GeForce RTX 5070 Ti" },
-            { name: "Screen", value: "16-inch 2.5K, 240Hz" },
-            { name: "Battery", value: "90 Wh" },
-            { name: "Weight", value: "2.5 kg" }
-        ],
-        colors: [],
-        stock: 40,
-        optionNames: ["Memory", "Storage"],
-        // Price for each option (JOD)
-        optionPrices: {
-            "16GB / 1TB": 1299,
-            "32GB / 1TB": 1399,
-            "32GB / 2TB": 1449
-        },
-        translations: {
-            ar: {
-                name: "أسوس روج ستريكس",
-                description:
-                    "صُمم لابتوب الألعاب أسوس روج ستريكس للعب سلس، مع شاشة بمعدل تحديث عالٍ " +
-                    "ورسومات قوية ونظام تبريد متطور.",
-                features: [
-                    "شاشة بمعدل تحديث عالٍ",
-                    "كرت شاشة مخصص للألعاب",
-                    "لوحة مفاتيح بإضاءة ملونة",
-                    "نظام تبريد متطور",
-                    "واي فاي 6E"
-                ],
-                words: {
-                    "Intel Core Ultra 9": "إنتل كور ألترا 9",
-                    "NVIDIA GeForce RTX 5070 Ti": "إنفيديا جي فورس آر تي إكس 5070 تي آي",
-                    "16-inch 2.5K, 240Hz": "16 بوصة بدقة 2.5K، 240 هرتز"
-                }
-            }
-        }
-    },
-
-    {
-        id: "apple-watch-ultra",
-        name: "Apple Watch Ultra",
-        category: "smart-watches",
-        categoryName: "Smart Watches",
-        price: 649,
-        image: "Apple-Watch-Ultra.jpg",
-        description:
-            "Apple Watch Ultra is made for adventure, with a rugged titanium case, " +
-            "a bright display, precise GPS, and advanced health and fitness tracking.",
-        features: [
-            "Rugged Titanium Case",
-            "Always-On Bright Display",
-            "Precision Dual-frequency GPS",
-            "Health & Fitness Tracking",
-            "Water Resistant"
-        ],
-        specifications: [
-            { name: "Size", value: "49mm" },
-            { name: "Battery", value: "Up to 36 hours" },
-            { name: "Water Resistance", value: "100 meters" },
-            { name: "Compatibility", value: "iPhone" }
-        ],
-        colors: [],
-        translations: {
-            ar: {
-                name: "ساعة أبل ألترا",
-                description:
-                    "صُممت ساعة أبل ألترا للمغامرات، بهيكل متين من التيتانيوم وشاشة ساطعة " +
-                    "وتحديد دقيق للموقع وتتبع متقدم للصحة واللياقة.",
-                features: [
-                    "هيكل متين من التيتانيوم",
-                    "شاشة ساطعة تعمل دائمًا",
-                    "تحديد موقع دقيق بترددين",
-                    "تتبع الصحة واللياقة",
-                    "مقاومة للماء"
-                ],
-                words: {
-                    "Up to 36 hours": "حتى 36 ساعة",
-                    "iPhone": "آيفون"
-                }
-            }
-        }
-    },
-
-    {
-        id: "sony-wh-1000xm6",
-        name: "Sony WH-1000XM6",
-        category: "accessories",
-        categoryName: "Accessories",
-        price: 299,
-        image: "Sony-WH-1000XM6.jpg",
-        description:
-            "Sony WH-1000XM6 wireless headphones offer industry-leading noise cancellation, " +
-            "rich sound, and a comfortable design for long listening sessions.",
-        features: [
-            "Industry-leading Noise Cancellation",
-            "High-Resolution Audio",
-            "Long Battery Life",
-            "Quick Charging",
-            "Comfortable Lightweight Design"
-        ],
-        specifications: [
-            { name: "Connection", value: "Bluetooth 5.3" },
-            { name: "Battery", value: "Up to 30 hours" },
-            { name: "Noise Cancelling", value: "Yes" },
-            { name: "Weight", value: "254 g" }
-        ],
-        colors: [],
-        translations: {
-            ar: {
-                name: "سوني WH-1000XM6",
-                description:
-                    "تقدم سماعات سوني WH-1000XM6 اللاسلكية عزلًا رائدًا للضوضاء وصوتًا غنيًا " +
-                    "وتصميمًا مريحًا لجلسات الاستماع الطويلة.",
-                features: [
-                    "عزل رائد للضوضاء",
-                    "صوت عالي الدقة",
-                    "بطارية تدوم طويلًا",
-                    "شحن سريع",
-                    "تصميم مريح وخفيف الوزن"
-                ],
-                words: {
-                    "Bluetooth 5.3": "بلوتوث 5.3",
-                    "Up to 30 hours": "حتى 30 ساعة"
-                }
-            }
-        }
-    },
-
-    {
-        id: "playstation-6",
-        name: "PlayStation 6",
-        category: "gaming",
-        categoryName: "Gaming",
-        price: 549,
-        image: "PlayStation6.jpg",
-        description:
-            "PlayStation 6 brings next-generation gaming with fast loading, " +
-            "stunning graphics, and an immersive wireless controller.",
-        features: [
-            "Ultra-fast SSD",
-            "4K Gaming Graphics",
-            "Ray Tracing Support",
-            "Wireless Controller",
-            "3D Audio"
-        ],
-        specifications: [
-            { name: "Storage", value: "SSD" },
-            { name: "Resolution", value: "4K" },
-            { name: "In the Box", value: "Console, wireless controller, HDMI cable, power cable" }
-        ],
-        colors: [],
-        translations: {
-            ar: {
-                name: "بلايستيشن 6",
-                description:
-                    "يقدم بلايستيشن 6 الجيل القادم من الألعاب، بتحميل سريع " +
-                    "ورسومات مذهلة ويد تحكم لاسلكية غامرة.",
-                features: [
-                    "قرص تخزين فائق السرعة",
-                    "رسومات ألعاب بدقة 4K",
-                    "دعم تتبع الأشعة",
-                    "يد تحكم لاسلكية",
-                    "صوت ثلاثي الأبعاد"
-                ],
-                words: {
-                    "Console, wireless controller, HDMI cable, power cable": "جهاز الألعاب، يد تحكم لاسلكية، كيبل إتش دي إم آي، كيبل الطاقة"
-                }
-            }
-        }
-    },
-
-    {
-        id: "samsung-oled-tv",
-        name: "Samsung OLED TV",
-        category: "tvs",
-        categoryName: "TVs",
-        price: 1199,
-        image: "Samsung-OLED-TV.jpg",
-        description:
-            "Samsung OLED TV delivers deep blacks, vivid colors, and smart features " +
-            "for an amazing home entertainment experience.",
-        features: [
-            "4K OLED Display",
-            "HDR Support",
-            "Smart TV Apps",
-            "Dolby Atmos Sound",
-            "Slim Modern Design"
-        ],
-        specifications: [
-            { name: "Resolution", value: "4K" },
-            { name: "Panel Type", value: "OLED" },
-            { name: "Refresh Rate", value: "120Hz" },
-            { name: "System", value: "Tizen" }
-        ],
-        colors: [],
-        translations: {
-            ar: {
-                name: "تلفاز سامسونج أوليد",
-                description:
-                    "يقدم تلفاز سامسونج أوليد لونًا أسود عميقًا وألوانًا زاهية وميزات ذكية " +
-                    "لتجربة ترفيه منزلية رائعة.",
-                features: [
-                    "شاشة أوليد بدقة 4K",
-                    "دعم إتش دي آر",
-                    "تطبيقات التلفاز الذكي",
-                    "صوت دولبي أتموس",
-                    "تصميم نحيف وعصري"
-                ],
-                words: {
-                    "Tizen": "تايزن"
-                }
-            }
-        }
-    }
-
-];
-
-
-/* ==============================
-   2. CATEGORIES LIST
+   1. CATEGORIES LIST
 ============================== */
 
 const DEFAULT_CATEGORIES = [
@@ -511,10 +104,10 @@ function getCategoryName(categoryId) {
 
 
 /* ==============================
-   3. PRODUCTS STORE
+   2. PRODUCTS STORE
    The admin can change products, so the list is saved
    in localStorage ("faynexProducts"). The first time,
-   it starts from FAYNEX_PRODUCTS above.
+   it starts from FAYNEX_PRODUCTS (default-products.js).
    With the server, the products come from the database.
 ============================== */
 
@@ -605,7 +198,7 @@ function completeProductData({ optionPrices, ...product }, index) {
 
 // Change this number when FAYNEX_PRODUCTS changes (e.g. new prices),
 // so browsers with an old saved list get the new data.
-const PRODUCTS_DATA_VERSION = "5";
+const PRODUCTS_DATA_VERSION = "6";
 
 // Get all products (saved list or the default list)
 function getStoreProducts() {
@@ -677,7 +270,7 @@ function getProductImageSrc(product, imagesPath) {
 
 
 /* ==============================
-   4. PRODUCT HELPERS
+   3. PRODUCT HELPERS
 ============================== */
 
 // Find a product by its id
@@ -904,7 +497,7 @@ function getOptionLines(item) {
 
 
 /* ==============================
-   5. PRODUCT REVIEWS
+   4. PRODUCT REVIEWS
    Saved in the database, or in localStorage
    ("faynexReviews") in the demo.
    Ratings are calculated from real reviews only.
@@ -999,7 +592,7 @@ function hasOffer(product) {
 
 
 /* ==============================
-   6. PRODUCT STOCK
+   5. PRODUCT STOCK
    Checkout takes items from the stock,
    a cancelled order gives them back.
    With the server, the database does the same.
@@ -1084,7 +677,7 @@ function getStockProblems(cartItems) {
 
 
 /* ==============================
-   7. PRODUCT CARDS (Home & Shop)
+   6. PRODUCT CARDS (Home & Shop)
    Containers with data-store-products are filled
    from the products store, so admin changes appear.
 ============================== */
@@ -1205,7 +798,7 @@ renderStoreProductCards();
 
 
 /* ==============================
-   8. CATEGORY CARDS AND LISTS
+   7. CATEGORY CARDS AND LISTS
    Filled from the categories store, like the products
 ============================== */
 
