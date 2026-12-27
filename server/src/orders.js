@@ -6,6 +6,7 @@ import { z } from "zod";
 import { getActiveCoupon } from "./coupons.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
+import { emailCustomer } from "./order-emails.js";
 import { addTax, calculateTotals, toCents } from "./prices.js";
 import { emailRule, profileSchema } from "./users.js";
 import { findVariant, getItemImage, getVariantName, withVariants } from "./variants.js";
@@ -186,8 +187,9 @@ function getOrderItems(cart) {
 }
 
 // Everything happens together, or nothing happens
-export function placeOrder(userId, { customer, shippingAddress, paymentMethod, coupon, expectedTotal }) {
-    return db.$transaction(async function (transaction) {
+export async function placeOrder(userId, { customer, shippingAddress, paymentMethod, coupon, expectedTotal }) {
+
+    const order = await db.$transaction(async function (transaction) {
 
         // A second click waits here, then it finds an empty cart
         await transaction.$queryRaw`SELECT 1 FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
@@ -216,7 +218,7 @@ export function placeOrder(userId, { customer, shippingAddress, paymentMethod, c
                 "Your cart or a price has changed. Please check your cart again.");
         }
 
-        const order = await transaction.order.create({
+        const newOrder = await transaction.order.create({
             data: {
                 userId, paymentMethod, coupon, ...customer, ...shippingAddress, ...totals,
                 items: { create: items }
@@ -226,8 +228,12 @@ export function placeOrder(userId, { customer, shippingAddress, paymentMethod, c
 
         await transaction.cartItem.deleteMany({ where: { userId } });
 
-        return formatOrder(order);
+        return formatOrder(newOrder);
     });
+
+    emailCustomer(order, true);
+
+    return order;
 }
 
 
@@ -255,41 +261,48 @@ export async function getUserOrders(userId) {
 /* ==================== Change the Status ==================== */
 
 // beforeChange: runs while the order is locked, and can stop the change
-export function changeOrderStatus(orderNumber, status, beforeChange) {
+export async function changeOrderStatus(orderNumber, status, beforeChange) {
 
     const id = getOrderId(orderNumber);
 
-    return db.$transaction(async function (transaction) {
+    const { order, isNewStatus } = await db.$transaction(async function (transaction) {
 
         await transaction.$queryRaw`SELECT 1 FROM "Order" WHERE "id" = ${id} FOR UPDATE`;
 
-        const order = await transaction.order.findUnique({ where: { id }, include: orderDetails });
+        const oldOrder = await transaction.order.findUnique({ where: { id }, include: orderDetails });
 
-        if (!order) {
+        if (!oldOrder) {
             throw new ApiError(404, "NOT_FOUND", "This order does not exist.");
         }
 
-        await beforeChange(order, transaction);
+        await beforeChange(oldOrder, transaction);
 
         // Cancelling gives the products back, and undoing it takes them again
-        if (order.status !== "Cancelled" && status === "Cancelled") {
-            await changeStock(transaction, order.items, +1);
+        if (oldOrder.status !== "Cancelled" && status === "Cancelled") {
+            await changeStock(transaction, oldOrder.items, +1);
         }
 
-        if (order.status === "Cancelled" && status !== "Cancelled") {
-            await changeStock(transaction, order.items, -1);
+        if (oldOrder.status === "Cancelled" && status !== "Cancelled") {
+            await changeStock(transaction, oldOrder.items, -1);
         }
 
         const isCancelled = status === "Cancelled";
 
         const updatedOrder = await transaction.order.update({
             where: { id },
-            data: { status, cancelledAt: isCancelled ? order.cancelledAt ?? new Date() : null },
+            data: { status, cancelledAt: isCancelled ? oldOrder.cancelledAt ?? new Date() : null },
             include: orderDetails
         });
 
-        return formatOrder(updatedOrder);
+        return { order: formatOrder(updatedOrder), isNewStatus: oldOrder.status !== status };
     });
+
+    // Saving the same status again sends nothing
+    if (isNewStatus) {
+        emailCustomer(order);
+    }
+
+    return order;
 }
 
 export function cancelMyOrder(userId, orderNumber) {

@@ -32,6 +32,7 @@ The store works in two ways:
 - A forgotten password is changed with an email link that works once, for 30 minutes
 - Checkout with card validation or cash on delivery
 - Order details, and cancelling an order while it is pending
+- Emails after an order and for every new status
 - Contact form and newsletter
 
 ### Dashboard
