@@ -16,6 +16,8 @@ model Category {
   // The card on the Home and Categories pages
   image       String    @default("")
   description String    @default("")
+  // The names above are in English: { "ar": { "name": "...", "description": "..." } }
+  translations Json     @default("{}")
   position    Int
   products    Product[]
 }
@@ -39,6 +41,8 @@ model Product {
   status        ProductStatus @default(Active)
   image         String
   features      String[]
+  // { "ar": { "name", "description", "features": [], "words": { "Black": "أسود" } } }
+  translations  Json          @default("{}")
   // [{ "name": "Processor", "value": "Apple M5" }]
   specifications Json         @default("[]")
   // [{ "name": "Black", "image": "file.jpg" }]
@@ -212,6 +216,8 @@ model OrderItem {
   product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
   productId String?
   name      String
+  // Like the one of the product, with only the words of this choice
+  translations Json  @default("{}")
   image     String
   color     String   @default("")
   option    String   @default("")

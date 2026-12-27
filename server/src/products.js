@@ -28,6 +28,7 @@ export function formatProduct(product) {
         status: product.status,
         image: product.image,
         features: product.features,
+        translations: product.translations,
         specifications: product.specifications,
         colors: product.colors,
         optionNames: product.optionNames,

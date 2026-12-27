@@ -29,8 +29,138 @@ const removedVariants = new Set();
 
 
 /* ==============================
-   2. COLOR AND OPTION ROWS
+   2. WORDS IN BOTH LANGUAGES
+   A word is { en: "Black", ar: "أسود" }. The language files know
+   the usual ones, so the second field shows only for a new word.
 ============================== */
+
+const isArabic = text => /[\u0600-\u06FF]/.test(text);
+
+// The admin can write an English word on the Arabic page, and the opposite
+const getWordLanguage = text => isArabic(text) ? "ar" : "en";
+const getOtherLanguage = text => isArabic(text) ? "en" : "ar";
+
+function findKnownWord(text) {
+
+    // Codes are the same in every language: 4K, M5
+    if (!isArabic(text) && !/[A-Za-z]{2}/.test(text)) {
+        return { en: text, ar: text };
+    }
+
+    const number = /[\d.]+/.exec(text)?.[0] ?? "";
+    const compact = value => simplifyText(value).replace(/[ -]/g, "");
+
+    for (const [name, englishText] of Object.entries(TEXTS_EN).filter(([name]) => /^(word|unit)\./.test(name))) {
+
+        const en = englishText.replace("{{number}}", number);
+        const ar = TEXTS_AR[name].replace("{{number}}", number);
+
+        if ([en, ar].some(value => compact(value) === compact(text))) {
+            // The saved variants have the English one, so it stays as it was written
+            return { en: isArabic(text) ? en : text, ar };
+        }
+    }
+
+    return undefined;
+}
+
+// list: many words with a comma between them
+function createWordFieldHTML({ className, maxLength, label, placeholder = "", list = "" }) {
+    return `
+        <span class="word-field ${className}-field">
+            <input type="text" class="${className}" maxlength="${maxLength}" dir="auto"
+                placeholder="${escapeAdminHTML(placeholder)}" aria-label="${label}" ${list && `list="${list}"`}>
+            <input type="text" class="other-language" maxlength="${maxLength}" dir="auto" hidden>
+        </span>
+    `;
+}
+
+function splitWords(input) {
+    return (input.matches(".option-values, .option-values + input") ? input.value.split(/[,،]/) : [input.value])
+        .map(value => value.trim())
+        .filter(Boolean);
+}
+
+// The words of a field. The second field has only the ones that nobody knows.
+function readWords(row, className) {
+
+    const input = row.querySelector("." + className);
+    const otherWords = splitWords(input.nextElementSibling);
+
+    return [...new Set(splitWords(input))].map(function (text) {
+        const knownWord = findKnownWord(text);
+        const savedWord = knownWord && input.savedWords?.find(word => word[pageLanguage] === text);
+
+        return savedWord ?? knownWord
+            ?? { [getWordLanguage(text)]: text, [getOtherLanguage(text)]: otherWords.shift() ?? "" };
+    });
+}
+
+const readWord = (row, className) => readWords(row, className)[0];
+
+// Until the admin writes the English of a new word, the Arabic is its name
+const getWordKey = word => word.en || word.ar;
+
+function showOtherLanguage(input) {
+
+    const otherInput = input.nextElementSibling;
+    const newWords = splitWords(input).filter(text => !findKnownWord(text));
+    const words = newWords.join(t("common.comma"));
+
+    otherInput.hidden = newWords.length === 0;
+    otherInput.placeholder = t(isArabic(words) ? "adminAddProduct.inEnglish" : "adminAddProduct.inArabic", { words });
+    otherInput.setAttribute("aria-label", otherInput.placeholder);
+}
+
+// englishWords: from the saved product, or the usual ones of the category
+function fillWords(row, className, englishWords, translatedWords = {}) {
+
+    const input = row.querySelector("." + className);
+    const words = englishWords.filter(Boolean)
+        .map(en => ({ en, ar: translatedWords[en] ?? getArabicWord(en) ?? "" }));
+    const separator = t("common.comma");
+    const getShownText = word => word[pageLanguage] || word.en;
+
+    input.savedWords = words;
+    input.value = words.map(getShownText).join(separator);
+    input.nextElementSibling.value = words
+        .filter(word => !findKnownWord(getShownText(word)))
+        .map(word => word[getOtherLanguage(getShownText(word))]).join(separator);
+
+    showOtherLanguage(input);
+}
+
+[colorRows, optionRows, specificationRows].forEach(function (rows) {
+    rows.addEventListener("input", function ({ target }) {
+        if (target.matches(".word-field input:first-child")) {
+            showOtherLanguage(target);
+        }
+    });
+});
+
+function getAllFormWords() {
+    return [
+        ...getFormColors().map(color => color.word),
+        ...getFormOptions().flatMap(option => [option.word, ...option.valueWords]),
+        ...getFormSpecifications().flatMap(item => [item.word, item.valueWord])
+    ].filter(Boolean);
+}
+
+// { Black: "أسود" }, for the translation of the product
+function getFormWords() {
+    return Object.fromEntries(getAllFormWords().map(word => [getWordKey(word), word.ar || word.en]));
+}
+
+
+/* ==============================
+   3. COLOR AND OPTION ROWS
+============================== */
+
+const USUAL_COLORS = [
+    "Black", "White", "Silver", "Gray", "Gold", "Blue", "Green", "Red", "Pink", "Purple"
+];
+
+document.getElementById("color-names").append(...USUAL_COLORS.map(color => new Option("", t(`word.${color}`))));
 
 function createRow(html) {
 
@@ -52,11 +182,13 @@ function createRow(html) {
 }
 
 // color: { name, image }. Without a picture, it shows the image of the product.
-function addColorRow(color, hasOwnImage) {
+function addColorRow(color, hasOwnImage, translatedWords) {
 
     const row = createRow(`
-        <input type="text" class="color-name" list="color-names" maxlength="50" placeholder="${t("adminAddProduct.colorExample")}"
-            aria-label="${t("adminAddProduct.colorName")}">
+        ${createWordFieldHTML({
+            className: "color-name", maxLength: 50, list: "color-names",
+            label: t("adminAddProduct.colorName"), placeholder: t("adminAddProduct.colorExample")
+        })}
         <label class="color-picture">
             <img class="color-preview" alt="" hidden>
             <span>${t("adminAddProduct.choosePicture")}</span>
@@ -72,7 +204,7 @@ function addColorRow(color, hasOwnImage) {
         row.querySelector(".color-picture span").textContent = t("adminProfile.changePicture");
     }
 
-    row.querySelector(".color-name").value = color?.name || "";
+    fillWords(row, "color-name", [color?.name], translatedWords);
 
     if (hasOwnImage) {
         row.savedImage = color.image;
@@ -94,15 +226,21 @@ function addColorRow(color, hasOwnImage) {
     return row;
 }
 
-function addOptionRow(name = "", values = []) {
+function addOptionRow(name = "", values = [], translatedWords = {}) {
 
     const row = createRow(`
-        <input type="text" class="option-name" maxlength="50" placeholder="${t("adminAddProduct.optionExample")}" aria-label="${t("adminAddProduct.optionName")}">
-        <input type="text" class="option-values" maxlength="500" placeholder="${t("adminAddProduct.optionValuesExample")}" aria-label="${t("adminAddProduct.optionValues")}">
+        ${createWordFieldHTML({
+            className: "option-name", maxLength: 50,
+            label: t("adminAddProduct.optionName"), placeholder: t("adminAddProduct.optionExample")
+        })}
+        ${createWordFieldHTML({
+            className: "option-values", maxLength: 500,
+            label: t("adminAddProduct.optionValues"), placeholder: t("adminAddProduct.optionValuesExample")
+        })}
     `);
 
-    row.querySelector(".option-name").value = name;
-    row.querySelector(".option-values").value = values.join(", ");
+    fillWords(row, "option-name", [name], translatedWords);
+    fillWords(row, "option-values", values, translatedWords);
     optionRows.appendChild(row);
     updateAddOptionButton();
 
@@ -116,18 +254,22 @@ function updateAddOptionButton() {
 // Rows without a name or without values are not used
 function getFormColors() {
     return Array.from(colorRows.children)
-        .map(row => ({ row, name: row.querySelector(".color-name").value.trim() }))
-        .filter(color => color.name);
+        .map(row => ({ row, word: readWord(row, "color-name") }))
+        .filter(color => color.word)
+        .map(({ row, word }) => ({ row, word, name: getWordKey(word) }));
 }
 
 function getFormOptions() {
     return Array.from(optionRows.children)
         .map(function (row) {
-            const values = row.querySelector(".option-values").value.split(/[,،]/).map(value => value.trim());
+            const word = readWord(row, "option-name");
+            const valueWords = readWords(row, "option-values");
 
             return {
-                name: row.querySelector(".option-name").value.trim(),
-                values: [...new Set(values.filter(Boolean))]
+                word,
+                valueWords,
+                name: word ? getWordKey(word) : "",
+                values: [...new Set(valueWords.map(getWordKey))]
             };
         })
         .filter(option => option.values.length > 0);
@@ -147,19 +289,23 @@ function showCategoryOptions(category) {
 
 
 /* ==============================
-   3. SPECIFICATION ROWS
+   4. SPECIFICATION ROWS
 ============================== */
 
-function addSpecificationRow({ name = "", value = "" } = {}) {
+function addSpecificationRow({ name = "", value = "" } = {}, translatedWords = {}) {
 
     const row = createRow(`
-        <input type="text" class="specification-name" maxlength="50" placeholder="${t("adminAddProduct.specificationExample")}"
-            aria-label="${t("adminAddProduct.specificationName")}">
-        <input type="text" class="specification-value" maxlength="200" aria-label="${t("adminAddProduct.specificationValue")}">
+        ${createWordFieldHTML({
+            className: "specification-name", maxLength: 50,
+            label: t("adminAddProduct.specificationName"), placeholder: t("adminAddProduct.specificationExample")
+        })}
+        ${createWordFieldHTML({
+            className: "specification-value", maxLength: 200, label: t("adminAddProduct.specificationValue")
+        })}
     `);
 
-    row.querySelector(".specification-name").value = name;
-    row.querySelector(".specification-value").value = value;
+    fillWords(row, "specification-name", [name], translatedWords);
+    fillWords(row, "specification-value", [value], translatedWords);
     specificationRows.appendChild(row);
 
     return row;
@@ -168,32 +314,32 @@ function addSpecificationRow({ name = "", value = "" } = {}) {
 // Rows without a value are not saved
 function getFormSpecifications() {
     return Array.from(specificationRows.children)
-        .map(function (row) {
-            return {
-                name: row.querySelector(".specification-name").value.trim(),
-                value: row.querySelector(".specification-value").value.trim()
-            };
-        })
-        .filter(item => item.value);
+        .map(row => ({ word: readWord(row, "specification-name"), valueWord: readWord(row, "specification-value") }))
+        .filter(item => item.valueWord)
+        .map(function ({ word, valueWord }) {
+            return { word, valueWord, name: word ? getWordKey(word) : "", value: getWordKey(valueWord) };
+        });
 }
 
 // The fields change with the category. What the admin wrote stays.
 function showCategorySpecifications(category) {
 
-    const specifications = getFormSpecifications();
-    const names = specifications.map(item => item.name);
+    const names = getFormSpecifications().map(item => item.name);
 
     const emptyFields = (CATEGORY_SPECIFICATIONS[category] || [])
         .filter(name => !names.includes(name))
         .map(name => ({ name }));
 
-    specificationRows.replaceChildren();
-    [...specifications, ...emptyFields].forEach(addSpecificationRow);
+    Array.from(specificationRows.children)
+        .filter(row => !readWord(row, "specification-value"))
+        .forEach(row => row.remove());
+
+    emptyFields.forEach(item => addSpecificationRow(item));
 }
 
 
 /* ==============================
-   4. PRICE AND STOCK TABLE
+   5. PRICE AND STOCK TABLE
 ============================== */
 
 // Every color with every value: [{ color: "Black", option: "16GB / 512GB" }]
@@ -249,7 +395,7 @@ function createVariantRow(combination) {
     }
 
     const numbers = variantNumbers.get(key);
-    const name = escapeAdminHTML(getVariantText(combination));
+    const name = escapeAdminHTML(getVariantText(combination, { translations: { ar: { words: getFormWords() } } }));
     const row = document.createElement("tr");
 
     row.innerHTML = `
@@ -319,7 +465,7 @@ function renderVariants() {
     restoreVariantsButton.textContent = t("adminAddProduct.bringBack", { number: removedCount });
 
     variantsHead.textContent =
-        [getFormColors().length > 0 ? t("product.color") : "", ...getFormOptions().map(option => option.name)]
+        [getFormColors().length > 0 ? t("product.color") : "", ...getFormOptions().map(option => option.word?.[pageLanguage])]
             .filter(Boolean).join(OPTION_SEPARATOR);
 
     // With combinations, each one has its own numbers
@@ -331,13 +477,15 @@ function renderVariants() {
 
 
 /* ==============================
-   5. FILL AND READ
+   6. FILL AND READ
 ============================== */
 
 function fillProductOptions(product) {
 
-    product.colors.forEach(color => addColorRow(color, color.image !== product.image));
-    product.specifications.forEach(addSpecificationRow);
+    const { words } = product.translations?.ar ?? {};
+
+    product.colors.forEach(color => addColorRow(color, color.image !== product.image, words));
+    product.specifications.forEach(item => addSpecificationRow(item, words));
 
     if (product.specifications.length === 0) {
         showCategorySpecifications(product.category);
@@ -345,7 +493,7 @@ function fillProductOptions(product) {
 
     getOptionGroups(product)
         .filter(group => group.position > 0)
-        .forEach(group => addOptionRow(group.name, group.values));
+        .forEach(group => addOptionRow(group.name, group.values, words));
 
     (product.variants || []).forEach(function (variant) {
         variantNumbers.set(getVariantKey(variant), {
@@ -371,7 +519,7 @@ function getOptionsError() {
     const options = getFormOptions();
     const optionNames = options.map(option => option.name);
 
-    if (Array.from(colorRows.children).some(row => row.newImage && !row.querySelector(".color-name").value.trim())) {
+    if (Array.from(colorRows.children).some(row => row.newImage && !readWord(row, "color-name"))) {
         return t("adminAddProduct.enterColorNames");
     }
 
@@ -411,6 +559,12 @@ function getOptionsError() {
         return t("adminAddProduct.keepOne");
     }
 
+    const newWord = getAllFormWords().find(word => !word.en || !word.ar);
+
+    if (newWord) {
+        return t("adminAddProduct.bothLanguages", { word: getWordKey(newWord) });
+    }
+
     return "";
 }
 
@@ -448,7 +602,7 @@ async function getSavedColors(productImage, uploadImage) {
 
 
 /* ==============================
-   6. FORM EVENTS
+   7. FORM EVENTS
 ============================== */
 
 document.getElementById("add-color-btn").addEventListener("click", function () {

@@ -20,7 +20,7 @@ document.querySelector(".categories-grid").innerHTML = getStoreCategories().map(
     return `
         <div class="category-card" data-filter="${id}">
             <i class="fa-solid ${escapeAdminHTML(category.icon)}"></i>
-            <h3>${escapeAdminHTML(category.name)}</h3>
+            <h3>${escapeAdminHTML(getItemName(category))}</h3>
             <span id="count-${id}"></span>
         </div>
     `;
@@ -86,15 +86,14 @@ function getProductStatus(product) {
 
 function getFilteredProducts() {
 
-    const searchValue = productsSearch.value.trim().toLowerCase();
+    const searchText = productsSearch.value;
 
     return getStoreProducts().filter(function (product) {
 
         const matchesCategory = productsCategory === "all" || product.category === productsCategory;
 
-        const searchText = [product.name, product.brand, product.sku].join(" ").toLowerCase();
-
-        return matchesCategory && searchText.includes(searchValue);
+        return matchesCategory && (hasNameLike(product, searchText)
+            || simplifyText(`${product.brand} ${product.sku}`).includes(simplifyText(searchText)));
     });
 }
 
@@ -121,7 +120,7 @@ function renderProductsTable() {
 
         const status = getProductStatus(product);
         const id = escapeAdminHTML(product.id);
-        const name = escapeAdminHTML(product.name);
+        const name = escapeAdminHTML(getItemName(product));
 
         return `
             <tr>
@@ -168,7 +167,7 @@ function confirmDeleteProduct(productId) {
 
     openAdminModal(
         t("adminProducts.delete"),
-        `<p>${t("adminProducts.deleteQuestion", { name: `<strong>${escapeAdminHTML(product.name)}</strong>` })}</p>`,
+        `<p>${t("adminProducts.deleteQuestion", { name: `<strong>${escapeAdminHTML(getItemName(product))}</strong>` })}</p>`,
         [
             { text: t("common.cancel"), onClick: closeAdminModal },
             {
@@ -190,7 +189,7 @@ function confirmDeleteProduct(productId) {
                     renderProductCounts();
                     renderProductsTable();
 
-                    showNotification(t("admin.itemDeleted", { name: product.name }), t("adminProducts.deletedTitle"));
+                    showNotification(t("admin.itemDeleted", { name: getItemName(product) }), t("adminProducts.deletedTitle"));
                 }
             }
         ]

@@ -98,10 +98,7 @@ function formatOrderStatus(status) {
 
 // Get product name
 function getOrderProductName(product) {
-    return product.name
-        || product.title
-        || product.productName
-        || t("product.aProduct");
+    return getItemName(product);
 }
 
 // Get product price

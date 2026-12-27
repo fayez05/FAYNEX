@@ -245,7 +245,9 @@ function getTopProducts(orders, limit = 5) {
             const name = product.name || t("product.aProduct");
 
             if (!totals[name]) {
-                totals[name] = { name: name, quantity: 0, revenue: 0, image: product.image };
+                const { translations } = getStoreProducts().find(({ id }) => id === product.id) ?? product;
+
+                totals[name] = { name, translations, quantity: 0, revenue: 0, image: product.image };
             }
 
             const quantity = Number(product.quantity) || 1;

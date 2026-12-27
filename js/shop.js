@@ -144,12 +144,16 @@ function initializeProductFilters() {
     function renderCategoryFilters() {
 
         const category = categoryFilter.value;
-
-        const categoryItems = getVisibleProducts()
-            .filter(product => category === "all" || product.category === category)
-            .map(product => filterItems.get(product.id));
+        const categoryProducts = getVisibleProducts()
+            .filter(product => category === "all" || product.category === category);
+        const categoryItems = categoryProducts.map(product => filterItems.get(product.id));
 
         const groups = category === "all" ? [] : getFilterGroups(categoryItems);
+
+        // Any product that has the word can translate it
+        const translate = word => translateWord(
+            categoryProducts.find(product => getTranslation(product).words?.[word]) ?? categoryProducts[0], word
+        );
 
         categoryFilters.replaceChildren(...groups.map(function ({ name, values }) {
 
@@ -158,7 +162,7 @@ function initializeProductFilters() {
             const list = document.createElement("div");
 
             group.className = "filter-group";
-            legend.textContent = name;
+            legend.textContent = translate(name);
             list.className = "filter-values";
 
             values.forEach(function (value) {
@@ -168,7 +172,7 @@ function initializeProductFilters() {
                 checkbox.type = "checkbox";
                 checkbox.name = name;
                 checkbox.value = value;
-                label.append(checkbox, value);
+                label.append(checkbox, translate(value));
                 list.appendChild(label);
             });
 
@@ -250,20 +254,12 @@ function initializeProductFilters() {
 
     // Get matching and sorted products
     function getFilteredProducts() {
-        const searchValue = searchInput.value.trim().toLowerCase();
+        const searchValue = searchInput.value;
         const categoryValue = categoryFilter.value;
         const sortValue = sortSelect.value;
 
         const filteredCards = productCards.filter(function (card) {
-            const productName = card.querySelector("h3");
-
-            if (!productName) {
-                return false;
-            }
-
-            const name = productName.textContent.trim().toLowerCase();
-
-            const matchesSearch = name.includes(searchValue);
+            const matchesSearch = hasNameLike(getProductById(card.dataset.productId), searchValue);
 
             const matchesCategory =
                 categoryValue === "all" ||

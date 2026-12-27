@@ -61,6 +61,27 @@ function hasRightVariants({ colors, optionNames, variants }) {
         });
 }
 
+// The words of the product that customers see, and the store has no
+// other place for their translation
+function getWords({ colors, optionNames, variants, specifications }) {
+    return [...new Set([
+        ...colors.map(color => color.name),
+        ...optionNames,
+        ...variants.flatMap(variant => variant.option.split(OPTION_SEPARATOR)),
+        ...specifications.flatMap(({ name, value }) => [name, value])
+    ])].filter(Boolean);
+}
+
+function hasAllWords(product) {
+    const { words } = product.translations.ar;
+
+    return getWords(product).every(word => Object.hasOwn(words, word) && words[word] !== "");
+}
+
+const hasSameFeatures = ({ features, translations }) => features.length === translations.ar.features.length;
+
+const featuresRule = z.array(requiredText("errors.featuresNotSame", 200)).max(30).default([]);
+
 export const productSchema = z.object({
     name: requiredText("errors.productNameRequired", 200),
     category: requiredText("errors.categoryRequired", 100),
@@ -72,6 +93,18 @@ export const productSchema = z.object({
     status: z.enum(["Active", "Hidden"]),
     description: requiredText("errors.descriptionRequired", 5000),
     image: imageRule,
+
+    features: featuresRule,
+
+    translations: z.object({
+        ar: z.object({
+            name: requiredText("errors.arabicRequired", 200),
+            description: requiredText("errors.arabicRequired", 5000),
+            features: featuresRule,
+            words: z.record(z.string().max(200), z.string().trim().max(200)).default({})
+        }, "errors.arabicRequired")
+    }, "errors.arabicRequired"),
+
     colors: z.array(z.object({
         name: requiredText("errors.colorRequired", 50),
         image: imageRule
@@ -85,7 +118,9 @@ export const productSchema = z.object({
     optionNames: z.array(requiredText("errors.optionNameRequired", 50)).max(3).default([])
         .refine(isUnique, "errors.sameOption"),
     variants: z.array(variantSchema).max(100, "errors.tooManyVariants").default([])
-}).refine(hasRightVariants, "errors.wrongOptions");
+}).refine(hasRightVariants, "errors.wrongOptions")
+    .refine(hasSameFeatures, "errors.featuresNotSame")
+    .refine(hasAllWords, "errors.wordsRequired");
 
 
 /* ==================== Helpers ==================== */
@@ -127,8 +162,18 @@ function getNewVariants({ variants, discount }, oldVariants = []) {
 }
 
 // The fields that are saved the same way when adding and editing
-function getProductData({ category, stock, previousStock, sku, variants, ...product }) {
-    return { ...product, ...getPrices(product), categoryId: category };
+function getProductData({ category, stock, previousStock, sku, variants, translations, ...product }) {
+
+    const { words, ...translation } = translations.ar;
+    // Only the words that this product still uses
+    const usedWords = getWords({ ...product, variants }).map(word => [word, words[word]]);
+
+    return {
+        ...product,
+        ...getPrices(product),
+        translations: { ar: { ...translation, words: Object.fromEntries(usedWords) } },
+        categoryId: category
+    };
 }
 
 // The database checks the SKU and the category

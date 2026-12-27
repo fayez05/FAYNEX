@@ -7,6 +7,7 @@ import { config } from "./config.js";
 import { db } from "./db.js";
 import { sendEmail } from "./emails.js";
 import { formatPrice, t } from "./i18n.js";
+import { getVariantName } from "./variants.js";
 
 
 /* ==================== Texts ==================== */
@@ -29,11 +30,11 @@ function getTexts(language, { orderNumber: number, status }, isNew) {
 
 function getRows(language, order) {
 
-    const products = order.products.map(function ({ name, color, option, quantity, price }) {
-        const choice = [color, option].filter(Boolean).join(", ");
+    const products = order.products.map(function ({ quantity, price, color = "", option = "", ...item }) {
+        const name = getVariantName(item, { color, option }, language);
 
         return {
-            name: `${quantity} × ${name}${choice ? ` (${choice})` : ""}`,
+            name: `${quantity} × ${name}`,
             value: formatPrice(language, price * quantity)
         };
     });

@@ -9,7 +9,9 @@ import { ApiError } from "./errors.js";
 import { emailCustomer } from "./order-emails.js";
 import { addTax, calculateTotals, toCents } from "./prices.js";
 import { emailRule, profileSchema } from "./users.js";
-import { findVariant, getItemImage, getVariantName, withVariants } from "./variants.js";
+import {
+    findVariant, getChoiceTranslations, getItemImage, getItemName, getVariantName, withVariants
+} from "./variants.js";
 
 
 /* ==================== Data Rules ==================== */
@@ -66,6 +68,7 @@ export function formatOrder(order) {
             return {
                 id: item.productId,
                 name: item.name,
+                translations: item.translations,
                 image: item.image,
                 color: item.color || undefined,
                 option: item.option || undefined,
@@ -142,11 +145,11 @@ export async function changeStock(transaction, items, direction) {
         const change = direction * item.quantity;
 
         if (variant.stock + change < 0) {
-            const name = getVariantName(product, item);
+            
 
             throw new ApiError(409, "NOT_ENOUGH_STOCK", variant.stock === 0
                 ? "errors.outOfStock"
-                : "errors.onlyLeft", { name, stock: variant.stock });
+                : "errors.onlyLeft", language => ({ name: getVariantName(product, item, language), stock: variant.stock }));
         }
 
         const data = { stock: { increment: change } };
@@ -170,12 +173,13 @@ function getOrderItems(cart) {
 
         if (product.status !== "Active" || !variant) {
             throw new ApiError(409, "PRODUCT_NOT_AVAILABLE",
-                "errors.notAvailable", { name: product.name });
+                "errors.notAvailable", language => ({ name: getItemName(product, language) }));
         }
 
         return {
             productId: product.id,
             name: product.name,
+            translations: getChoiceTranslations(product, { color, option }),
             image: getItemImage(product, color),
             color,
             option,

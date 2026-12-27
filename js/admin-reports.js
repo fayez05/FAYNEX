@@ -57,12 +57,12 @@ function renderSalesReport(report) {
 
 function renderReportTopProducts() {
 
-    const searchValue = reportsSearch.value.trim().toLowerCase();
+    
 
     // Rank is decided before searching, so it stays the same
     const products = getTopProducts(getAllOrders(), 10)
         .map((product, index) => ({ ...product, rank: index }))
-        .filter(product => product.name.toLowerCase().includes(searchValue))
+        .filter(product => hasNameLike(product, reportsSearch.value))
         .slice(0, 5);
 
     if (products.length === 0) {
@@ -79,7 +79,7 @@ function renderReportTopProducts() {
             <div class="report-product-card">
                 <span class="rank ${rankClass}">${rankIcon}</span>
                 <div>
-                    <h4>${escapeAdminHTML(product.name)}</h4>
+                    <h4>${escapeAdminHTML(getItemName(product))}</h4>
                     <p>${t("adminReports.salesCount", { count: product.quantity })} · ${formatAdminPrice(product.revenue)}</p>
                 </div>
             </div>

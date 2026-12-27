@@ -302,7 +302,7 @@ function openOptionsWindow(product, imagesPath) {
 
     const addButton = optionsWindow.querySelector(".options-add-btn");
 
-    optionsWindow.querySelector("h2").textContent = product.name;
+    optionsWindow.querySelector("h2").textContent = getItemName(product);
 
 
     /* Color and Option Buttons */
@@ -319,7 +319,7 @@ function openOptionsWindow(product, imagesPath) {
         const title = group.querySelector("h3");
 
         colorName.className = "options-color-name";
-        title.append(isColor ? t("product.color") + ": " : name, isColor ? colorName : "");
+        title.append(isColor ? t("product.color") + ": " : translateWord(product, name), isColor ? colorName : "");
 
         const container = group.querySelector("div");
         container.className = isColor ? "options-colors" : "options-values";
@@ -333,10 +333,10 @@ function openOptionsWindow(product, imagesPath) {
                 const colorImage = document.createElement("img");
                 colorImage.src = getProductImageSrc(product.colors.find(color => color.name === value), imagesPath);
                 colorImage.alt = "";
-                button.setAttribute("aria-label", value);
+                button.setAttribute("aria-label", translateWord(product, value));
                 button.appendChild(colorImage);
             } else {
-                button.textContent = value;
+                button.textContent = translateWord(product, value);
             }
 
             button.addEventListener("click", function () {
@@ -369,7 +369,7 @@ function openOptionsWindow(product, imagesPath) {
 
         groups.forEach(function ({ position, buttons, colorName }) {
 
-            colorName.textContent = selectedVariant.color;
+            colorName.textContent = translateWord(product, selectedVariant.color);
 
             buttons.forEach(function ({ button, value }) {
                 button.setAttribute("aria-pressed", String(values[position] === value));
@@ -480,16 +480,18 @@ function initializeFavoriteButtons() {
 
         if (!productCard) return;
 
-        const name = productCard.querySelector("h3")
-            ?.textContent.trim();
+        const { productId } = productCard.dataset;
+        const product = getProductById(productId);
 
-        if (!name) return;
+        if (!product) return;
+
+        const name = getItemName(product);
 
         // Restore saved favorite state (guests have no favorites)
         const favorites = getCurrentUser() ? getFavorites() : [];
 
         const isFavorite = favorites.some(function (product) {
-            return product.name === name;
+            return product.id === productId;
         });
 
         updateFavoriteButton(button, isFavorite);
@@ -517,7 +519,7 @@ function initializeFavoriteButtons() {
 
             const alreadyFavorite = currentFavorites.some(
                 function (product) {
-                    return product.name === name;
+                    return product.id === productId;
                 }
             );
 
@@ -526,7 +528,7 @@ function initializeFavoriteButtons() {
                 // Remove only from favorites
                 const updatedFavorites = currentFavorites.filter(
                     function (product) {
-                        return product.name !== name;
+                        return product.id !== productId;
                     }
                 );
 
@@ -555,8 +557,8 @@ function initializeFavoriteButtons() {
 
                 // Add only to favorites
                 currentFavorites.push({
-                    id: productCard.dataset.productId,
-                    name: name,
+                    id: productId,
+                    name: product.name,
                     price: Number.isNaN(price) ? 0 : price,
                     image: image || ""
                 });

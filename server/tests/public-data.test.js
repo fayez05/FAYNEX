@@ -49,10 +49,10 @@ test("many visitors read the products once", async function () {
 test("a change in the dashboard shows at once", async function () {
 
     const admin = await createAdmin();
-    const { originalPrice, stock, name, category, description, image, sku } = await getWatch();
+    const { originalPrice, stock, ...watch } = await getWatch();
 
     await admin.put(`/api/admin/products/${watchId}`)
-        .send({ name, category, description, image, sku, stock, originalPrice: originalPrice + 100, status: "Active" })
+        .send({ ...watch, stock, originalPrice: originalPrice + 100 })
         .expect(200);
 
     expect((await getWatch()).originalPrice).toBe(originalPrice + 100);

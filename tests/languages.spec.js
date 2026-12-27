@@ -10,16 +10,6 @@ const html = page => page.locator("html");
 // The pages that have a translation
 const TRANSLATED_PAGES = ["/index.html", "/404.html", ...globSync("pages/*.html").map(path => "/" + path.replaceAll("\\", "/"))];
 
-// Written by the admin
-const PRODUCT_DATA = [
-    ".product-card h3", ".product-card img", ".category-card", ".customer-category-card h2",
-    ".customer-category-card p", ".customer-category-card img", "#category-filter option", "#category-filters",
-    ".product-right h1", ".description", ".product-features", ".product-options [data-color]", "#other-options",
-    "#specifications-body", "#breadcrumb-product", ".product-gallery img", ".product-left img", ".related-card",
-    ".cart-product", ".checkout-product-info", ".checkout-product-details", ".order-product-row"
-];
-
-
 /* ==================== The Files ==================== */
 
 // "cart.items_one" and "cart.items_other" are one name
@@ -78,9 +68,7 @@ for (const [language, locale] of [["ar", "ar-JO"], ["en", "en-US"]]) {
                 await expect(html(page)).toHaveAttribute("lang", language);
                 await expect(html(page)).toHaveAttribute("dir", language === "ar" ? "rtl" : "ltr");
 
-                const productTitle = path.includes("product-details") ? ["title"] : [];
-
-                expect(await findOtherWords(page, language, [...PRODUCT_DATA, ...productTitle])).toEqual([]);
+                expect(await findOtherWords(page, language)).toEqual([]);
 
                 const extraWidth = await page.evaluate(function () {
                     return document.documentElement.scrollWidth - document.documentElement.clientWidth;
@@ -94,14 +82,6 @@ for (const [language, locale] of [["ar", "ar-JO"], ["en", "en-US"]]) {
 
 
 /* ==================== The Dashboard ==================== */
-
-// Like PRODUCT_DATA, in the dashboard
-const DASHBOARD_DATA = [
-    ".category-card h3", "#products-body td:nth-child(-n+3)", "#products-body button", "#categories-body td:nth-child(2)", "#categories-body .actions > *", "#top-category",
-    "#product-category option", "#color-names", "#offers-body td:nth-child(-n+2) *", "#offers-body button",
-    "#top-products-list img", "#top-products-list h4", "#report-top-products h4",
-    "#admin-modal .details-list:not(:last-of-type) li > span"
-];
 
 for (const [language, locale] of [["ar", "ar-JO"], ["en", "en-US"]]) {
 
@@ -118,7 +98,7 @@ for (const [language, locale] of [["ar", "ar-JO"], ["en", "en-US"]]) {
         }
 
         const expectOneLanguage = async function (place) {
-            expect(await findOtherWords(page, language, DASHBOARD_DATA), place).toEqual([]);
+            expect(await findOtherWords(page, language), place).toEqual([]);
         };
 
         for (const file of globSync("dashboard/*.html")) {
@@ -141,6 +121,7 @@ for (const [language, locale] of [["ar", "ar-JO"], ["en", "en-US"]]) {
             "orders.html": ["#orders-body .view-btn", "#orders-body .edit-btn"],
             "customers.html": ["#customers-body .view-btn"],
             "dashboard.html": ["#messages-btn"],
+            "categories.html": ["#add-category-btn", "#categories-body .edit-btn"],
             "offers.html": ["#coupons-body .view-btn", "#coupons-body .delete-btn"]
         };
 
@@ -175,6 +156,118 @@ test("the admin chooses the language from the menu", async function ({ page }) {
 
     await page.goto("/dashboard/orders.html");
     await expect(html(page)).toHaveAttribute("dir", "rtl");
+});
+
+
+/* ==================== Products ==================== */
+
+test("every known word has its own Arabic", function () {
+
+    // The product form finds the English of an Arabic word
+    const words = Object.entries(texts.ar).filter(([name]) => /^(word|unit)\./.test(name)).map(([, word]) => word);
+
+    expect(new Set(words).size).toBe(words.length);
+});
+
+test("a product is found with its English and Arabic name", async function ({ page }) {
+
+    await page.goto("/pages/shop.html");
+
+    const names = page.locator(".product-card:visible h3");
+    const search = page.locator("#product-search");
+
+    await expect(names).toHaveCount(8);
+
+    for (const [text, name] of [["iphone", "iPhone 17 Pro Max"], ["ايفون", "iPhone 17 Pro Max"], ["ساعه", "Apple Watch Ultra"]]) {
+        await search.fill(text);
+        await expect(names).toHaveText([name]);
+    }
+
+    await page.locator(".language-button").first().click();
+    await expect(html(page)).toHaveAttribute("lang", "ar");
+
+    for (const text of ["iphone", "آيفون"]) {
+        await search.fill(text);
+        await expect(names).toHaveText(["آيفون 17 برو ماكس"]);
+    }
+});
+
+test("the admin adds a product from the Arabic page", async function ({ page }) {
+
+    await openDashboard(page, "add-product.html");
+    await page.context().addCookies([{ name: "faynexLanguage", value: "ar", url: page.url() }]);
+    await page.reload();
+    await expect(html(page)).toHaveAttribute("lang", "ar");
+
+    await page.locator("#product-name").fill("Test Phone");
+    await page.locator("#product-name-ar").fill("هاتف تجريبي");
+    await page.locator("#product-category").selectOption("smartphones");
+    await page.locator("#product-price").fill("200");
+    await page.locator("#product-stock").fill("5");
+    await page.locator("#product-description").fill("A phone.");
+    await page.locator("#product-description-ar").fill("هاتف.");
+    await page.locator("#product-image").setInputFiles("images/FAYNEX-logo.png");
+
+    // The features must be the same
+    await page.locator("#product-features").fill("Fast\nLight");
+    await page.locator("#product-features-ar").fill("سريع");
+
+    // The store knows black, but not the second one
+    for (const color of ["أسود", "فيروزي"]) {
+        await page.locator("#add-color-btn").click();
+        await page.locator(".color-name").last().fill(color);
+    }
+
+    await expect(page.locator(".color-name-field .other-language").first()).toBeHidden();
+    await page.locator(".option-values").fill("256 جيجابايت، 1 تيرابايت");
+    await page.locator(".option-values").press("Tab");
+    await expect(page.locator("#variants-body tr")).toHaveCount(4);
+
+    for (const input of await page.locator("#variants-body input").all()) {
+        await input.fill("300");
+    }
+
+    const save = page.locator("#product-form .save-btn");
+
+    await save.click();
+    await expect(page.locator(".faynex-notification")).toContainText('يرجى كتابة "فيروزي" باللغتين.');
+    await page.getByLabel("بالإنجليزي: فيروزي").fill("Turquoise");
+    await page.getByLabel("بالإنجليزي: فيروزي").press("Tab");
+
+    for (const input of await page.locator("#variants-body input").all()) {
+        await input.fill("300");
+    }
+
+    await save.click();
+    await expect(page.getByText("يرجى كتابة نفس الميزات باللغتين")).toBeVisible();
+    await page.locator("#product-features-ar").fill("سريع\nخفيف");
+
+    // An English word on the Arabic page
+    await page.locator(".specification-value").first().fill("Fast Chip");
+    await page.getByLabel("بالعربي: Fast Chip").fill("شريحة سريعة");
+    await save.click();
+    await expect(page).toHaveURL(/products\.html/);
+
+    const product = await page.evaluate(() => window.getStoreProducts().find(({ name }) => name === "Test Phone"));
+
+    expect(product.colors.map(color => color.name)).toEqual(["Black", "Turquoise"]);
+    expect(product.variants.map(variant => variant.option)).toEqual(["256GB", "1TB", "256GB", "1TB"]);
+    expect(product.features).toEqual(["Fast", "Light"]);
+    expect(product.translations.ar).toMatchObject({
+        name: "هاتف تجريبي", features: ["سريع", "خفيف"],
+        words: { "Fast Chip": "شريحة سريعة", Black: "أسود", Turquoise: "فيروزي", Storage: "سعة التخزين", "1TB": "1 تيرابايت" }
+    });
+
+    // Opening and saving it again changes nothing
+    await page.goto("/dashboard/add-product.html?id=" + product.id);
+    await expect(page.locator(".color-name").last()).toHaveValue("فيروزي");
+    await save.click();
+    await expect(page).toHaveURL(/products\.html/);
+
+    const { variants, translations } = await page.evaluate(id => window.getStoreProducts().find(item => item.id === id), product.id);
+
+    expect(translations).toEqual(product.translations);
+    expect(variants.map(variant => variant.color)).toEqual(product.variants.map(variant => variant.color));
 });
 
 
@@ -234,7 +327,7 @@ test.describe("a customer with an Arabic browser", function () {
 
     test("finds only Arabic from the cart to the order", async function ({ page }) {
 
-        const expectOnlyArabic = async () => expect(await findOtherWords(page, "ar", PRODUCT_DATA)).toEqual([]);
+        const expectOnlyArabic = async () => expect(await findOtherWords(page, "ar")).toEqual([]);
 
         await page.goto("/pages/register.html");
         await registerAndLogIn(page);

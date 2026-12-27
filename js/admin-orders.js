@@ -149,7 +149,7 @@ function openOrderDetails(orderNumber) {
 
         return `
             <li>
-                <span>${escapeAdminHTML(product.name)} × ${Number(product.quantity) || 1}
+                <span>${escapeAdminHTML(getItemName(product))} × ${Number(product.quantity) || 1}
                     ${options ? `<small>(${escapeAdminHTML(options)})</small>` : ""}</span>
                 <strong>${formatAdminPrice((Number(product.price) || 0) * (Number(product.quantity) || 1))}</strong>
             </li>

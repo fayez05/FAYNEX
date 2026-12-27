@@ -4,6 +4,13 @@ import {
     placeOrder, registerAndLogIn
 } from "./customer.js";
 
+// The form does not save a product in one language only
+async function fillArabic(page) {
+    await page.locator("#product-name-ar").fill("منتج تجريبي");
+    await page.locator("#product-description-ar").fill("منتج للتجربة.");
+}
+
+
 /* ==================== Products ==================== */
 
 test("the admin adds, edits, and deletes a product", async function ({ page }) {
@@ -20,6 +27,7 @@ test("the admin adds, edits, and deletes a product", async function ({ page }) {
     await expect(page.locator("#product-profit-note")).toHaveText("Your profit for each piece: 30.00 JOD");
     await page.locator("#product-stock").fill("5");
     await page.locator("#product-description").fill("A phone for the test.");
+    await fillArabic(page);
     await page.locator("#product-image").setInputFiles("images/FAYNEX-logo.png");
     await expect(page.locator("#product-image-preview")).toBeVisible();
     await page.locator("#product-form .save-btn").click();
@@ -109,6 +117,7 @@ test("the admin adds options with their own price and stock", async function ({ 
     await page.locator("#product-name").fill("Test Laptop");
     await page.locator("#product-category").selectOption("laptops");
     await page.locator("#product-description").fill("A laptop for the test.");
+    await fillArabic(page);
     await page.locator("#product-image").setInputFiles("images/FAYNEX-logo.png");
 
 
@@ -199,6 +208,7 @@ test("the specifications change with the category and show on the product page",
     await page.locator("#product-price").fill("300");
     await page.locator("#product-stock").fill("5");
     await page.locator("#product-description").fill("A TV for the test.");
+    await fillArabic(page);
     await page.locator("#product-image").setInputFiles("images/FAYNEX-logo.png");
 
     const names = page.getByLabel("Specification name");
@@ -219,6 +229,20 @@ test("the specifications change with the category and show on the product page",
     await page.locator("#product-form .save-btn").click();
     await expect(page.getByText("Please enter the name of every specification.")).toBeVisible();
     await names.last().fill("Warranty");
+
+
+    /* The New Words Need Arabic Too */
+
+    await page.locator("#product-form .save-btn").click();
+    await expect(page.getByText('Please write "Written before the category" in both languages.')).toBeVisible();
+
+    for (const [word, arabic] of [
+        ["Written before the category", "مكتوب قبل القسم"], ["4K <b>HDR</b>", "4K <b>عالية</b>"],
+        ["Warranty", "الكفالة"], ["3 years", "3 سنوات"]
+    ]) {
+        await page.getByLabel("In Arabic: " + word).fill(arabic);
+    }
+
     await page.locator("#product-form .save-btn").click();
     await expect(page).toHaveURL(/products\.html/);
 
@@ -232,6 +256,12 @@ test("the specifications change with the category and show on the product page",
     await expect(rows).toHaveText([
         /Battery\s*Written before the category/, /Resolution\s*4K <b>HDR<\/b>/, /Warranty\s*3 years/
     ]);
+
+    await page.locator(".language-button").first().click();
+    await expect(rows).toHaveText([
+        /البطارية\s*مكتوب قبل القسم/, /الدقة\s*4K <b>عالية<\/b>/, /الكفالة\s*3 سنوات/
+    ]);
+    await page.locator(".language-button").first().click();
 
     await page.goto("/pages/product-details.html?id=macbook-pro-m5");
     await expect(rows.first()).toHaveText(/Processor\s*Apple M5/);
@@ -355,21 +385,32 @@ test("the admin adds and deletes a category", async function ({ page }) {
 
     await openDashboard(page, "categories.html");
 
-    async function addCategory(name) {
+    async function addCategory(name, arabicName) {
         await page.getByRole("button", { name: "Add Category" }).click();
-        await page.locator("#category-name").fill(name);
-        await page.locator("#category-description").fill("Take better pictures.");
+        await page.locator("#category-name-en").fill(name);
+        await page.locator("#category-name-ar").fill(arabicName);
+        await page.locator("#category-description-en").fill("Take better pictures.");
+        await page.locator("#category-description-ar").fill("التقط صورًا أفضل.");
         await page.locator("#category-icon").selectOption("fa-camera");
         await page.locator("#category-image").setInputFiles("images/FAYNEX-logo.png");
         await page.getByRole("button", { name: "Save Category" }).click();
     }
 
-    await addCategory("Cameras");
+    await addCategory("Cameras", "كاميرات");
     await expect(page.locator("#categories-body")).toContainText("Cameras");
 
-    await addCategory("cameras");
+    await addCategory("cameras", "طابعات");
     await expect(page.getByText("There is already a category with this name.")).toBeVisible();
     await page.getByRole("button", { name: "Cancel" }).click();
+
+
+    /* Edit, With the Old Picture */
+
+    await page.getByLabel("Edit Cameras").click();
+    await expect(page.locator("#category-name-ar")).toHaveValue("كاميرات");
+    await page.locator("#category-name-ar").fill("الكاميرات");
+    await page.getByRole("button", { name: "Save Category" }).click();
+    await expect(page.getByText("Cameras was updated.")).toBeVisible();
 
 
     /* The Dashboard and the Store Use It */

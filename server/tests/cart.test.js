@@ -21,7 +21,7 @@ test("the cart is the same on another device", async function () {
 
     const { body } = await (await logIn()).get("/api/cart").expect(200);
 
-    expect(body.items).toEqual([
+    expect(body.items).toMatchObject([
         { id: watch.id, name: "Apple Watch Ultra", price: 649, image: "Apple-Watch-Ultra.jpg", quantity: 2 },
         { id: phone.id, name: "iPhone 17 Pro Max", price: 1499, image: "iphone17proMaxBlack.jpg", color: "Black", option: "1TB", quantity: 1 }
     ]);
@@ -152,7 +152,7 @@ test("saves the wishlist of each account", async function () {
     }).expect(200);
     await first.patch("/api/wishlist").send({ products: [{ id: watch.id, quantity: 0 }] }).expect(200);
 
-    expect((await first.get("/api/wishlist")).body.products).toEqual([{ id: phone.id, name: "iPhone 17 Pro Max" }]);
+    expect((await first.get("/api/wishlist")).body.products).toMatchObject([{ id: phone.id, name: "iPhone 17 Pro Max", translations: { ar: { name: "آيفون 17 برو ماكس" } } }]);
     expect((await second.get("/api/wishlist")).body.products).toEqual([]);
 });
 

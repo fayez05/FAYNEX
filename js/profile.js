@@ -188,7 +188,7 @@ function getWishlistProducts() {
     const favorites = getFavorites();
 
     return getVisibleProducts().filter(function (product) {
-        return favorites.some(favorite => favorite.name === product.name);
+        return favorites.some(favorite => favorite.id === product.id);
     });
 
 }

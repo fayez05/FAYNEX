@@ -8,11 +8,13 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { runInNewContext } from "node:vm";
 
-const PRODUCTS_FILE = path.resolve(import.meta.dirname, "../../js/products.js");
+const FOLDER = path.resolve(import.meta.dirname, "../../js");
+const readScript = file => readFileSync(path.join(FOLDER, file), "utf8");
 
 // The file also fills the page, so it gets a page with nothing to fill
 const { products, categories } = runInNewContext(
-    readFileSync(PRODUCTS_FILE, "utf8") +
+    // The colors and options get their Arabic from the language file
+    readScript("locales/ar.js") + readScript("products.js") +
     "\n({ products: FAYNEX_PRODUCTS.map(completeProductData), categories: DEFAULT_CATEGORIES });",
     { SERVER_DATA: null, document: { querySelectorAll: () => [] } }
 );
@@ -37,6 +39,7 @@ export const defaultProducts = products.map(function (product) {
         status: product.status,
         image: product.image,
         features: [...product.features],
+        translations: product.translations,
         colors: [...product.colors],
         optionNames: [...product.optionNames],
         specifications: [...product.specifications],
