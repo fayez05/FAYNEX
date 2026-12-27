@@ -305,6 +305,40 @@ function openOptionsWindow(product, imagesPath) {
     optionsWindow.querySelector("h2").textContent = getItemName(product);
 
 
+    /* Model Buttons */
+
+    const models = getProductModels(product);
+
+    if (models.length > 0) {
+
+        const group = document.createElement("div");
+
+        group.className = "options-group";
+        group.dataset.group = "model";
+        group.innerHTML = `<h3>${t("product.model")}</h3><div class="options-values"></div>`;
+
+        group.lastElementChild.append(...models.map(function (model) {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.textContent = getModelName(model);
+            button.setAttribute("aria-pressed", String(model.id === product.id));
+            showIfInStock(button, model.stock > 0);
+
+            // Every model has its own colors, options, and prices
+            button.addEventListener("click", function () {
+                optionsWindow.close();
+                openOptionsWindow(model, imagesPath);
+            });
+
+            return button;
+        }));
+
+        optionsWindow.querySelector(".options-groups").append(group);
+    }
+
+
     /* Color and Option Buttons */
 
     const groups = getOptionGroups(product).map(function ({ name, position, values }) {

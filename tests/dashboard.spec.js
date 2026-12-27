@@ -30,11 +30,20 @@ test("the admin adds, edits, and deletes a product", async function ({ page }) {
     await fillArabic(page);
     await page.locator("#product-image").setInputFiles("images/FAYNEX-logo.png");
     await expect(page.locator("#product-image-preview")).toBeVisible();
+
+    // A model needs its group and both names
+    await page.locator("#product-model-group").fill("Test Phone");
+    await page.locator("#product-model").fill("Pro");
+    await page.locator("#product-form .save-btn").click();
+    await expect(page.getByText("Write the model group and the model name")).toBeVisible();
+    await page.locator("#product-model-ar").fill("برو");
     await page.locator("#product-form .save-btn").click();
 
     await expect(page).toHaveURL(/products\.html/);
 
     await page.goto("/pages/product-details.html?id=test-phone");
+    // It is the only one of its group
+    await expect(page.locator("#model-option")).toBeHidden();
     await expect(page.locator(".product-right .price")).toHaveText("208.80 JOD");
 
 
@@ -44,6 +53,8 @@ test("the admin adds, edits, and deletes a product", async function ({ page }) {
     await page.locator("#products-search").fill("Test Phone");
     await page.getByLabel("Edit Test Phone").click();
     await expect(page.locator("#product-name")).toHaveValue("Test Phone");
+    await expect(page.locator("#product-model")).toHaveValue("Pro");
+    await expect(page.locator("#product-model-ar")).toHaveValue("برو");
     await page.locator("#product-status").selectOption("Hidden");
     await expect(page.locator("#product-image-preview")).toHaveJSProperty("complete", true);
     expect(await page.locator("#product-image-preview").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);

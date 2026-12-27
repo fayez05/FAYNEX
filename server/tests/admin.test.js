@@ -560,6 +560,26 @@ test("a product needs both languages", async function () {
     expect(body.product.translations.ar).toEqual({ ...ar, features: ["سريع"], words });
 });
 
+test("a model needs its group, and its name in both languages", async function () {
+
+    const admin = await createAdmin();
+    const { ar } = form.translations;
+    const model = { modelGroup: "Test Phone", modelName: "Pro", translations: { ar: { ...ar, modelName: "برو" } } };
+    const send = change => admin.post("/api/admin/products").send({ ...form, ...model, ...change });
+
+    for (const change of [{ modelGroup: " " }, { modelName: "" }, { translations: { ar } }]) {
+        const { body } = await send(change).expect(400);
+        expect(body.error.message).toContain("model group");
+    }
+
+    const { body } = await send({}).expect(201);
+    expect(body.product).toMatchObject(model);
+
+    // Leaving the group again
+    const { body: alone } = await admin.put("/api/admin/products/" + body.product.id).send(form).expect(200);
+    expect(alone.product).toMatchObject({ modelGroup: "", modelName: "" });
+});
+
 test("the first products have every word in Arabic", async function () {
 
     const admin = await createAdmin();

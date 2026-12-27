@@ -26,6 +26,7 @@ export default {
     "errors.wrongOptions": "يرجى التحقق من خيارات المنتج.",
     "errors.arabicRequired": "يرجى إدخال الاسم والوصف باللغتين.",
     "errors.featuresNotSame": "يرجى كتابة نفس الميزات باللغتين، كل ميزة في سطر.",
+    "errors.modelRequired": "يرجى كتابة مجموعة الموديلات واسم الموديل باللغتين، أو تركها فارغة.",
     "errors.wordsRequired": "يرجى إدخال الألوان والخيارات والمواصفات باللغتين.",
     "errors.usedSku": "يوجد منتج آخر بنفس رمز التخزين.",
     "errors.productNotFound": "هذا المنتج غير موجود.",

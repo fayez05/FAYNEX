@@ -585,6 +585,8 @@ function completeProductData({ optionPrices, ...product }, index) {
 
     const completeProduct = {
         brand: "",
+        modelGroup: "",
+        modelName: "",
         sku: "SKU-" + String(1001 + index),
         stock: 20,
         status: "Active",
@@ -702,6 +704,22 @@ function getRelatedProducts(product, limit = 4) {
 }
 
 
+// The other models of the same product, and the product itself:
+// iPhone 17, Pro, Pro Max. Empty when it is alone.
+function getProductModels(product) {
+
+    if (!product.modelGroup) {
+        return [];
+    }
+
+    const models = getVisibleProducts()
+        .filter(item => item.modelGroup === product.modelGroup)
+        .sort((first, second) => first.price - second.price);
+
+    return models.length > 1 ? models : [];
+}
+
+
 /* ==============================
    THE LANGUAGE OF PRODUCTS AND CATEGORIES
    The first names are in English, and "translations" has the rest:
@@ -719,6 +737,10 @@ function getTranslation(item) {
 
 function getItemName(item) {
     return getTranslation(item).name || item.name || t("product.aProduct");
+}
+
+function getModelName(product) {
+    return getTranslation(product).modelName || product.modelName;
 }
 
 function getItemDescription(item) {

@@ -61,6 +61,7 @@ function renderProductDetails(product) {
 
     renderSpecifications(product);
 
+    renderModels(product);
     renderColorOptions(product);
     renderOtherOptions(product);
     showSelectedVariant();
@@ -70,6 +71,31 @@ function renderProductDetails(product) {
         document.querySelector(".quantity-box").hidden = true;
         document.querySelector(".product-actions").hidden = true;
     }
+}
+
+
+// Every model is another product, so its button is a link to it
+function renderModels(product) {
+
+    const models = getProductModels(product);
+
+    document.getElementById("model-option").hidden = models.length === 0;
+
+    document.getElementById("models").replaceChildren(...models.map(function (model) {
+
+        const link = document.createElement("a");
+
+        link.href = "product-details.html?id=" + encodeURIComponent(model.id);
+        link.textContent = getModelName(model);
+        showIfInStock(link, model.stock > 0);
+
+        if (model.id === product.id) {
+            link.className += " selected";
+            link.setAttribute("aria-current", "true");
+        }
+
+        return link;
+    }));
 }
 
 

@@ -189,6 +189,38 @@
 
             </div>
 
+            <div class="language-pair full-width model-fields">
+
+                <div class="input-group">
+
+                    <label for="product-model-group" data-i18n="adminAddProduct.modelGroup"></label>
+
+                    <!-- The groups are added by admin-add-product.js -->
+                    <input type="text" id="product-model-group" name="modelGroup" list="model-groups" maxlength="100" data-i18n-placeholder="adminAddProduct.modelGroupExample">
+                    <datalist id="model-groups"></datalist>
+
+                    <small class="input-note" data-i18n="adminAddProduct.modelHint"></small>
+
+                </div>
+
+                <div class="input-group">
+
+                    <label for="product-model" data-i18n="adminAddProduct.modelEnglish"></label>
+
+                    <input type="text" id="product-model" name="modelName" lang="en" dir="ltr" maxlength="50" data-i18n-placeholder="adminAddProduct.modelExample">
+
+                </div>
+
+                <div class="input-group">
+
+                    <label for="product-model-ar" data-i18n="adminAddProduct.modelArabic"></label>
+
+                    <input type="text" id="product-model-ar" name="modelNameArabic" lang="ar" dir="rtl" maxlength="50" data-i18n-placeholder="adminAddProduct.modelExample">
+
+                </div>
+
+            </div>
+
             <div class="input-group" data-single-item>
 
                 <label for="product-price" data-i18n="adminAddProduct.priceBeforeTaxJod"></label>

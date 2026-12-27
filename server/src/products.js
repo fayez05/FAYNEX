@@ -20,6 +20,8 @@ export function formatProduct(product) {
         category: product.categoryId,
         categoryName: product.category.name,
         brand: product.brand,
+        modelGroup: product.modelGroup,
+        modelName: product.modelName,
         sku: product.sku,
         price: Number(product.price),
         originalPrice: Number(product.originalPrice ?? product.price),

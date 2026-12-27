@@ -28,7 +28,11 @@ model Product {
   description   String
   category      Category      @relation(fields: [categoryId], references: [id])
   categoryId    String
-  brand         String        @default("")
+    brand         String        @default("")
+  // Products with the same group are models of each other: "iPhone 17" has
+  // "Pro" and "Pro Max". Each one is a product with its own price and pictures.
+  modelGroup    String        @default("")
+  modelName     String        @default("")
   sku           String        @unique
   // Money is Decimal, because Float loses fils when adding
   // Without tax

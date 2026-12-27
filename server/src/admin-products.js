@@ -78,6 +78,12 @@ function hasAllWords(product) {
     return getWords(product).every(word => Object.hasOwn(words, word) && words[word] !== "");
 }
 
+// "Pro" of "iPhone 17": both or nothing, and the name in both languages
+function hasRightModel({ modelGroup, modelName, translations }) {
+    return Boolean(modelGroup) === Boolean(modelName)
+        && Boolean(modelName) === Boolean(translations.ar.modelName);
+}
+
 const hasSameFeatures = ({ features, translations }) => features.length === translations.ar.features.length;
 
 const featuresRule = z.array(requiredText("errors.featuresNotSame", 200)).max(30).default([]);
@@ -86,6 +92,8 @@ export const productSchema = z.object({
     name: requiredText("errors.productNameRequired", 200),
     category: requiredText("errors.categoryRequired", 100),
     brand: z.string().trim().max(100).default(""),
+    modelGroup: z.string().trim().max(100).default(""),
+    modelName: z.string().trim().max(50).default(""),
     discount: z.int().min(0).max(90, "errors.discountTooBig").default(0),
     // Not used when there are variants
     ...saleFields,
@@ -101,6 +109,7 @@ export const productSchema = z.object({
             name: requiredText("errors.arabicRequired", 200),
             description: requiredText("errors.arabicRequired", 5000),
             features: featuresRule,
+            modelName: z.string().trim().max(50).optional(),
             words: z.record(z.string().max(200), z.string().trim().max(200)).default({})
         }, "errors.arabicRequired")
     }, "errors.arabicRequired"),
@@ -120,6 +129,7 @@ export const productSchema = z.object({
     variants: z.array(variantSchema).max(100, "errors.tooManyVariants").default([])
 }).refine(hasRightVariants, "errors.wrongOptions")
     .refine(hasSameFeatures, "errors.featuresNotSame")
+    .refine(hasRightModel, "errors.modelRequired")
     .refine(hasAllWords, "errors.wordsRequired");
 
 

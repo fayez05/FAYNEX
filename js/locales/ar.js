@@ -223,6 +223,7 @@ const TEXTS_AR = {
     "product.save": "وفّر {{price}}",
     "product.checkQuantity": "يرجى التحقق من الكمية.",
     "product.invalidQuantity": "كمية غير صحيحة",
+    "product.model": "الموديل",
 
 
     /* ==================== Shopping Assistant ==================== */
@@ -850,6 +851,13 @@ const TEXTS_AR = {
     "adminAddProduct.bothLanguages": "يرجى كتابة \"{{word}}\" باللغتين.",
     "adminAddProduct.inArabic": "بالعربي: {{words}}",
     "adminAddProduct.inEnglish": "بالإنجليزي: {{words}}",
+    "adminAddProduct.modelGroup": "مجموعة الموديلات",
+    "adminAddProduct.modelGroupExample": "آيفون 17",
+    "adminAddProduct.modelHint": "اختياري. المنتجات التي لها نفس المجموعة تظهر كموديلات لبعضها، مثل برو وبرو ماكس.",
+    "adminAddProduct.modelEnglish": "اسم الموديل (بالإنجليزية)",
+    "adminAddProduct.modelArabic": "اسم الموديل (بالعربية)",
+    "adminAddProduct.fillModel": "اكتب مجموعة الموديلات واسم الموديل باللغتين، أو اتركها فارغة.",
+    "adminAddProduct.modelExample": "برو ماكس",
 
 
     /* ==================== Dashboard, Categories Page ==================== */
