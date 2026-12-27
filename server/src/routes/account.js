@@ -1,6 +1,10 @@
 import express, { Router } from "express";
 import { validate } from "../errors.js";
-import { loginAddressLimit, loginLimit, passwordLimit, pictureLimit, registerLimit } from "../limits.js";
+import {
+    loginAddressLimit, loginLimit, passwordLimit, pictureLimit, registerLimit,
+    resetAddressLimit, resetEmailLimit
+} from "../limits.js";
+import { forgotPasswordSchema, resetPassword, resetPasswordSchema, sendResetLink } from "../password-reset.js";
 import { endOtherSessions, endSession, requireCustomer, requireUser, startSession } from "../sessions.js";
 import {
     changeEmail, changeEmailSchema, changePassword, changePasswordSchema, changePicture,
@@ -29,6 +33,24 @@ accountRouter.post("/auth/login", loginAddressLimit, loginLimit, async function 
 });
 
 accountRouter.post("/auth/logout", async function (req, res) {
+    await endSession(req, res);
+    res.status(204).end();
+});
+
+
+/* ==================== Forgotten Password ==================== */
+
+// The answer is sent first. With or without an account it is the same,
+// and it takes the same time.
+accountRouter.post("/auth/forgot-password", resetAddressLimit, resetEmailLimit, function (req, res) {
+    const data = validate(forgotPasswordSchema, req.body);
+
+    res.status(204).end();
+    sendResetLink(data).catch(console.error);
+});
+
+accountRouter.post("/auth/reset-password", loginAddressLimit, async function (req, res) {
+    await resetPassword(validate(resetPasswordSchema, req.body));
     await endSession(req, res);
     res.status(204).end();
 });

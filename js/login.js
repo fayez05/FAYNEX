@@ -12,6 +12,9 @@ const loginRemember = document.getElementById("login-remember");
 // The demo has no server to end a login, so it always remembers
 loginRemember.closest(".remember-me").hidden = !SERVER_DATA;
 
+// The demo cannot send emails
+document.querySelector(".forgot-link").hidden = !SERVER_DATA;
+
 // The user came from Checkout: return there after login
 const isCheckoutLogin =
     new URLSearchParams(window.location.search).get("checkout") === "true";
@@ -48,6 +51,17 @@ document.addEventListener("DOMContentLoaded", function () {
         showNotification(
             "Your account has been deleted.",
             "Account Deleted"
+        );
+
+        return;
+
+    }
+
+    if (urlParams.get("reset") === "true") {
+
+        showNotification(
+            "Your password has been changed. Please log in.",
+            "Password Changed"
         );
 
         return;

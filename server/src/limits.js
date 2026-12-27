@@ -39,6 +39,20 @@ export const loginAddressLimit = createLimit({
     skipSuccessfulRequests: true
 });
 
+// Emails with a link. An email without an account has the same limit,
+// so the limit does not show who has one.
+export const resetEmailLimit = createLimit({
+    windowMs: 60 * MINUTE,
+    limit: 3,
+    keyGenerator: req => String(req.body?.email).trim().toLowerCase()
+});
+
+// So one visitor cannot use all the emails of the day
+export const resetAddressLimit = createLimit({
+    windowMs: 60 * MINUTE,
+    limit: config.NODE_ENV === "test" ? 1000 : 10
+});
+
 // The same limit for every change that asks for the current password
 export const passwordLimit = createLimit({
     windowMs: 15 * MINUTE,

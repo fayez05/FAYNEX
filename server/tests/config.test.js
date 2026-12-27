@@ -32,8 +32,13 @@ test("the live site starts with correct variables only", async function () {
         starts({ ADMIN_PASSWORD: "" }),
         starts({ ADMIN_PASSWORD: "short" }),
         // The example password from .env.example
-        starts({ ADMIN_PASSWORD: "admin-password" })
+        starts({ ADMIN_PASSWORD: "admin-password" }),
+
+        // The emails are optional, but they need both values
+        starts({ BREVO_API_KEY: "key", EMAIL_FROM: "store@example.com" }),
+        starts({ BREVO_API_KEY: "key" }),
+        starts({ WEBSITE_URL: "not an address" })
     ]);
 
-    expect(results).toEqual([true, true, false, false, false, false]);
+    expect(results).toEqual([true, true, false, false, false, false, true, false, false]);
 }, 20000);

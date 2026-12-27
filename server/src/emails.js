@@ -1,0 +1,104 @@
+/* ==================================================
+   EMAILS
+   Sent with the API of Brevo (https://developers.brevo.com),
+   because the free host does not allow SMTP.
+================================================== */
+
+import { config, isProduction } from "./config.js";
+
+const API_URL = "https://api.brevo.com/v3/smtp/email";
+const SENDER_NAME = "FAYNEX";
+// Do not wait forever for an answer
+const TIMEOUT = 15 * 1000;
+
+
+/* ==================== Layout ==================== */
+
+// The names come from the customers, so they must never become HTML
+function escapeHtml(text) {
+    return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+}
+
+// Email programs read only simple HTML, with the styles inside every element.
+// button (optional): { text, link }
+function createHtml({ title, lines, button }) {
+
+    const paragraphs = lines
+        .map(line => `<p style="margin:0 0 16px;line-height:1.6">${escapeHtml(line)}</p>`)
+        .join("");
+
+    const link = button ? `
+        <p style="margin:24px 0">
+            <a href="${escapeHtml(button.link)}" style="display:inline-block;padding:14px 28px;background:#0E7490;color:#FFFFFF;border-radius:8px;text-decoration:none;font-weight:bold">${escapeHtml(button.text)}</a>
+        </p>` : "";
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#F1F5F9;font-family:Arial,sans-serif;color:#111827">
+    <div style="max-width:560px;margin:0 auto;padding:32px;background:#FFFFFF;border-radius:16px">
+        <p style="margin:0 0 24px;font-size:22px;font-weight:bold;color:#0E7490">${SENDER_NAME}</p>
+        <h1 style="margin:0 0 16px;font-size:22px">${escapeHtml(title)}</h1>
+        ${paragraphs}${link}
+    </div>
+</body>
+</html>`;
+}
+
+// For email programs that do not show HTML
+function createText({ title, lines, button }) {
+    return [title, ...lines, ...(button ? [`${button.text}: ${button.link}`] : [])].join("\n\n");
+}
+
+
+/* ==================== Send ==================== */
+
+async function sendWithBrevo({ to, name, subject, ...content }) {
+
+    const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "api-key": config.BREVO_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+            sender: { name: SENDER_NAME, email: config.EMAIL_FROM },
+            to: [{ email: to, name }],
+            subject,
+            htmlContent: createHtml(content),
+            textContent: createText(content)
+        }),
+        signal: AbortSignal.timeout(TIMEOUT)
+    });
+
+    if (!response.ok) {
+        const { code } = await response.json().catch(() => ({}));
+        throw new Error(`Brevo answered ${response.status} ${code ?? ""}`);
+    }
+}
+
+// email: { to, name, subject, title, lines, button }
+// A problem with the email never stops the work of the customer,
+// so it is only written in the server log, without the address.
+export async function sendEmail(email) {
+
+    if (!config.BREVO_API_KEY) {
+
+        // On your computer, read the email in the terminal
+        if (config.NODE_ENV === "development") {
+            console.log(`\nEmail to ${email.to}: ${email.subject}\n\n${createText(email)}\n`);
+        }
+
+        if (isProduction) {
+            console.error("Email not sent: BREVO_API_KEY is missing.");
+        }
+
+        return;
+    }
+
+    try {
+        await sendWithBrevo(email);
+    } catch (error) {
+        console.error(`Email not sent (${email.subject}): ${error.message}`);
+    }
+}

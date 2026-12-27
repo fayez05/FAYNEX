@@ -61,3 +61,52 @@ test("an email has only one account", async function ({ page, database }) {
     await expect(page.getByText("already used by another account")).toBeVisible();
     expect(await database.user.count()).toBe(1);
 });
+
+
+/* ==================== Forgotten Password ==================== */
+
+test("a customer chooses a new password from the link", async function ({ page, database }) {
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+    await logOut(page);
+
+    await page.getByRole("link", { name: "Forgot password?" }).click();
+    await page.locator("#forgot-email").fill(customer.email);
+    await page.getByRole("button", { name: "Send the Link" }).click();
+    await expect(page.locator("#forgot-sent")).toBeVisible();
+    await expect(page.locator("#forgot-password-form")).toBeHidden();
+
+    // The tests send no emails, so the token is made here
+    const { createResetToken } = await import("../../server/src/password-reset.js");
+    const { id } = await database.user.findFirstOrThrow();
+    const token = await createResetToken(id);
+
+    async function savePassword(password, confirm = password) {
+        await page.locator("#new-password").fill(password);
+        await page.locator("#confirm-new-password").fill(confirm);
+        await page.getByRole("button", { name: "Save the Password" }).click();
+    }
+
+    await page.goto(`/pages/reset-password.html#${token}`);
+
+    // Different passwords are not sent
+    await savePassword("New-password-2", "New-password-3");
+    expect(await database.passwordReset.count()).toBe(1);
+
+    await savePassword("New-password-2");
+    await expect(page).toHaveURL(/login\.html\?reset=true/);
+    await expect(page.getByText("Your password has been changed")).toBeVisible();
+
+    await page.locator("#login-email").fill(customer.email);
+    await page.locator("#login-password").fill("New-password-2");
+    await page.locator("#login-form button[type=submit]").click();
+    await expect(page).toHaveURL(/index\.html/);
+
+
+    /* The Same Link Again */
+
+    await page.goto(`/pages/reset-password.html#${token}`);
+    await savePassword("New-password-4");
+    await expect(page.getByText("This link is not valid anymore")).toBeVisible();
+});

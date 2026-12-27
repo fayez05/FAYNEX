@@ -110,6 +110,35 @@
 }
 
 
+.forgot-link{
+    margin-bottom: 20px;
+}
+
+.forgot-link a{
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.forgot-link a:hover{
+    text-decoration: underline;
+}
+
+
+/* Instead of the form, after the email is sent */
+.login-box .login-message{
+    margin-bottom: 0;
+    padding: 20px;
+    background-color: #ECFEFF;
+    border-radius: 8px;
+    color: #111827;
+    line-height: 1.6;
+}
+
+.login-box [hidden]{
+    display: none;
+}
+
+
 .login-box button{
 
     width: 100%;

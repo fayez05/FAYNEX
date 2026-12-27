@@ -29,6 +29,7 @@ The store works in two ways:
 - Cart with quantity limits based on stock
 - Register, login, and a profile page with orders, wishlist, a picture, and settings
 - Changing the email or password, and deleting the account, need the current password
+- A forgotten password is changed with an email link that works once, for 30 minutes
 - Checkout with card validation or cash on delivery
 - Order details, and cancelling an order while it is pending
 - Contact form and newsletter
@@ -70,6 +71,7 @@ All pages work on desktop, tablet, and mobile.
 - Custom elements for the shared navbar and footer
 - scrypt to hash passwords on the server, and the Web Crypto API in the demo
 - Node.js, Express, PostgreSQL, Prisma, and Zod for the back end
+- Brevo to send the emails
 - Font Awesome for icons
 - GitHub Pages for hosting
 
@@ -103,6 +105,8 @@ docker compose up --build
 
 The first start creates the database and fills it with the products. The data stays after a restart. Press `Ctrl+C` to stop.
 
+No emails are sent from your computer. They are written in the terminal.
+
 To open the dashboard on your computer, log in with `admin@example.com` and the password `admin-password`. The live site refuses this password.
 
 ### API
@@ -115,6 +119,8 @@ To open the dashboard on your computer, log in with `admin@example.com` and the 
 | `GET /api/health` | If the server and database work |
 | `POST /api/auth/register` | The new account |
 | `POST /api/auth/login`, `POST /api/auth/logout` | Starts or ends the session cookie |
+| `POST /api/auth/forgot-password` | Sends the email with the link. The answer is the same without an account |
+| `POST /api/auth/reset-password` | Saves the new password, with the token of the link |
 | `GET /api/account`, `PUT /api/account` | The account of the logged in customer |
 | `PUT /api/account/password` | Changes the password |
 | `PUT /api/account/email` | Changes the email, with the current password |
@@ -180,6 +186,8 @@ GitHub Pages can only host the demo. The store with the server is ready for [Ren
 | `DATABASE_URL` | The connection string from Neon |
 | `ADMIN_EMAIL` | The email of the first admin |
 | `ADMIN_PASSWORD` | A strong password of 12 characters or more |
+| `BREVO_API_KEY` | A key from [Brevo](https://www.brevo.com), to send the emails |
+| `EMAIL_FROM` | The sender that is verified in Brevo |
 
 4. The first start creates the tables, products, and admin account. After that, delete `ADMIN_EMAIL` and `ADMIN_PASSWORD` from Render.
 5. Log in as the admin and open `/api/admin/my-address`. If it is not your own IP address, change `TRUST_PROXY`.
@@ -214,7 +222,6 @@ FAYNEX/
 
 ## Next steps
 
-- Reset a forgotten password by email
 - Arabic and English
 
 ## Author
