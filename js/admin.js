@@ -23,7 +23,7 @@ function initializeAdminSidebar() {
     const toggleButton = document.createElement("button");
     toggleButton.type = "button";
     toggleButton.className = "sidebar-toggle";
-    toggleButton.setAttribute("aria-label", "Open menu");
+    toggleButton.setAttribute("aria-label", t("admin.openMenu"));
     toggleButton.setAttribute("aria-expanded", "false");
     toggleButton.innerHTML = '<i class="fa-solid fa-bars"></i>';
 
@@ -78,7 +78,7 @@ function formatAdminDate(date) {
         return "-";
     }
 
-    return parsedDate.toLocaleDateString("en-GB", {
+    return formatDate(parsedDate, {
         day: "2-digit",
         month: "short",
         year: "numeric"
@@ -170,10 +170,7 @@ function getOrdersRevenue(orders) {
 
 // Customer full name from an order
 function getOrderCustomerName(order) {
-    const customer = order.customer || {};
-    const name = `${customer.firstName || ""} ${customer.lastName || ""}`.trim();
-
-    return name || "Guest";
+    return getFullName(order.customer || {}) || t("admin.guest");
 }
 
 // Registered users + guests who placed orders
@@ -184,7 +181,7 @@ function getAdminCustomers() {
     const customers = getUsers().map(function (user) {
         return {
             id: user.id,
-            name: `${user.firstName} ${user.lastName}`,
+            name: getFullName(user),
             email: user.email,
             phone: user.phone || "-",
             image: user.image,
@@ -245,7 +242,7 @@ function getTopProducts(orders, limit = 5) {
 
         order.products.forEach(function (product) {
 
-            const name = product.name || "Product";
+            const name = product.name || t("product.aProduct");
 
             if (!totals[name]) {
                 totals[name] = { name: name, quantity: 0, revenue: 0, image: product.image };
@@ -271,11 +268,11 @@ function getTopProducts(orders, limit = 5) {
 ================================================== */
 
 const SALES_PERIODS = {
-    day: "Today",
-    month: "This month",
-    "3-months": "Last 3 months",
-    "6-months": "Last 6 months",
-    year: "Last 12 months"
+    day: "admin.today",
+    month: "admin.thisMonth",
+    "3-months": "admin.last3Months",
+    "6-months": "admin.last6Months",
+    year: "admin.last12Months"
 };
 
 // The bars of the chart: [{ label, start, end }]
@@ -317,7 +314,9 @@ function getPeriodParts(period) {
     return Array.from({ length: monthsCount }, function (_, index) {
         const start = new Date(year, month - monthsCount + 1 + index, 1);
         return {
-            label: start.toLocaleDateString("en-GB", { month: "short" }),
+            label: formatDate(start, { month: "short" }),
+            // 12 months in a small card: J, F, M, ...
+            shortLabel: formatDate(start, { month: "narrow" }),
             start,
             end: new Date(start.getFullYear(), start.getMonth() + 1, 1)
         };
@@ -379,15 +378,13 @@ function getMissingCostText({ ordersWithoutCost }) {
         return "";
     }
 
-    return ordersWithoutCost === 1
-        ? "1 order is not in the profit, because a product in it had no cost price."
-        : `${ordersWithoutCost} orders are not in the profit, because a product in them had no cost price.`;
+    return t("admin.ordersWithoutCost", { count: ordersWithoutCost });
 }
 
 // Fills the list of periods, and shows the report of the chosen one
 function initializeSalesPeriod(select, showReport) {
 
-    select.append(...Object.entries(SALES_PERIODS).map(([period, name]) => new Option(name, period)));
+    select.append(...Object.entries(SALES_PERIODS).map(([period, name]) => new Option(t(name), period)));
     select.value = "6-months";
 
     function showPeriod() {
@@ -467,7 +464,7 @@ function openAdminModal(title, bodyHTML, footerButtons = []) {
         <div class="admin-modal-content" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
             <div class="admin-modal-header">
                 <h2 id="admin-modal-title">${escapeAdminHTML(title)}</h2>
-                <button type="button" class="admin-modal-close" aria-label="Close">
+                <button type="button" class="admin-modal-close" aria-label="${t("common.close")}">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -481,7 +478,7 @@ function openAdminModal(title, bodyHTML, footerButtons = []) {
 
     const buttons = footerButtons.length
         ? footerButtons
-        : [{ text: "Close", onClick: closeAdminModal }];
+        : [{ text: t("common.close"), onClick: closeAdminModal }];
 
     buttons.forEach(function (buttonData) {
         const button = document.createElement("button");
@@ -553,7 +550,7 @@ function renderBarChart(container, data) {
 
         // Short numbers (12.3K) when the bars are narrow
         value.textContent = isNarrow
-            ? item.value.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 })
+            ? item.value.toLocaleString(LANGUAGES[pageLanguage].locale, { notation: "compact", maximumFractionDigits: 1 })
             : formatCurrency(item.value, 0);
 
         const bar = document.createElement("div");
@@ -565,8 +562,7 @@ function renderBarChart(container, data) {
         label.className = "bar-label";
         label.title = item.label;
 
-        // 12 months in a small card: J, F, M, ...
-        label.textContent = barWidth < 35 ? item.label.replace(/^([A-Z]).*/, "$1") : item.label;
+        label.textContent = barWidth < 35 ? item.shortLabel ?? item.label : item.label;
 
         barItem.append(value, bar, label);
         container.appendChild(barItem);
@@ -632,7 +628,7 @@ function renderAdminAccount() {
         return;
     }
 
-    const name = `${admin.firstName} ${admin.lastName}`.trim();
+    const name = getFullName(admin);
 
     document.querySelectorAll("[data-admin-name]").forEach(function (element) {
         element.textContent = name;
@@ -648,9 +644,23 @@ async function logOutAdmin() {
     closeAdminModal();
 
     // The demo has nothing to log out from
-    if (!SERVER_DATA || await runAdminTask("Not Logged Out", logoutUser)) {
+    if (!SERVER_DATA || await runAdminTask(t("account.notLoggedOut"), logoutUser)) {
         window.location.href = "../pages/login.html?loggedout=true";
     }
+}
+
+// The browser writes "Choose File" in its own language, so
+// .file-picker hides that and shows our text over it
+document.addEventListener("change", function ({ target }) {
+    if (target.matches(".file-picker input")) {
+        target.closest(".file-picker").querySelector(".file-picker-name").textContent =
+            target.files[0]?.name ?? t("admin.noFile");
+    }
+});
+
+// In the menu of every page. js/i18n.js does the click.
+function renderLanguageButton() {
+    document.querySelector(".sidebar .logout").insertAdjacentHTML("afterbegin", createLanguageButton());
 }
 
 function initializeAdminLogout() {
@@ -659,9 +669,9 @@ function initializeAdminLogout() {
 
         event.preventDefault();
 
-        openAdminModal("Log Out", "<p>Are you sure you want to log out?</p>", [
-            { text: "Cancel", onClick: closeAdminModal },
-            { text: "Log Out", className: "modal-save-btn", onClick: logOutAdmin }
+        openAdminModal(t("account.logOut"), `<p>${t("account.logOutQuestion")}</p>`, [
+            { text: t("common.cancel"), onClick: closeAdminModal },
+            { text: t("account.logOut"), className: "modal-save-btn", onClick: logOutAdmin }
         ]);
     });
 }
@@ -673,6 +683,7 @@ function initializeAdminLogout() {
 
 document.addEventListener("DOMContentLoaded", function () {
     initializeAdminSidebar();
+    renderLanguageButton();
     initializeAdminLogout();
     renderAdminAccount();
 });

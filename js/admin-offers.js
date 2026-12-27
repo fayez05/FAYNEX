@@ -40,13 +40,13 @@ function renderOffersTable() {
     const count = selectedProducts.size;
 
     document.getElementById("offer-submit-text").textContent =
-        count ? `Start Offer on ${count} ${count === 1 ? "Product" : "Products"}` : "Start Offer";
+        count ? t("adminOffers.startOfferOn", { count }) : t("adminOffers.startOffer");
 
     offerSelectAll.checked =
         products.length > 0 && products.every(product => selectedProducts.has(product.id));
 
     if (products.length === 0) {
-        renderEmptyRow(offersBody, 6, "No products found.");
+        renderEmptyRow(offersBody, 6, t("admin.noProducts"));
         return;
     }
 
@@ -59,7 +59,7 @@ function renderOffersTable() {
             <tr>
 
                 <td>
-                    <input type="checkbox" data-id="${id}" aria-label="Choose ${name}"
+                    <input type="checkbox" data-id="${id}" aria-label="${t("adminOffers.chooseItem", { name })}"
                         ${selectedProducts.has(product.id) ? "checked" : ""}>
                 </td>
 
@@ -73,15 +73,15 @@ function renderOffersTable() {
                 <td>${formatAdminPrice(addTax(product.originalPrice || product.price))}</td>
 
                 <td>
-                    ${product.discount > 0 ? `<span class="status active-status">-${product.discount}%</span>` : "-"}
+                    ${product.discount > 0 ? `<span class="status active-status">${t("product.discountBadge", { percent: product.discount })}</span>` : "-"}
                 </td>
 
                 <td>${formatAdminPrice(addTax(product.price))}</td>
 
                 <td>
                     ${product.discount > 0 ? `
-                        <button type="button" class="end-offer-btn" data-id="${id}" aria-label="End the offer on ${name}">
-                            End Offer
+                        <button type="button" class="end-offer-btn" data-id="${id}" aria-label="${t("adminOffers.endOfferOn", { name })}">
+                            ${t("adminOffers.endOffer")}
                         </button>` : ""}
                 </td>
 
@@ -135,11 +135,11 @@ offerForm.addEventListener("submit", function (event) {
     const count = selectedProducts.size;
 
     if (count === 0) {
-        showNotification("Please choose at least one product.", "Offer Not Started", "error");
+        showNotification(t("adminOffers.chooseOne"), t("adminOffers.notStarted"), "error");
         return;
     }
 
-    runFormTask(offerForm, "Offer Not Started", async function () {
+    runFormTask(offerForm, t("adminOffers.notStarted"), async function () {
 
         const discount = Number(offerDiscount.value);
 
@@ -149,8 +149,8 @@ offerForm.addEventListener("submit", function (event) {
         offerForm.reset();
         renderOffersTable();
         showNotification(
-            `${count} ${count === 1 ? "product has" : "products have"} a ${discount}% discount now.`,
-            "Offer Started"
+            t("adminOffers.started", { count, discount }),
+            t("adminOffers.startedTitle")
         );
     });
 });
@@ -165,8 +165,8 @@ offersBody.addEventListener("click", async function (event) {
 
     button.disabled = true;
 
-    if (await runAdminTask("Offer Not Ended", () => saveOffer([button.dataset.id], 0))) {
-        showNotification("The original price is back.", "Offer Ended");
+    if (await runAdminTask(t("adminOffers.notEnded"), () => saveOffer([button.dataset.id], 0))) {
+        showNotification(t("adminOffers.ended"), t("adminOffers.endedTitle"));
     } else {
         button.disabled = false;
     }
@@ -203,10 +203,10 @@ offersSearch.addEventListener("input", renderOffersTable);
 function getUsesText(uses) {
 
     if (!uses) {
-        return "No limit";
+        return t("adminOffers.noLimit");
     }
 
-    return uses === 1 ? "Once" : `${Number(uses)} times`;
+    return t("adminOffers.uses", { count: Number(uses) });
 }
 
 function renderCouponsTable() {
@@ -214,7 +214,7 @@ function renderCouponsTable() {
     const coupons = getStoreCoupons();
 
     if (coupons.length === 0) {
-        renderEmptyRow(couponsBody, 5, "No coupons yet.");
+        renderEmptyRow(couponsBody, 5, t("adminOffers.noCoupons"));
         return;
     }
 
@@ -233,23 +233,23 @@ function renderCouponsTable() {
 
                 <td>
                     <span class="status ${coupon.isActive ? "active-status" : "out-stock"}">
-                        ${coupon.isActive ? "Active" : "Stopped"}
+                        ${t(coupon.isActive ? "admin.active" : "adminOffers.stopped")}
                     </span>
                 </td>
 
                 <td class="actions">
 
                     <button class="view-btn" type="button" data-code="${code}" data-action="uses"
-                        aria-label="Change the uses of ${code}">
+                        aria-label="${t("adminOffers.changeUses", { code })}">
                         <i class="fa-solid fa-pen"></i>
                     </button>
 
                     <button class="edit-btn" type="button" data-code="${code}" data-action="status"
-                        aria-label="${coupon.isActive ? "Stop" : "Start"} ${code}">
+                        aria-label="${t(coupon.isActive ? "adminOffers.stop" : "adminOffers.start", { code })}">
                         <i class="fa-solid ${coupon.isActive ? "fa-pause" : "fa-play"}"></i>
                     </button>
 
-                    <button class="delete-btn" type="button" data-code="${code}" aria-label="Delete ${code}">
+                    <button class="delete-btn" type="button" data-code="${code}" aria-label="${t("admin.deleteItem", { name: code })}">
                         <i class="fa-solid fa-trash"></i>
                     </button>
 
@@ -285,7 +285,7 @@ couponForm.addEventListener("submit", function (event) {
 
     event.preventDefault();
 
-    runFormTask(couponForm, "Coupon Not Added", async function () {
+    runFormTask(couponForm, t("adminOffers.couponNotAdded"), async function () {
 
         const code = document.getElementById("coupon-code").value.trim().toUpperCase();
         const percent = Number(document.getElementById("coupon-percent").value);
@@ -297,12 +297,12 @@ couponForm.addEventListener("submit", function (event) {
         if (SERVER_DATA) {
             coupon = (await sendToServer("POST", "admin/coupons", { code, percent, usesPerCustomer })).coupon;
         } else if (getStoreCoupons().some(item => item.code === code)) {
-            throw new Error("There is already a coupon with this code.");
+            throw new Error(t("adminOffers.usedCode"));
         }
 
         showCoupons([coupon, ...getStoreCoupons()]);
         couponForm.reset();
-        showNotification(`Customers can use ${code} now.`, "Coupon Added");
+        showNotification(t("adminOffers.couponAdded", { code }), t("adminOffers.couponAddedTitle"));
     });
 });
 
@@ -319,22 +319,22 @@ async function editCoupon(code, changes) {
 
 function openUsesForm(coupon) {
 
-    const modal = openAdminModal("Edit " + coupon.code, `
+    const modal = openAdminModal(t("admin.editItem", { name: coupon.code }), `
         <form class="modal-form">
 
             <div class="input-group">
-                <label for="edit-coupon-uses">Uses per Customer</label>
-                <input type="number" id="edit-coupon-uses" min="1" max="100" step="1" placeholder="No limit"
+                <label for="edit-coupon-uses">${t("adminOffers.usesPerCustomer")}</label>
+                <input type="number" id="edit-coupon-uses" min="1" max="100" step="1" placeholder="${t("adminOffers.noLimit")}"
                     value="${Number(coupon.usesPerCustomer) || ""}">
             </div>
 
             <button type="submit" class="save-btn">
                 <i class="fa-solid fa-floppy-disk"></i>
-                Save Changes
+                ${t("common.saveChanges")}
             </button>
 
         </form>
-    `, [{ text: "Cancel", onClick: closeAdminModal }]);
+    `, [{ text: t("common.cancel"), onClick: closeAdminModal }]);
 
     const form = modal.querySelector("form");
     const input = modal.querySelector("input");
@@ -343,10 +343,10 @@ function openUsesForm(coupon) {
 
         event.preventDefault();
 
-        runFormTask(form, "Coupon Not Changed", async function () {
+        runFormTask(form, t("adminOffers.couponNotChanged"), async function () {
             await editCoupon(coupon.code, { usesPerCustomer: getUsesValue(input) });
             closeAdminModal();
-            showNotification("The coupon has been updated.", "Coupon Changed");
+            showNotification(t("adminOffers.couponChanged"), t("adminOffers.couponChangedTitle"));
         });
     });
 
@@ -357,14 +357,14 @@ async function deleteCoupon(code) {
 
     closeAdminModal();
 
-    if (SERVER_DATA && !await runAdminTask("Not Deleted", function () {
+    if (SERVER_DATA && !await runAdminTask(t("admin.notDeleted"), function () {
         return sendToServer("DELETE", "admin/coupons/" + encodeURIComponent(code));
     })) {
         return;
     }
 
     showCoupons(getStoreCoupons().filter(coupon => coupon.code !== code));
-    showNotification(code + " was deleted.", "Coupon Deleted");
+    showNotification(t("admin.itemDeleted", { name: code }), t("adminOffers.couponDeletedTitle"));
 }
 
 couponsBody.addEventListener("click", function (event) {
@@ -384,16 +384,16 @@ couponsBody.addEventListener("click", function (event) {
     }
 
     if (action === "status") {
-        runAdminTask("Coupon Not Changed", () => editCoupon(code, { isActive: !coupon.isActive }));
+        runAdminTask(t("adminOffers.couponNotChanged"), () => editCoupon(code, { isActive: !coupon.isActive }));
         return;
     }
 
     openAdminModal(
-        "Delete Coupon",
-        `<p>Are you sure you want to delete <strong>${escapeAdminHTML(code)}</strong>? Old orders keep their discount.</p>`,
+        t("adminOffers.deleteCoupon"),
+        `<p>${t("adminOffers.deleteCouponQuestion", { code: `<strong>${escapeAdminHTML(code)}</strong>` })}</p>`,
         [
-            { text: "Cancel", onClick: closeAdminModal },
-            { text: "Delete", className: "modal-delete-btn", onClick: () => deleteCoupon(code) }
+            { text: t("common.cancel"), onClick: closeAdminModal },
+            { text: t("admin.delete"), className: "modal-delete-btn", onClick: () => deleteCoupon(code) }
         ]
     );
 });

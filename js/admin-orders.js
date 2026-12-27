@@ -36,7 +36,7 @@ function renderStatusCounts() {
         }).length;
 
         document.getElementById("count-" + status.toLowerCase()).textContent =
-            count + (count === 1 ? " Order" : " Orders");
+            t("admin.ordersCount", { count });
 
         card.classList.toggle("active", ordersStatusFilter === status);
     });
@@ -67,9 +67,7 @@ function getFilteredOrders() {
 
 
 function getPaymentLabel(order) {
-    return String(order.paymentMethod || "").toLowerCase().includes("cash")
-        ? "Cash on Delivery"
-        : "Card";
+    return order.paymentMethod === "Cash on Delivery" ? getPaymentText(order.paymentMethod) : t("adminOrders.card");
 }
 
 
@@ -81,7 +79,7 @@ function renderOrdersTable() {
     ordersPage = Math.min(ordersPage, totalPages);
 
     if (orders.length === 0) {
-        renderEmptyRow(ordersBody, 7, "No orders found.");
+        renderEmptyRow(ordersBody, 7, t("adminOrders.noneFound"));
         renderAdminPagination(ordersPagination, 0, ORDERS_PER_PAGE, 1, function () {});
         return;
     }
@@ -98,17 +96,17 @@ function renderOrdersTable() {
 
         return `
             <tr>
-                <td>#${orderNumber}</td>
+                <td>${t("orders.number", { number: orderNumber })}</td>
                 <td>${escapeAdminHTML(getOrderCustomerName(order))}</td>
                 <td>${formatAdminDate(order.orderDate)}</td>
                 <td>${formatAdminPrice(order.total)}</td>
-                <td><span class="${getStatusBadgeClass(status)}">${status}</span></td>
+                <td><span class="${getStatusBadgeClass(status)}">${getStatusText(status)}</span></td>
                 <td>${getPaymentLabel(order)}</td>
                 <td class="actions">
-                    <button class="view-btn" type="button" data-order="${orderNumber}" aria-label="View order ${orderNumber}">
+                    <button class="view-btn" type="button" data-order="${orderNumber}" aria-label="${t("adminOrders.view", { number: orderNumber })}">
                         <i class="fa-solid fa-eye"></i>
                     </button>
-                    <button class="edit-btn" type="button" data-order="${orderNumber}" aria-label="Change status of order ${orderNumber}">
+                    <button class="edit-btn" type="button" data-order="${orderNumber}" aria-label="${t("adminOrders.changeStatusOf", { number: orderNumber })}">
                         <i class="fa-solid fa-pen"></i>
                     </button>
                 </td>
@@ -143,15 +141,7 @@ function openOrderDetails(orderNumber) {
         return;
     }
 
-    const address = order.shippingAddress || {};
-
-    const addressText = [
-        address.streetAddress,
-        address.apartment,
-        address.governorate,
-        address.zipCode,
-        address.country
-    ].filter(Boolean).join(", ");
+    const addressText = getAddressText(order.shippingAddress || {});
 
     const productsHTML = (order.products || []).map(function (product) {
 
@@ -169,32 +159,32 @@ function openOrderDetails(orderNumber) {
 
     const body = `
         <div class="details-grid">
-            <div><span>Customer</span><strong>${escapeAdminHTML(getOrderCustomerName(order))}</strong></div>
-            <div><span>Email</span><strong>${escapeAdminHTML(order.customer?.email || "-")}</strong></div>
-            <div><span>Phone</span><strong>${escapeAdminHTML(order.customer?.phone || "-")}</strong></div>
-            <div><span>Date</span><strong>${formatAdminDate(order.orderDate)}</strong></div>
-            <div><span>Payment</span><strong>${escapeAdminHTML(order.paymentMethod || "-")}</strong></div>
-            <div><span>Status</span><strong>${getOrderStatus(order)}</strong></div>
+            <div><span>${t("common.customer")}</span><strong>${escapeAdminHTML(getOrderCustomerName(order))}</strong></div>
+            <div><span>${t("common.email")}</span><strong>${escapeAdminHTML(order.customer?.email || "-")}</strong></div>
+            <div><span>${t("common.phone")}</span><strong><bdi dir="ltr">${escapeAdminHTML(order.customer?.phone || "-")}</bdi></strong></div>
+            <div><span>${t("common.date")}</span><strong>${formatAdminDate(order.orderDate)}</strong></div>
+            <div><span>${t("adminOrders.payment")}</span><strong>${getPaymentText(order.paymentMethod)}</strong></div>
+            <div><span>${t("common.status")}</span><strong>${getStatusText(getOrderStatus(order))}</strong></div>
         </div>
 
         <div class="details-grid">
-            <div><span>Delivery Address</span><strong>${escapeAdminHTML(addressText || "-")}</strong></div>
+            <div><span>${t("orders.deliveryAddress")}</span><strong>${escapeAdminHTML(addressText || "-")}</strong></div>
         </div>
 
-        <h3 class="details-title">Products</h3>
+        <h3 class="details-title">${t("common.products")}</h3>
         <ul class="details-list">${productsHTML}</ul>
 
-        <h3 class="details-title">Summary</h3>
+        <h3 class="details-title">${t("adminOrders.summary")}</h3>
         <ul class="details-list">
-            <li><span>Subtotal</span><span>${formatAdminPrice(order.subtotal)}</span></li>
-            <li><span>Discount</span><span>-${formatAdminPrice(order.discount)}</span></li>
-            <li><span>Shipping</span><span>${Number(order.shipping) ? formatAdminPrice(order.shipping) : "Free"}</span></li>
-            <li class="total-line"><span>Total</span><span>${formatAdminPrice(order.total)}</span></li>
-            <li><span>Includes Tax</span><span>${formatAdminPrice(order.tax)}</span></li>
+            <li><span>${t("common.subtotal")}</span><span>${formatAdminPrice(order.subtotal)}</span></li>
+            <li><span>${t("common.discount")}</span><span>${formatAdminPrice(-order.discount)}</span></li>
+            <li><span>${t("common.shipping")}</span><span>${Number(order.shipping) ? formatAdminPrice(order.shipping) : t("common.free")}</span></li>
+            <li class="total-line"><span>${t("common.total")}</span><span>${formatAdminPrice(order.total)}</span></li>
+            <li><span>${t("orders.includesTax")}</span><span>${formatAdminPrice(order.tax)}</span></li>
         </ul>
     `;
 
-    openAdminModal("Order #" + order.orderNumber, body);
+    openAdminModal(t("orders.orderNumber", { number: order.orderNumber }), body);
 }
 
 
@@ -213,18 +203,18 @@ function openStatusEditor(orderNumber) {
     const currentStatus = getOrderStatus(order);
 
     const options = ORDER_STATUSES.map(function (status) {
-        return `<option value="${status}" ${status === currentStatus ? "selected" : ""}>${status}</option>`;
+        return `<option value="${status}" ${status === currentStatus ? "selected" : ""}>${getStatusText(status)}</option>`;
     }).join("");
 
     const body = `
-        <label for="order-status-select" class="details-title">Order Status</label>
+        <label for="order-status-select" class="details-title">${t("orderComplete.orderStatus")}</label>
         <select id="order-status-select" class="modal-select">${options}</select>
     `;
 
-    openAdminModal("Update Order #" + order.orderNumber, body, [
-        { text: "Cancel", onClick: closeAdminModal },
+    openAdminModal(t("adminOrders.update", { number: order.orderNumber }), body, [
+        { text: t("common.cancel"), onClick: closeAdminModal },
         {
-            text: "Save Status",
+            text: t("adminOrders.saveStatus"),
             className: "modal-save-btn",
             onClick: function () {
                 const newStatus = document.getElementById("order-status-select").value;
@@ -254,7 +244,7 @@ function saveDemoOrders(orders, orderNumber, newStatus) {
 async function saveOrderStatus(orderNumber, newStatus) {
 
     // The server changes the order and the stock together
-    if (SERVER_DATA && !await runAdminTask("Status Not Changed", function () {
+    if (SERVER_DATA && !await runAdminTask(t("adminOrders.statusNotChanged"), function () {
         return sendToServer("PUT", `admin/orders/${orderNumber}/status`, { status: newStatus });
     })) {
         return;
@@ -289,8 +279,8 @@ async function saveOrderStatus(orderNumber, newStatus) {
     renderOrdersTable();
 
     showNotification(
-        `Order #${orderNumber} is now ${newStatus}.`,
-        "Status Updated"
+        t("adminOrders.statusChanged", { number: orderNumber, status: getStatusText(newStatus) }),
+        t("adminOrders.statusChangedTitle")
     );
 }
 

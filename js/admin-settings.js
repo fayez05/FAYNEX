@@ -57,16 +57,16 @@ settingsForm.addEventListener("submit", function (event) {
     });
 
     if (!settings.storeName || !settings.storePhone || !settings.storeAddress) {
-        showNotification("Please fill in all required fields.", "Missing Information", "error");
+        showNotification(t("adminSettings.fillRequired"), t("contact.missing"), "error");
         return;
     }
 
     if (SERVER_DATA) {
-        runFormTask(settingsForm, "Settings Not Saved", async function () {
+        runFormTask(settingsForm, t("adminSettings.notSaved"), async function () {
             const result = await sendToServer("PUT", "admin/settings", settings);
 
             SERVER_DATA.settings = result.settings;
-            showNotification("Your store settings have been saved.", "Settings Saved");
+            showNotification(t("adminSettings.saved"), t("adminSettings.savedTitle"));
         });
 
         return;
@@ -74,7 +74,7 @@ settingsForm.addEventListener("submit", function (event) {
 
     localStorage.setItem("faynexSettings", JSON.stringify(settings));
 
-    showNotification("Your store settings have been saved.", "Settings Saved");
+    showNotification(t("adminSettings.saved"), t("adminSettings.savedTitle"));
 });
 
 

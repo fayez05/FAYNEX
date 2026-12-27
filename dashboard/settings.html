@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>FAYNEX | Settings</title>
+    <title data-i18n="adminSettings.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -39,7 +39,7 @@
 
             <a href="dashboard.html">
 
-                <img src="../images/FAYNEX-logo.png" alt="FAYNEX Logo">
+                <img src="../images/FAYNEX-logo.png" data-i18n-alt="nav.logo">
 
             </a>
 
@@ -50,63 +50,63 @@
             <li>
                 <a href="dashboard.html">
                     <i class="fa-solid fa-gauge-high"></i>
-                    Dashboard
+                    <span data-i18n="common.dashboard"></span>
                 </a>
             </li>
 
             <li>
                 <a href="products.html">
                     <i class="fa-solid fa-box"></i>
-                    Products
+                    <span data-i18n="common.products"></span>
                 </a>
             </li>
 
             <li>
                 <a href="categories.html">
                     <i class="fa-solid fa-layer-group"></i>
-                    <span>Categories</span>
+                    <span data-i18n="nav.categories"></span>
                 </a>
             </li>
 
             <li>
                 <a href="add-product.html">
                     <i class="fa-solid fa-square-plus"></i>
-                    Add Product
+                    <span data-i18n="common.addProduct"></span>
                 </a>
             </li>
 
             <li>
                 <a href="offers.html">
                     <i class="fa-solid fa-tags"></i>
-                    Offers
+                    <span data-i18n="common.offers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="orders.html">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    Orders
+                    <span data-i18n="common.orders"></span>
                 </a>
             </li>
 
             <li>
                 <a href="customers.html">
                     <i class="fa-solid fa-users"></i>
-                    Customers
+                    <span data-i18n="common.customers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="reports.html">
                     <i class="fa-solid fa-chart-line"></i>
-                    Reports
+                    <span data-i18n="common.reports"></span>
                 </a>
             </li>
 
             <li class="active">
                 <a href="settings.html">
                     <i class="fa-solid fa-gear"></i>
-                    Settings
+                    <span data-i18n="common.settings"></span>
                 </a>
             </li>
 
@@ -118,7 +118,7 @@
 
                 <i class="fa-solid fa-right-from-bracket"></i>
 
-                Logout
+                <span data-i18n="common.logout"></span>
 
             </a>
 
@@ -136,9 +136,9 @@
 
         <div>
 
-            <h1>Settings</h1>
+            <h1 data-i18n="common.settings"></h1>
 
-            <p>Manage your store settings</p>
+            <p data-i18n="adminSettings.manageYourStoreSettings"></p>
 
         </div>
 
@@ -148,21 +148,21 @@
 
     <section class="settings-card">
 
-        <h2>Store Information</h2>
+        <h2 data-i18n="adminSettings.storeInformation"></h2>
 
         <form class="settings-form" id="settings-form" novalidate>
 
             <div class="input-group">
 
-                <label for="settings-name">Store Name</label>
+                <label for="settings-name" data-i18n="adminSettings.storeName"></label>
 
-                <input id="settings-name" name="storeName" type="text" placeholder="FAYNEX" required>
+                <input id="settings-name" name="storeName" type="text" data-i18n-placeholder="common.storeName" required>
 
             </div>
 
             <div class="input-group">
 
-                <label for="settings-email">Store Email</label>
+                <label for="settings-email" data-i18n="adminSettings.storeEmail"></label>
 
                 <input id="settings-email" name="storeEmail" type="email" placeholder="info@faynex.com" required>
 
@@ -170,7 +170,7 @@
 
             <div class="input-group">
 
-                <label for="settings-phone">Phone Number</label>
+                <label for="settings-phone" data-i18n="common.phoneNumber"></label>
 
                 <input id="settings-phone" name="storePhone" type="tel" placeholder="+962 7X XXX XXXX" required>
 
@@ -178,15 +178,15 @@
 
             <div class="input-group">
 
-                <label for="settings-address">Store Address</label>
+                <label for="settings-address" data-i18n="adminSettings.storeAddress"></label>
 
-                <input id="settings-address" name="storeAddress" type="text" placeholder="Amman, Jordan" required>
+                <input id="settings-address" name="storeAddress" type="text" data-i18n-placeholder="footer.address" required>
 
             </div>
 
             <div class="input-group">
 
-                <label for="settings-website">Website</label>
+                <label for="settings-website" data-i18n="adminSettings.website"></label>
 
                 <input id="settings-website" name="storeWebsite" type="text" placeholder="www.faynex.com">
 
@@ -196,7 +196,7 @@
 
                 <i class="fa-solid fa-floppy-disk"></i>
 
-                Save Changes
+                <span data-i18n="common.saveChanges"></span>
 
             </button>
 

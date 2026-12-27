@@ -27,10 +27,10 @@ function renderReportsStats() {
     document.getElementById("report-revenue").textContent = formatAdminPrice(getOrdersRevenue(orders));
 
     document.getElementById("report-orders").textContent =
-        orders.length + (orders.length === 1 ? " Order" : " Orders");
+        t("admin.ordersCount", { count: orders.length });
 
     document.getElementById("report-customers").textContent =
-        customers.length + (customers.length === 1 ? " Customer" : " Customers");
+        t("admin.customersCount", { count: customers.length });
 }
 
 
@@ -66,7 +66,7 @@ function renderReportTopProducts() {
         .slice(0, 5);
 
     if (products.length === 0) {
-        reportTopProducts.innerHTML = '<p class="empty-row">No sales found.</p>';
+        reportTopProducts.innerHTML = `<p class="empty-row">${t("adminReports.noSales")}</p>`;
         return;
     }
 
@@ -80,7 +80,7 @@ function renderReportTopProducts() {
                 <span class="rank ${rankClass}">${rankIcon}</span>
                 <div>
                     <h4>${escapeAdminHTML(product.name)}</h4>
-                    <p>${product.quantity} ${product.quantity === 1 ? "Sale" : "Sales"} · ${formatAdminPrice(product.revenue)}</p>
+                    <p>${t("adminReports.salesCount", { count: product.quantity })} · ${formatAdminPrice(product.revenue)}</p>
                 </div>
             </div>
         `;

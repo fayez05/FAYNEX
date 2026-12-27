@@ -20,7 +20,8 @@ export const texts = { en: readTexts("en"), ar: readTexts("ar") };
 /* ==================== Words of the Other Language ==================== */
 
 // Order numbers and emails are the same in every language
-const CODES = "FYN-\\d+|\\S+@\\S+";
+// The last ones are the customer of the tests
+const CODES = "[A-Z]+-?\\d+|\\+962[\\dX ]+|www\\.\\S+|\\S+@\\S+|Ahmad|Test|\\bAT\\b|Street";
 
 const OTHER_WORDS = { ar: /[A-Za-z]{2,}/, en: /[\u0600-\u06FF]/ };
 

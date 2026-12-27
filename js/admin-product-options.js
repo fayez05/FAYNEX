@@ -38,7 +38,7 @@ function createRow(html) {
     row.className = "choice-row";
     row.innerHTML = `
         ${html}
-        <button type="button" class="remove-row-btn" aria-label="Remove">
+        <button type="button" class="remove-row-btn" aria-label="${t("common.remove")}">
             <i class="fa-solid fa-trash"></i>
         </button>
     `;
@@ -55,11 +55,11 @@ function createRow(html) {
 function addColorRow(color, hasOwnImage) {
 
     const row = createRow(`
-        <input type="text" class="color-name" list="color-names" maxlength="50" placeholder="Black"
-            aria-label="Color name">
+        <input type="text" class="color-name" list="color-names" maxlength="50" placeholder="${t("adminAddProduct.colorExample")}"
+            aria-label="${t("adminAddProduct.colorName")}">
         <label class="color-picture">
             <img class="color-preview" alt="" hidden>
-            <span>Choose Picture</span>
+            <span>${t("adminAddProduct.choosePicture")}</span>
             <input type="file" accept="image/*">
         </label>
     `);
@@ -69,7 +69,7 @@ function addColorRow(color, hasOwnImage) {
     function showPicture(src) {
         preview.src = src;
         preview.hidden = false;
-        row.querySelector(".color-picture span").textContent = "Change Picture";
+        row.querySelector(".color-picture span").textContent = t("adminProfile.changePicture");
     }
 
     row.querySelector(".color-name").value = color?.name || "";
@@ -97,8 +97,8 @@ function addColorRow(color, hasOwnImage) {
 function addOptionRow(name = "", values = []) {
 
     const row = createRow(`
-        <input type="text" class="option-name" maxlength="50" placeholder="Memory" aria-label="Option name">
-        <input type="text" class="option-values" maxlength="500" placeholder="16GB, 32GB" aria-label="Option values">
+        <input type="text" class="option-name" maxlength="50" placeholder="${t("adminAddProduct.optionExample")}" aria-label="${t("adminAddProduct.optionName")}">
+        <input type="text" class="option-values" maxlength="500" placeholder="${t("adminAddProduct.optionValuesExample")}" aria-label="${t("adminAddProduct.optionValues")}">
     `);
 
     row.querySelector(".option-name").value = name;
@@ -123,7 +123,7 @@ function getFormColors() {
 function getFormOptions() {
     return Array.from(optionRows.children)
         .map(function (row) {
-            const values = row.querySelector(".option-values").value.split(",").map(value => value.trim());
+            const values = row.querySelector(".option-values").value.split(/[,،]/).map(value => value.trim());
 
             return {
                 name: row.querySelector(".option-name").value.trim(),
@@ -153,9 +153,9 @@ function showCategoryOptions(category) {
 function addSpecificationRow({ name = "", value = "" } = {}) {
 
     const row = createRow(`
-        <input type="text" class="specification-name" maxlength="50" placeholder="Processor"
-            aria-label="Specification name">
-        <input type="text" class="specification-value" maxlength="200" aria-label="Specification value">
+        <input type="text" class="specification-name" maxlength="50" placeholder="${t("adminAddProduct.specificationExample")}"
+            aria-label="${t("adminAddProduct.specificationName")}">
+        <input type="text" class="specification-value" maxlength="200" aria-label="${t("adminAddProduct.specificationValue")}">
     `);
 
     row.querySelector(".specification-name").value = name;
@@ -255,15 +255,15 @@ function createVariantRow(combination) {
     row.innerHTML = `
         <th scope="row">${name}</th>
         <td><input type="number" data-field="originalPrice" min="0.01" max="1000000" step="0.01" required
-            aria-label="Price of ${name}"></td>
-        <td><input type="number" data-field="cost" min="0" max="1000000" step="0.01" placeholder="Optional"
-            aria-label="Cost of ${name}"></td>
+            aria-label="${t("adminAddProduct.priceOf", { name })}"></td>
+        <td><input type="number" data-field="cost" min="0" max="1000000" step="0.01" placeholder="${t("adminAddProduct.optional")}"
+            aria-label="${t("adminAddProduct.costOf", { name })}"></td>
         <td><input type="number" data-field="stock" min="0" max="1000000" step="1" placeholder="0" required
-            aria-label="Stock of ${name}"></td>
+            aria-label="${t("adminAddProduct.stockOf", { name })}"></td>
         <td class="variant-customer-price"></td>
         <td class="variant-profit"></td>
         <td>
-            <button type="button" class="remove-row-btn" aria-label="Remove ${name}">
+            <button type="button" class="remove-row-btn" aria-label="${t("adminAddProduct.removeItem", { name })}">
                 <i class="fa-solid fa-trash"></i>
             </button>
         </td>
@@ -310,16 +310,16 @@ function renderVariants() {
     variantsBody.replaceChildren(...(isTooMany ? [] : soldCombinations.map(createVariantRow)));
 
     document.getElementById("variants-error").textContent = isTooMany
-        ? `These options make ${combinations.length} combinations. The most is ${MAX_VARIANTS}.`
+        ? t("adminAddProduct.tooManyNow", { number: combinations.length, maximum: MAX_VARIANTS })
         : "";
 
     const removedCount = combinations.length - soldCombinations.length;
 
     restoreVariantsButton.hidden = removedCount === 0;
-    restoreVariantsButton.textContent = `Bring Back ${removedCount} Removed`;
+    restoreVariantsButton.textContent = t("adminAddProduct.bringBack", { number: removedCount });
 
     variantsHead.textContent =
-        [getFormColors().length > 0 ? "Color" : "", ...getFormOptions().map(option => option.name)]
+        [getFormColors().length > 0 ? t("product.color") : "", ...getFormOptions().map(option => option.name)]
             .filter(Boolean).join(OPTION_SEPARATOR);
 
     // With combinations, each one has its own numbers
@@ -372,43 +372,43 @@ function getOptionsError() {
     const optionNames = options.map(option => option.name);
 
     if (Array.from(colorRows.children).some(row => row.newImage && !row.querySelector(".color-name").value.trim())) {
-        return "Please enter the name of every color.";
+        return t("adminAddProduct.enterColorNames");
     }
 
     if (new Set(colorNames).size !== colorNames.length) {
-        return "Every color needs a different name.";
+        return t("adminAddProduct.sameColor");
     }
 
     if (optionNames.includes("")) {
-        return "Please enter the name of every option, for example Memory.";
+        return t("adminAddProduct.enterOptionNames");
     }
 
     if (new Set(optionNames).size !== optionNames.length) {
-        return "Every option needs a different name.";
+        return t("adminAddProduct.sameOption");
     }
 
     if (options.some(option => option.values.some(value => value.includes(OPTION_SEPARATOR)))) {
-        return `An option value cannot have "${OPTION_SEPARATOR}" inside it.`;
+        return t("adminAddProduct.wrongOptionValue", { separator: OPTION_SEPARATOR });
     }
 
     const specificationNames = getFormSpecifications().map(item => item.name);
 
     if (specificationNames.includes("")) {
-        return "Please enter the name of every specification.";
+        return t("adminAddProduct.enterSpecificationNames");
     }
 
     if (new Set(specificationNames).size !== specificationNames.length) {
-        return "Every specification needs a different name.";
+        return t("adminAddProduct.sameSpecification");
     }
 
     const combinationsCount = getCombinations().length;
 
     if (combinationsCount > MAX_VARIANTS) {
-        return `A product can have up to ${MAX_VARIANTS} combinations.`;
+        return t("adminAddProduct.tooMany", { maximum: MAX_VARIANTS });
     }
 
     if (combinationsCount > 0 && getSoldCombinations().length === 0) {
-        return "Please keep at least one combination.";
+        return t("adminAddProduct.keepOne");
     }
 
     return "";

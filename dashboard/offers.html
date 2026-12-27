@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>FAYNEX | Offers</title>
+    <title data-i18n="adminOffers.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -42,7 +42,7 @@
 
             <a href="dashboard.html">
 
-                <img src="../images/FAYNEX-logo.png" alt="FAYNEX Logo">
+                <img src="../images/FAYNEX-logo.png" data-i18n-alt="nav.logo">
 
             </a>
 
@@ -53,63 +53,63 @@
             <li>
                 <a href="dashboard.html">
                     <i class="fa-solid fa-gauge-high"></i>
-                    Dashboard
+                    <span data-i18n="common.dashboard"></span>
                 </a>
             </li>
 
             <li>
                 <a href="products.html">
                     <i class="fa-solid fa-box"></i>
-                    Products
+                    <span data-i18n="common.products"></span>
                 </a>
             </li>
 
             <li>
                 <a href="categories.html">
                     <i class="fa-solid fa-layer-group"></i>
-                    <span>Categories</span>
+                    <span data-i18n="nav.categories"></span>
                 </a>
             </li>
 
             <li>
                 <a href="add-product.html">
                     <i class="fa-solid fa-square-plus"></i>
-                    Add Product
+                    <span data-i18n="common.addProduct"></span>
                 </a>
             </li>
 
             <li class="active">
                 <a href="offers.html">
                     <i class="fa-solid fa-tags"></i>
-                    Offers
+                    <span data-i18n="common.offers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="orders.html">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    Orders
+                    <span data-i18n="common.orders"></span>
                 </a>
             </li>
 
             <li>
                 <a href="customers.html">
                     <i class="fa-solid fa-users"></i>
-                    Customers
+                    <span data-i18n="common.customers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="reports.html">
                     <i class="fa-solid fa-chart-line"></i>
-                    Reports
+                    <span data-i18n="common.reports"></span>
                 </a>
             </li>
 
             <li>
                 <a href="settings.html">
                     <i class="fa-solid fa-gear"></i>
-                    Settings
+                    <span data-i18n="common.settings"></span>
                 </a>
             </li>
 
@@ -121,7 +121,7 @@
 
                 <i class="fa-solid fa-right-from-bracket"></i>
 
-                Logout
+                <span data-i18n="common.logout"></span>
 
             </a>
 
@@ -139,9 +139,9 @@
 
         <div>
 
-            <h1>Offers</h1>
+            <h1 data-i18n="common.offers"></h1>
 
-            <p>Discounts on products, and coupons</p>
+            <p data-i18n="adminOffers.subtitle"></p>
 
         </div>
 
@@ -151,7 +151,7 @@
 
                 <i class="fa-solid fa-magnifying-glass"></i>
 
-                <input type="text" id="offers-search" placeholder="Search products..." aria-label="Search products">
+                <input type="text" id="offers-search" data-i18n-placeholder="nav.searchHint" data-i18n-aria-label="nav.searchProducts">
 
             </div>
 
@@ -163,15 +163,15 @@
 
     <section class="settings-card">
 
-        <h2>Product Offers</h2>
+        <h2 data-i18n="adminOffers.productOffers"></h2>
 
-        <p class="offers-note">Choose the products below, then enter the discount. Ending an offer returns the original price.</p>
+        <p class="offers-note" data-i18n="adminOffers.offersHint"></p>
 
         <form class="offers-form" id="offer-form">
 
             <div class="input-group">
 
-                <label for="offer-discount">Discount (%)</label>
+                <label for="offer-discount" data-i18n="common.discountPercent"></label>
 
                 <input type="number" id="offer-discount" min="1" max="90" step="1" placeholder="10" required>
 
@@ -181,7 +181,7 @@
 
                 <i class="fa-solid fa-tags"></i>
 
-                <span id="offer-submit-text">Start Offer</span>
+                <span id="offer-submit-text" data-i18n="adminOffers.startOffer"></span>
 
             </button>
 
@@ -195,12 +195,12 @@
 
                     <tr>
 
-                        <th><input type="checkbox" id="offer-select-all" aria-label="Choose all products"></th>
-                        <th>Product</th>
-                        <th>Original Price</th>
-                        <th>Offer</th>
-                        <th>Customers Pay</th>
-                        <th>Actions</th>
+                        <th><input type="checkbox" id="offer-select-all" data-i18n-aria-label="adminOffers.chooseAllProducts"></th>
+                        <th data-i18n="common.product"></th>
+                        <th data-i18n="adminOffers.originalPrice"></th>
+                        <th data-i18n="adminOffers.offer"></th>
+                        <th data-i18n="common.customersPay"></th>
+                        <th data-i18n="common.actions"></th>
 
                     </tr>
 
@@ -220,24 +220,24 @@
 
     <section class="settings-card">
 
-        <h2>Coupons</h2>
+        <h2 data-i18n="adminOffers.coupons"></h2>
 
-        <p class="offers-note">Customers enter the code in the cart, and get the discount on the whole order.</p>
+        <p class="offers-note" data-i18n="adminOffers.couponsHint"></p>
 
         <form class="offers-form" id="coupon-form">
 
             <div class="input-group">
 
-                <label for="coupon-code">Code</label>
+                <label for="coupon-code" data-i18n="adminOffers.code"></label>
 
                 <input type="text" id="coupon-code" placeholder="SUMMER20" autocomplete="off"
-                    pattern="\s*[A-Za-z0-9]{3,20}\s*" title="3 to 20 English letters and numbers" required>
+                    pattern="\s*[A-Za-z0-9]{3,20}\s*" data-i18n-title="adminOffers.codeHint" required>
 
             </div>
 
             <div class="input-group">
 
-                <label for="coupon-percent">Discount (%)</label>
+                <label for="coupon-percent" data-i18n="common.discountPercent"></label>
 
                 <input type="number" id="coupon-percent" min="1" max="90" step="1" placeholder="20" required>
 
@@ -245,9 +245,9 @@
 
             <div class="input-group">
 
-                <label for="coupon-uses">Uses per Customer</label>
+                <label for="coupon-uses" data-i18n="adminOffers.usesPerCustomer"></label>
 
-                <input type="number" id="coupon-uses" min="1" max="100" step="1" placeholder="No limit">
+                <input type="number" id="coupon-uses" min="1" max="100" step="1" data-i18n-placeholder="adminOffers.noLimit">
 
             </div>
 
@@ -255,7 +255,7 @@
 
                 <i class="fa-solid fa-plus"></i>
 
-                Add Coupon
+                <span data-i18n="adminOffers.addCoupon"></span>
 
             </button>
 
@@ -269,11 +269,11 @@
 
                     <tr>
 
-                        <th>Code</th>
-                        <th>Discount</th>
-                        <th>Uses per Customer</th>
-                        <th>Status</th>
-                        <th>Actions</th>
+                        <th data-i18n="adminOffers.code"></th>
+                        <th data-i18n="common.discount"></th>
+                        <th data-i18n="adminOffers.usesPerCustomer"></th>
+                        <th data-i18n="common.status"></th>
+                        <th data-i18n="common.actions"></th>
 
                     </tr>
 

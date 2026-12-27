@@ -44,9 +44,10 @@ let selectedImageData = null;
 
 function fillProductForm(product) {
 
-    document.getElementById("product-form-title").textContent = "Edit Product";
-    document.getElementById("product-form-subtitle").textContent = "Update " + product.name;
-    document.title = "FAYNEX | Edit Product";
+    document.getElementById("product-form-title").textContent = t("adminAddProduct.edit");
+    document.getElementById("product-form-subtitle").textContent =
+        t("adminAddProduct.update", { name: product.name });
+    document.title = t("adminAddProduct.editPageTitle");
 
     productNameInput.value = product.name;
     productCategoryInput.value = product.category;
@@ -85,7 +86,7 @@ async function readImageInput(input) {
 
     if (!file.type.startsWith("image/")) {
 
-        showNotification("Please choose an image file.", "Invalid Image", "error");
+        showNotification(t("adminAddProduct.chooseImage"), t("adminAddProduct.invalidImage"), "error");
         input.value = "";
         return null;
     }
@@ -94,7 +95,7 @@ async function readImageInput(input) {
         return await resizeImage(file);
     } catch (error) {
 
-        showNotification("This image could not be read. Try another one.", "Invalid Image", "error");
+        showNotification(t("account.imageNotRead"), t("adminAddProduct.invalidImage"), "error");
         input.value = "";
         return null;
     }
@@ -172,9 +173,9 @@ function updatePriceNotes() {
     const profit = getProfitText(numbers);
 
     document.getElementById("product-price-note").textContent =
-        "Customers see " + getCustomerPriceText(numbers.originalPrice) + " with 16% tax";
+        t("adminAddProduct.customersSee", { price: getCustomerPriceText(numbers.originalPrice) });
     document.getElementById("product-profit-note").textContent =
-        profit ? "Your profit for each piece: " + profit : "";
+        profit ? t("adminAddProduct.profitForEach", { profit }) : "";
 }
 
 productPriceInput.addEventListener("input", updatePriceNotes);
@@ -288,7 +289,7 @@ async function saveProductForm({ name, description }) {
         saveStoreProducts(products);
     } catch (error) {
         // Browser storage is full (usually because of large images)
-        throw new Error("The browser storage is full. Try a smaller image.", { cause: error });
+        throw new Error(t("account.storageFull"), { cause: error });
     }
 }
 
@@ -309,7 +310,7 @@ productForm.addEventListener("submit", function (event) {
     const optionsError = getOptionsError();
 
     if (optionsError) {
-        showNotification(optionsError, "Check the Options", "error");
+        showNotification(optionsError, t("adminAddProduct.checkOptions"), "error");
         return;
     }
 
@@ -322,12 +323,12 @@ productForm.addEventListener("submit", function (event) {
     const description = productDescriptionInput.value.trim();
 
     if (!name || !description) {
-        showNotification("Please enter the product name and description.", "Missing Information", "error");
+        showNotification(t("adminAddProduct.enterNameAndDescription"), t("contact.missing"), "error");
         return;
     }
 
 
-    runFormTask(productForm, "Could Not Save", async function () {
+    runFormTask(productForm, t("adminAddProduct.notSaved"), async function () {
 
         await saveProductForm({ name, description });
 
@@ -353,7 +354,7 @@ productCancelButton.addEventListener("click", function () {
 
 if (editProductId && !editingProduct) {
 
-    showNotification("This product was not found.", "Product Not Found", "error");
+    showNotification(t("adminAddProduct.notFound"), t("product.notFound"), "error");
 
 } else if (editingProduct) {
 

@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>FAYNEX | Categories</title>
+    <title data-i18n="adminCategories.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -40,7 +40,7 @@
 
             <a href="dashboard.html">
 
-                <img src="../images/FAYNEX-logo.png" alt="FAYNEX Logo">
+                <img src="../images/FAYNEX-logo.png" data-i18n-alt="nav.logo">
 
             </a>
 
@@ -51,63 +51,63 @@
             <li>
                 <a href="dashboard.html">
                     <i class="fa-solid fa-gauge-high"></i>
-                    Dashboard
+                    <span data-i18n="common.dashboard"></span>
                 </a>
             </li>
 
             <li>
                 <a href="products.html">
                     <i class="fa-solid fa-box"></i>
-                    Products
+                    <span data-i18n="common.products"></span>
                 </a>
             </li>
 
             <li class="active">
                 <a href="categories.html">
                     <i class="fa-solid fa-layer-group"></i>
-                    <span>Categories</span>
+                    <span data-i18n="nav.categories"></span>
                 </a>
             </li>
 
             <li>
                 <a href="add-product.html">
                     <i class="fa-solid fa-square-plus"></i>
-                    Add Product
+                    <span data-i18n="common.addProduct"></span>
                 </a>
             </li>
 
             <li>
                 <a href="offers.html">
                     <i class="fa-solid fa-tags"></i>
-                    Offers
+                    <span data-i18n="common.offers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="orders.html">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    Orders
+                    <span data-i18n="common.orders"></span>
                 </a>
             </li>
 
             <li>
                 <a href="customers.html">
                     <i class="fa-solid fa-users"></i>
-                    Customers
+                    <span data-i18n="common.customers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="reports.html">
                     <i class="fa-solid fa-chart-line"></i>
-                    Reports
+                    <span data-i18n="common.reports"></span>
                 </a>
             </li>
 
             <li>
                 <a href="settings.html">
                     <i class="fa-solid fa-gear"></i>
-                    Settings
+                    <span data-i18n="common.settings"></span>
                 </a>
             </li>
 
@@ -119,7 +119,7 @@
 
                 <i class="fa-solid fa-right-from-bracket"></i>
 
-                Logout
+                <span data-i18n="common.logout"></span>
 
             </a>
 
@@ -137,9 +137,9 @@
 
         <div>
 
-            <h1>Categories</h1>
+            <h1 data-i18n="nav.categories"></h1>
 
-            <p>Manage your product categories</p>
+            <p data-i18n="adminCategories.manageYourProductCategories"></p>
 
         </div>
 
@@ -149,7 +149,7 @@
 
                 <i class="fa-solid fa-magnifying-glass"></i>
 
-                <input type="text" id="categories-search" placeholder="Search categories..." aria-label="Search categories">
+                <input type="text" id="categories-search" data-i18n-placeholder="adminCategories.searchHint" data-i18n-aria-label="adminCategories.search">
 
             </div>
 
@@ -157,7 +157,7 @@
 
                 <i class="fa-solid fa-plus"></i>
 
-                Add Category
+                <span data-i18n="adminCategories.addCategory"></span>
 
             </button>
 
@@ -173,9 +173,9 @@
 
             <i class="fa-solid fa-layer-group"></i>
 
-            <h3>Total Categories</h3>
+            <h3 data-i18n="adminCategories.totalCategories"></h3>
 
-            <span id="total-categories">0 Categories</span>
+            <span id="total-categories"></span>
 
         </div>
 
@@ -183,9 +183,9 @@
 
             <i class="fa-solid fa-box-open"></i>
 
-            <h3>Total Products</h3>
+            <h3 data-i18n="common.totalProducts"></h3>
 
-            <span id="total-category-products">0 Products</span>
+            <span id="total-category-products"></span>
 
         </div>
 
@@ -193,7 +193,7 @@
 
             <i class="fa-solid fa-star"></i>
 
-            <h3>Top Category</h3>
+            <h3 data-i18n="adminCategories.topCategory"></h3>
 
             <span id="top-category">-</span>
 
@@ -211,12 +211,12 @@
 
                 <tr>
 
-                    <th>Icon</th>
-                    <th>Category</th>
-                    <th>Products</th>
-                    <th>Status</th>
-                    <th>In Stock</th>
-                    <th>Actions</th>
+                    <th data-i18n="adminCategories.icon"></th>
+                    <th data-i18n="common.category"></th>
+                    <th data-i18n="common.products"></th>
+                    <th data-i18n="common.status"></th>
+                    <th data-i18n="adminCategories.inStock"></th>
+                    <th data-i18n="common.actions"></th>
 
                 </tr>
 

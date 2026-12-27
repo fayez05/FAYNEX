@@ -1,6 +1,8 @@
 import { globSync, readFileSync } from "node:fs";
 import { test, expect } from "./website.js";
-import { addToCart, customer, placeOrder, registerAndLogIn } from "./customer.js";
+import {
+    addToCart, createCustomerWithOrder, customer, openDashboard, placeOrder, registerAndLogIn
+} from "./customer.js";
 import { findOtherWords, texts } from "./texts.js";
 
 const html = page => page.locator("html");
@@ -90,6 +92,94 @@ for (const [language, locale] of [["ar", "ar-JO"], ["en", "en-US"]]) {
     });
 }
 
+
+/* ==================== The Dashboard ==================== */
+
+// Like PRODUCT_DATA, in the dashboard
+const DASHBOARD_DATA = [
+    ".category-card h3", "#products-body td:nth-child(-n+3)", "#products-body button", "#categories-body td:nth-child(2)", "#categories-body .actions > *", "#top-category",
+    "#product-category option", "#color-names", "#offers-body td:nth-child(-n+2) *", "#offers-body button",
+    "#top-products-list img", "#top-products-list h4", "#report-top-products h4",
+    "#admin-modal .details-list:not(:last-of-type) li > span"
+];
+
+for (const [language, locale] of [["ar", "ar-JO"], ["en", "en-US"]]) {
+
+    test(`the dashboard has only one language in ${locale}`, async function ({ browser }) {
+
+        const context = await browser.newContext({ locale });
+        const page = await context.newPage();
+
+        await createCustomerWithOrder(page);
+        await openDashboard(page, "dashboard.html");
+
+        if (process.env.WITH_SERVER) {
+            expect((await page.request.put("/api/account/language", { data: { language } })).ok()).toBe(true);
+        }
+
+        const expectOneLanguage = async function (place) {
+            expect(await findOtherWords(page, language, DASHBOARD_DATA), place).toEqual([]);
+        };
+
+        for (const file of globSync("dashboard/*.html")) {
+
+            await page.goto("/" + file.replaceAll("\\", "/"));
+            await expect(html(page)).toHaveAttribute("lang", language);
+            await expectOneLanguage(file);
+
+            const extraWidth = await page.evaluate(function () {
+                return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+            });
+
+            expect(extraWidth, file + " is wider than the screen").toBeLessThanOrEqual(0);
+        }
+
+
+        /* The Windows */
+
+        const windows = {
+            "orders.html": ["#orders-body .view-btn", "#orders-body .edit-btn"],
+            "customers.html": ["#customers-body .view-btn"],
+            "dashboard.html": ["#messages-btn"],
+            "offers.html": ["#coupons-body .view-btn", "#coupons-body .delete-btn"]
+        };
+
+        for (const [file, buttons] of Object.entries(windows)) {
+            await page.goto("/dashboard/" + file);
+
+            for (const button of buttons) {
+                await page.locator(button).first().click();
+                await expect(page.locator("#admin-modal")).toBeVisible();
+                await expectOneLanguage(`${file} ${button}`);
+                await page.keyboard.press("Escape");
+            }
+        }
+
+        await context.close();
+    });
+}
+
+test("the admin chooses the language from the menu", async function ({ page }) {
+
+    await openDashboard(page, "products.html");
+
+    // The menu is closed on a phone
+    const menuButton = page.locator(".sidebar-toggle");
+
+    if (await menuButton.isVisible()) {
+        await menuButton.click();
+    }
+
+    await page.locator(".sidebar .language-button").click();
+    await expect(page.locator(".dashboard-header h1")).toHaveText("المنتجات");
+
+    await page.goto("/dashboard/orders.html");
+    await expect(html(page)).toHaveAttribute("dir", "rtl");
+});
+
+
+/* ==================== Numbers ==================== */
+
 test.describe("Arabic numbers, prices, and plurals", function () {
 
     test.use({ locale: "ar-JO" });
@@ -170,11 +260,7 @@ test.describe("a customer with an Arabic browser", function () {
 
         await expect(details).toContainText("الدفع عند الاستلام");
         await expect(details).toContainText("Street 1، عمّان، الأردن");
-        // Only the name that the customer wrote
-        const names = ["Ahmad", "Test", "Ahmad Test"];
-        const otherWords = await findOtherWords(page, "ar", [...PRODUCT_DATA, "#order-modal-body p"]);
-
-        expect(otherWords.filter(text => !names.includes(text))).toEqual([]);
+        await expectOnlyArabic();
 
         expect(await page.evaluate(() => window.getAllOrders()[0])).toMatchObject({
             paymentMethod: "Cash on Delivery", status: "Pending", shippingAddress: { governorate: "Amman" }
@@ -195,6 +281,36 @@ test.describe("a customer with an Arabic browser", function () {
         await page.locator("#login-password").fill("wrong-password");
         await page.locator("#login-form button[type=submit]").click();
         await expect(page.locator(".faynex-notification")).toContainText("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+    });
+});
+
+
+/* ==================== The Fields ==================== */
+
+test.describe("a browser and a page with different languages", function () {
+
+    test.use({ locale: "en-US" });
+
+    test("the messages of the fields are in the language of the page", async function ({ page }) {
+
+        await page.goto("/pages/login.html");
+        await page.locator(".language-button").first().click();
+        await expect(html(page)).toHaveAttribute("lang", "ar");
+
+        const email = page.locator("#login-email");
+        const getMessage = () => email.evaluate(field => field.validationMessage);
+        const submit = () => page.locator("#login-form button[type=submit]").click();
+
+        await submit();
+        expect(await getMessage()).toBe("يرجى تعبئة هذا الحقل.");
+
+        await email.fill("ahmad");
+        await submit();
+        expect(await getMessage()).toBe("يرجى إدخال بريد إلكتروني صحيح.");
+
+        // The old message does not stop a correct value
+        await email.fill(customer.email);
+        expect(await getMessage()).toBe("");
     });
 });
 

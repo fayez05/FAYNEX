@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>FAYNEX | Dashboard</title>
+    <title data-i18n="adminDashboard.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -39,7 +39,7 @@
 
             <a href="dashboard.html">
 
-                <img src="../images/FAYNEX-logo.png" alt="FAYNEX Logo">
+                <img src="../images/FAYNEX-logo.png" data-i18n-alt="nav.logo">
 
             </a>
 
@@ -50,63 +50,63 @@
             <li class="active">
                 <a href="dashboard.html">
                     <i class="fa-solid fa-gauge-high"></i>
-                    Dashboard
+                    <span data-i18n="common.dashboard"></span>
                 </a>
             </li>
 
             <li>
                 <a href="products.html">
                     <i class="fa-solid fa-box"></i>
-                    Products
+                    <span data-i18n="common.products"></span>
                 </a>
             </li>
 
             <li>
                 <a href="categories.html">
                     <i class="fa-solid fa-layer-group"></i>
-                    <span>Categories</span>
+                    <span data-i18n="nav.categories"></span>
                 </a>
             </li>
 
             <li>
                 <a href="add-product.html">
                     <i class="fa-solid fa-square-plus"></i>
-                    Add Product
+                    <span data-i18n="common.addProduct"></span>
                 </a>
             </li>
 
             <li>
                 <a href="offers.html">
                     <i class="fa-solid fa-tags"></i>
-                    Offers
+                    <span data-i18n="common.offers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="orders.html">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    Orders
+                    <span data-i18n="common.orders"></span>
                 </a>
             </li>
 
             <li>
                 <a href="customers.html">
                     <i class="fa-solid fa-users"></i>
-                    Customers
+                    <span data-i18n="common.customers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="reports.html">
                     <i class="fa-solid fa-chart-line"></i>
-                    Reports
+                    <span data-i18n="common.reports"></span>
                 </a>
             </li>
 
             <li>
                 <a href="settings.html">
                     <i class="fa-solid fa-gear"></i>
-                    Settings
+                    <span data-i18n="common.settings"></span>
                 </a>
             </li>
 
@@ -118,7 +118,7 @@
 
                 <i class="fa-solid fa-right-from-bracket"></i>
 
-                Logout
+                <span data-i18n="common.logout"></span>
 
             </a>
 
@@ -136,16 +136,16 @@
 
             <div>
 
-                <h1>Dashboard</h1>
+                <h1 data-i18n="common.dashboard"></h1>
 
                 <!-- The name is filled by admin.js -->
-                <p>Welcome back, <span data-admin-name>Admin</span></p>
+                <p><span data-i18n="adminDashboard.welcomeBack"></span> <span data-admin-name data-i18n="adminDashboard.admin"></span></p>
 
             </div>
 
             <div class="header-actions">
 
-                <button class="notification-btn" id="messages-btn" type="button" aria-label="Notifications">
+                <button class="notification-btn" id="messages-btn" type="button" data-i18n-aria-label="adminDashboard.notifications">
 
                     <i class="fa-solid fa-bell"></i>
 
@@ -159,9 +159,9 @@
 
                     <div>
 
-                        <h4 data-admin-name>Admin</h4>
+                        <h4 data-admin-name data-i18n="adminDashboard.admin"></h4>
 
-                        <small>Administrator</small>
+                        <small data-i18n="adminDashboard.administrator"></small>
 
                     </div>
 
@@ -189,7 +189,7 @@
 
                 <div>
 
-                    <span>Total Products</span>
+                    <span data-i18n="common.totalProducts"></span>
 
                     <h2 id="stat-products">0</h2>
 
@@ -211,7 +211,7 @@
 
                 <div>
 
-                    <span>Total Orders</span>
+                    <span data-i18n="common.totalOrders"></span>
 
                     <h2 id="stat-orders">0</h2>
 
@@ -233,7 +233,7 @@
 
                 <div>
 
-                    <span>Customers</span>
+                    <span data-i18n="common.customers"></span>
 
                     <h2 id="stat-customers">0</h2>
 
@@ -255,9 +255,9 @@
 
                 <div>
 
-                    <span>Revenue</span>
+                    <span data-i18n="adminDashboard.revenue"></span>
 
-                    <h2 id="stat-revenue">0 JOD</h2>
+                    <h2 id="stat-revenue"></h2>
 
                     <small id="stat-revenue-note">-</small>
 
@@ -277,9 +277,9 @@
 
                 <div class="card-header">
 
-                    <h2>Recent Orders</h2>
+                    <h2 data-i18n="common.recentOrders"></h2>
 
-                    <a href="orders.html">View All</a>
+                    <a href="orders.html" data-i18n="adminDashboard.viewAll"></a>
 
                 </div>
 
@@ -289,11 +289,11 @@
 
                         <tr>
 
-                            <th>Order ID</th>
-                            <th>Customer</th>
-                            <th>Date</th>
-                            <th>Amount</th>
-                            <th>Status</th>
+                            <th data-i18n="common.orderId"></th>
+                            <th data-i18n="common.customer"></th>
+                            <th data-i18n="common.date"></th>
+                            <th data-i18n="adminDashboard.amount"></th>
+                            <th data-i18n="common.status"></th>
 
                         </tr>
 
@@ -315,19 +315,19 @@
 
                 <div class="card-header">
 
-                    <h2>Sales Overview</h2>
+                    <h2 data-i18n="common.salesOverview"></h2>
 
-                    <select class="period-select" id="sales-period" aria-label="Sales period"></select>
+                    <select class="period-select" id="sales-period" data-i18n-aria-label="common.salesPeriod"></select>
 
                 </div>
 
                 <div class="sales-info">
 
-                    <h1 id="sales-total">0 JOD</h1>
+                    <h1 id="sales-total"></h1>
 
-                    <span>Total Sales</span>
+                    <span data-i18n="adminDashboard.totalSales"></span>
 
-                    <p class="sales-profit">Net Profit <strong id="sales-profit">0 JOD</strong></p>
+                    <p class="sales-profit"><span data-i18n="common.netProfit"></span> <strong id="sales-profit"></strong></p>
 
                     <small class="missing-cost" id="sales-missing-cost"></small>
 
@@ -337,7 +337,7 @@
 
                     <i class="fa-solid fa-chart-line"></i>
 
-                    <h3>Sales Analytics</h3>
+                    <h3 data-i18n="adminDashboard.salesAnalytics"></h3>
 
                 </div>
 
@@ -355,9 +355,9 @@
 
                 <div class="card-header">
 
-                    <h2>Top Selling Products</h2>
+                    <h2 data-i18n="common.topSellingProducts"></h2>
 
-                    <a href="products.html">View All</a>
+                    <a href="products.html" data-i18n="adminDashboard.viewAll"></a>
 
                 </div>
 
@@ -373,7 +373,7 @@
 
                 <div class="card-header">
 
-                    <h2>Customers Overview</h2>
+                    <h2 data-i18n="adminDashboard.customersOverview"></h2>
 
                 </div>
 

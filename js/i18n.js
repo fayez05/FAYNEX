@@ -160,7 +160,67 @@ function formatDate(date, options) {
 
 
 /* ==============================
-   6. THE LANGUAGE BUTTON
+   6. THE MESSAGES OF THE FIELDS
+   The browser writes "Please fill out this field"
+   in its own language, not in the language of the page
+============================== */
+
+function getFieldMessage(field) {
+
+    const { validity } = field;
+
+    if (validity.valueMissing) {
+        return t({
+            checkbox: "field.checkBox", radio: "field.chooseOne", file: "field.chooseFile", "select-one": "field.chooseOne"
+        }[field.type] ?? "field.required");
+    }
+
+    if (validity.typeMismatch) {
+        return t("field.wrongEmail");
+    }
+
+    if (validity.badInput) {
+        return t("field.wrongNumber");
+    }
+
+    if (validity.tooShort) {
+        return t("field.tooShort", { minimum: field.minLength });
+    }
+
+    if (validity.rangeUnderflow) {
+        return t("field.tooSmall", { minimum: field.min });
+    }
+
+    if (validity.rangeOverflow) {
+        return t("field.tooBig", { maximum: field.max });
+    }
+
+    // The title says what is right
+    return field.title || t("field.wrongValue");
+}
+
+const fieldsWithMessage = new Set();
+
+function clearFieldMessages() {
+    fieldsWithMessage.forEach(field => field.setCustomValidity(""));
+    fieldsWithMessage.clear();
+}
+
+document.addEventListener("invalid", function ({ target }) {
+    if (!target.validity.customError) {
+        target.setCustomValidity(getFieldMessage(target));
+        fieldsWithMessage.add(target);
+    }
+}, true);
+
+// Before the page checks its fields again
+["input", "change", "click"].forEach(function (eventName) {
+    document.addEventListener(eventName, clearFieldMessages, true);
+});
+
+
+/* ==============================
+   7. THE LANGUAGE BUTTON
 ============================== */
 
 // Shows the name of the other language, so people
@@ -195,7 +255,7 @@ document.addEventListener("click", function (event) {
 
 
 /* ==============================
-   7. THE MAIN LANGUAGE OF THE ACCOUNT
+   8. THE MAIN LANGUAGE OF THE ACCOUNT
 ============================== */
 
 // After login, and after the main language changes in the profile.

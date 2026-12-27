@@ -69,8 +69,8 @@ function renderCategoriesStats() {
         return (b.sold - a.sold) || (b.productsCount - a.productsCount);
     })[0];
 
-    document.getElementById("total-categories").textContent = categories.length + " Categories";
-    document.getElementById("total-category-products").textContent = totalProducts + " Products";
+    document.getElementById("total-categories").textContent = t("adminCategories.count", { number: categories.length });
+    document.getElementById("total-category-products").textContent = t("admin.productsCount", { count: totalProducts });
     document.getElementById("top-category").textContent = topCategory ? topCategory.name : "-";
 }
 
@@ -88,7 +88,7 @@ function renderCategoriesTable() {
     });
 
     if (categories.length === 0) {
-        renderEmptyRow(categoriesBody, 6, "No categories found.");
+        renderEmptyRow(categoriesBody, 6, t("adminCategories.noneFound"));
         return;
     }
 
@@ -106,23 +106,23 @@ function renderCategoriesTable() {
                 <td>${escapeAdminHTML(category.name)}</td>
                 <td>
                     <span class="products-badge">
-                        ${category.productsCount} ${category.productsCount === 1 ? "Product" : "Products"}
+                        ${t("admin.productsCount", { count: category.productsCount })}
                     </span>
                 </td>
                 <td>
                     <span class="${hasProducts ? "active-status" : "out-stock"}">
-                        ${hasProducts ? "Active" : "Empty"}
+                        ${t(hasProducts ? "admin.active" : "adminCategories.empty")}
                     </span>
                 </td>
                 <td>${category.inStock}</td>
                 <td class="actions">
                     <a class="view-btn" href="products.html?category=${encodeURIComponent(category.id)}"
-                        aria-label="View ${escapeAdminHTML(category.name)} products">
+                        aria-label="${escapeAdminHTML(t("adminCategories.view", { name: category.name }))}">
                         <i class="fa-solid fa-eye"></i>
                     </a>
 
                     <button class="delete-btn" type="button" data-id="${escapeAdminHTML(category.id)}"
-                        aria-label="Delete ${escapeAdminHTML(category.name)}">
+                        aria-label="${escapeAdminHTML(t("admin.deleteItem", { name: category.name }))}">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </td>
@@ -138,59 +138,63 @@ function renderCategoriesTable() {
 ============================== */
 
 const CATEGORY_ICONS = {
-    "fa-mobile-screen": "Phone",
-    "fa-tablet-screen-button": "Tablet",
-    "fa-laptop": "Laptop",
-    "fa-desktop": "Computer",
-    "fa-tv": "TV",
-    "fa-clock": "Watch",
-    "fa-headphones": "Headphones",
-    "fa-volume-high": "Speaker",
-    "fa-camera": "Camera",
-    "fa-gamepad": "Gaming",
-    "fa-keyboard": "Keyboard",
-    "fa-print": "Printer",
-    "fa-plug": "Charger",
-    "fa-house-signal": "Smart Home",
-    "fa-box": "Other"
+    "fa-mobile-screen": "categoryIcon.phone",
+    "fa-tablet-screen-button": "categoryIcon.tablet",
+    "fa-laptop": "categoryIcon.laptop",
+    "fa-desktop": "categoryIcon.computer",
+    "fa-tv": "categoryIcon.tv",
+    "fa-clock": "categoryIcon.watch",
+    "fa-headphones": "categoryIcon.headphones",
+    "fa-volume-high": "categoryIcon.speaker",
+    "fa-camera": "categoryIcon.camera",
+    "fa-gamepad": "categoryIcon.gaming",
+    "fa-keyboard": "categoryIcon.keyboard",
+    "fa-print": "categoryIcon.printer",
+    "fa-plug": "categoryIcon.charger",
+    "fa-house-signal": "categoryIcon.smartHome",
+    "fa-box": "categoryIcon.other"
 };
 
 function openCategoryForm() {
 
     const icons = Object.entries(CATEGORY_ICONS)
-        .map(([icon, name]) => `<option value="${icon}">${name}</option>`)
+        .map(([icon, name]) => `<option value="${icon}">${t(name)}</option>`)
         .join("");
 
-    const modal = openAdminModal("Add Category", `
+    const modal = openAdminModal(t("adminCategories.addCategory"), `
         <form class="modal-form" id="category-form" novalidate>
 
             <div class="input-group">
-                <label for="category-name">Name</label>
-                <input type="text" id="category-name" maxlength="50" placeholder="Cameras" required>
+                <label for="category-name">${t("admin.name")}</label>
+                <input type="text" id="category-name" maxlength="50" placeholder="${t("adminCategories.nameExample")}" required>
             </div>
 
             <div class="input-group">
-                <label for="category-description">Description</label>
-                <input type="text" id="category-description" maxlength="200" placeholder="One short sentence (optional)">
+                <label for="category-description">${t("adminAddProduct.description")}</label>
+                <input type="text" id="category-description" maxlength="200" placeholder="${t("adminCategories.descriptionHint")}">
             </div>
 
             <div class="input-group">
-                <label for="category-icon">Icon</label>
+                <label for="category-icon">${t("adminCategories.icon")}</label>
                 <select id="category-icon">${icons}</select>
             </div>
 
             <div class="input-group">
-                <label for="category-image">Picture</label>
-                <input type="file" id="category-image" accept="image/*" required>
+                <label for="category-image">${t("admin.picture")}</label>
+                <div class="file-picker">
+                    <input type="file" id="category-image" accept="image/*" required>
+                    <span class="file-picker-button">${t("admin.chooseFile")}</span>
+                    <span class="file-picker-name">${t("admin.noFile")}</span>
+                </div>
             </div>
 
             <button type="submit" class="save-btn">
                 <i class="fa-solid fa-floppy-disk"></i>
-                Save Category
+                ${t("adminCategories.save")}
             </button>
 
         </form>
-    `, [{ text: "Cancel", onClick: closeAdminModal }]);
+    `, [{ text: t("common.cancel"), onClick: closeAdminModal }]);
 
     modal.querySelector("form").addEventListener("submit", submitCategoryForm);
     modal.querySelector("#category-name").focus();
@@ -200,7 +204,7 @@ async function saveCategory({ name, description, icon, file }) {
 
     // The browser makes the picture smaller before it is sent
     const imageData = await resizeImage(file).catch(function () {
-        throw new Error("This image could not be read. Try another one.");
+        throw new Error(t("account.imageNotRead"));
     });
 
     if (SERVER_DATA) {
@@ -214,7 +218,7 @@ async function saveCategory({ name, description, icon, file }) {
     const categories = getStoreCategories();
 
     if (categories.some(category => category.name.toLowerCase() === name.toLowerCase())) {
-        throw new Error("There is already a category with this name.");
+        throw new Error(t("adminCategories.usedName"));
     }
 
     const id = "category-" + Date.now();
@@ -222,7 +226,7 @@ async function saveCategory({ name, description, icon, file }) {
     try {
         saveStoreCategories([...categories, { id, name, description, icon, image: imageData }]);
     } catch (error) {
-        throw new Error("The browser storage is full. Try a smaller image.", { cause: error });
+        throw new Error(t("account.storageFull"), { cause: error });
     }
 }
 
@@ -239,11 +243,11 @@ function submitCategoryForm(event) {
     }
 
     if (!name) {
-        showNotification("Please enter the category name.", "Missing Information", "error");
+        showNotification(t("adminCategories.enterName"), t("contact.missing"), "error");
         return;
     }
 
-    runFormTask(form, "Category Not Added", async function () {
+    runFormTask(form, t("adminCategories.notAdded"), async function () {
 
         await saveCategory({
             name,
@@ -255,7 +259,7 @@ function submitCategoryForm(event) {
         closeAdminModal();
         renderCategoriesStats();
         renderCategoriesTable();
-        showNotification(name + " was added to the store.", "Category Added");
+        showNotification(t("adminCategories.added", { name }), t("adminCategories.addedTitle"));
     });
 }
 
@@ -268,7 +272,7 @@ async function deleteCategory(category) {
 
     closeAdminModal();
 
-    if (SERVER_DATA && !await runAdminTask("Not Deleted", function () {
+    if (SERVER_DATA && !await runAdminTask(t("admin.notDeleted"), function () {
         return sendToServer("DELETE", "admin/categories/" + encodeURIComponent(category.id));
     })) {
         return;
@@ -277,7 +281,7 @@ async function deleteCategory(category) {
     saveStoreCategories(getStoreCategories().filter(item => item.id !== category.id));
     renderCategoriesStats();
     renderCategoriesTable();
-    showNotification(category.name + " was deleted.", "Category Deleted");
+    showNotification(t("admin.itemDeleted", { name: category.name }), t("adminCategories.deletedTitle"));
 }
 
 function confirmDeleteCategory(categoryId) {
@@ -287,17 +291,15 @@ function confirmDeleteCategory(categoryId) {
 
     // The products would have no category
     if (category.productsCount > 0) {
-        openAdminModal("Category Has Products", `
-            <p>${name} still has ${category.productsCount}
-            ${category.productsCount === 1 ? "product" : "products"}.
-            Move them to another category or delete them first.</p>
+        openAdminModal(t("adminCategories.hasProducts"), `
+            <p>${t("adminCategories.hasProductsHint", { name, count: category.productsCount })}</p>
         `);
         return;
     }
 
-    openAdminModal("Delete Category", `<p>Are you sure you want to delete ${name}?</p>`, [
-        { text: "Cancel", onClick: closeAdminModal },
-        { text: "Delete", className: "modal-delete-btn", onClick: () => deleteCategory(category) }
+    openAdminModal(t("adminCategories.delete"), `<p>${t("admin.deleteQuestion", { name })}</p>`, [
+        { text: t("common.cancel"), onClick: closeAdminModal },
+        { text: t("admin.delete"), className: "modal-delete-btn", onClick: () => deleteCategory(category) }
     ]);
 }
 

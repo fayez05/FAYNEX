@@ -90,6 +90,32 @@ img.admin-avatar{
     margin-bottom: 50px;
 }
 
+.logout .language-button {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 15px 18px;
+    border: none;
+    border-radius: 14px;
+    background: none;
+    color: #CBD5E1;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.logout .language-button:hover {
+    background: var(--navy-light);
+}
+
+.logout .language-button i {
+    width: 22px;
+    font-size: 18px;
+}
+
 .logout a {
     display: flex;
     align-items: center;
@@ -776,7 +802,7 @@ body{
     color:#111827;
 }
 
-.admin-section-title span{
+#subscribers-count{
     background:var(--primary-light);
     color:var(--primary);
     font-size:14px;
@@ -824,4 +850,50 @@ body{
         flex:none;
     }
 
+}
+
+/*================ File Picker =================*/
+
+.file-picker{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:4px;
+    height:45px;
+    padding:0 10px;
+    box-sizing:border-box;
+    border:1px solid #E5E7EB;
+    border-radius:12px;
+    background:#fff;
+    font-size:15px;
+    line-height:22px;
+}
+
+.file-picker:focus-within{
+    border-color:var(--primary);
+    box-shadow:0 0 0 4px var(--primary-ring);
+}
+
+/* It takes the clicks and the dropped files */
+.input-group .file-picker input[type="file"]{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    opacity:0;
+    cursor:pointer;
+}
+
+.file-picker-button{
+    flex-shrink:0;
+    padding:1px 6px;
+    border:1px solid #767676;
+    border-radius:3px;
+    background:#EFEFEF;
+}
+
+.file-picker-name{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
 }
