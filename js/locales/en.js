@@ -217,6 +217,7 @@ const TEXTS_EN = {
     "product.save": "Save {{price}}",
     "product.checkQuantity": "Please check the quantity.",
     "product.invalidQuantity": "Invalid Quantity",
+    "product.model": "Model",
 
 
     /* ==================== Shopping Assistant ==================== */
@@ -823,6 +824,13 @@ const TEXTS_EN = {
     "adminAddProduct.bothLanguages": "Please write \"{{word}}\" in both languages.",
     "adminAddProduct.inArabic": "In Arabic: {{words}}",
     "adminAddProduct.inEnglish": "In English: {{words}}",
+    "adminAddProduct.modelGroup": "Model Group",
+    "adminAddProduct.modelGroupExample": "iPhone 17",
+    "adminAddProduct.modelHint": "Optional. Products with the same group appear as models of each other, like Pro and Pro Max.",
+    "adminAddProduct.modelEnglish": "Model Name (English)",
+    "adminAddProduct.modelArabic": "Model Name (Arabic)",
+    "adminAddProduct.fillModel": "Write the model group and the model name in both languages, or leave them empty.",
+    "adminAddProduct.modelExample": "Pro Max",
 
 
     /* ==================== Dashboard, Categories Page ==================== */

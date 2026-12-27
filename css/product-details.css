@@ -268,7 +268,7 @@
 }
 
 
-.option-buttons button{
+.option-buttons :is(button, a){
 
     padding: 12px 25px;
 
@@ -287,13 +287,23 @@
 }
 
 
-.option-buttons button:hover{
+.option-buttons :is(button, a):hover{
 
     background-color: var(--primary);
 
     color: white;
 
     border-color: var(--primary);
+
+}
+
+
+/* The models are links */
+.option-buttons a{
+
+    color: #111827;
+
+    text-decoration: none;
 
 }
 
@@ -546,12 +556,12 @@
    SELECTED STORAGE
 ============================== */
 
-.option-buttons button {
+.option-buttons :is(button, a) {
     cursor: pointer;
     transition: border 0.2s ease, background-color 0.2s ease;
 }
 
-.option-buttons button.selected {
+.option-buttons :is(button, a).selected {
     border: 2px solid var(--primary);
     color: var(--primary);
 }

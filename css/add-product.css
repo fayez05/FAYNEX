@@ -118,6 +118,12 @@
 
 }
 
+.model-fields{
+
+    grid-template-columns:repeat(3,minmax(0,1fr));
+
+}
+
 .button-group{
 
     grid-column:1 / -1;

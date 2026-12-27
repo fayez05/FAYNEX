@@ -14,6 +14,9 @@ const productNameInput = document.getElementById("product-name");
 const productNameArabicInput = document.getElementById("product-name-ar");
 const productCategoryInput = document.getElementById("product-category");
 const productBrandInput = document.getElementById("product-brand");
+const productModelGroupInput = document.getElementById("product-model-group");
+const productModelInput = document.getElementById("product-model");
+const productModelArabicInput = document.getElementById("product-model-ar");
 const productPriceInput = document.getElementById("product-price");
 const productDiscountInput = document.getElementById("product-discount");
 const productCostInput = document.getElementById("product-cost");
@@ -59,6 +62,9 @@ function fillProductForm(product) {
     productNameArabicInput.value = arabic.name || "";
     productCategoryInput.value = product.category;
     productBrandInput.value = product.brand || "";
+    productModelGroupInput.value = product.modelGroup || "";
+    productModelInput.value = product.modelName || "";
+    productModelArabicInput.value = arabic.modelName || "";
     productPriceInput.value = product.originalPrice || product.price;
     productDiscountInput.value = product.discount || "";
     productCostInput.value = product.cost ?? "";
@@ -248,6 +254,7 @@ function getFormTranslations() {
             name: productNameArabicInput.value.trim(),
             description: productDescriptionArabicInput.value.trim(),
             features: getLines(productFeaturesArabicInput),
+            modelName: productModelArabicInput.value.trim() || undefined,
             words: getFormWords()
         }
     };
@@ -272,6 +279,8 @@ async function saveProductForm({ name, description, translations }) {
         category: productCategoryInput.value,
         categoryName: getCategoryName(productCategoryInput.value),
         brand: productBrandInput.value.trim(),
+        modelGroup: productModelGroupInput.value.trim(),
+        modelName: productModelInput.value.trim(),
         discount: getFormDiscount(),
         ...getProductNumbers(variants),
         sku: productSkuInput.value.trim() || "SKU-" + Date.now().toString().slice(-6),
@@ -363,6 +372,16 @@ productForm.addEventListener("submit", function (event) {
     }
 
 
+    // The group, and its name in both languages: all of them or nothing
+    const modelFields = [productModelGroupInput, productModelInput, productModelArabicInput];
+    const filledFields = modelFields.filter(input => input.value.trim());
+
+    if (filledFields.length > 0 && filledFields.length < modelFields.length) {
+        showNotification(t("adminAddProduct.fillModel"), t("contact.missing"), "error");
+        return;
+    }
+
+
     runFormTask(productForm, t("adminAddProduct.notSaved"), async function () {
 
         await saveProductForm({ name, description, translations });
@@ -390,6 +409,7 @@ productCancelButton.addEventListener("click", function () {
 initializeTranslateButtons(document.getElementById("translate-buttons"), function (from) {
     return [
         getTranslateField({ en: productNameInput, ar: productNameArabicInput }, from),
+        getTranslateField({ en: productModelInput, ar: productModelArabicInput }, from),
         getTranslateField({ en: productDescriptionInput, ar: productDescriptionArabicInput }, from),
         getTranslateField({ en: productFeaturesInput, ar: productFeaturesArabicInput }, from),
         ...getNewWordFields(from)
@@ -400,6 +420,11 @@ initializeTranslateButtons(document.getElementById("translate-buttons"), functio
 /* ==============================
    7. INITIALIZE FORM
 ============================== */
+
+// The groups that the store already has
+document.getElementById("model-groups").replaceChildren(
+    ...[...new Set(getStoreProducts().map(product => product.modelGroup).filter(Boolean))].map(group => new Option("", group))
+);
 
 if (editProductId && !editingProduct) {
 

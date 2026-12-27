@@ -38,6 +38,50 @@ test("the shop hides hidden products and stops sold out ones", async function ({
 });
 
 
+/* ==================== Models ==================== */
+
+test("a customer chooses between the models of a product", async function ({ page }) {
+
+    // The first products are the models of one phone in this test
+    for (const [id, modelName, arabicName] of [["iphone-17-pro-max", "Pro Max", "برو ماكس"], ["samsung-galaxy-s26", "Basic", "العادي"]]) {
+        const { translations } = await db.product.findUniqueOrThrow({ where: { id } });
+
+        await db.product.update({
+            where: { id },
+            data: { modelGroup: "Phone", modelName, translations: { ar: { ...translations.ar, modelName: arabicName } } }
+        });
+    }
+
+    await page.goto("/pages/product-details.html?id=iphone-17-pro-max");
+
+    // The cheapest is first
+    const models = page.locator("#models a");
+    await expect(models).toHaveText(["Basic", "Pro Max"]);
+    await expect(models.last()).toHaveAttribute("aria-current", "true");
+
+    await models.first().click();
+    await expect(page.locator(".product-right h1")).toHaveText("Samsung Galaxy S26");
+    await expect(page.locator(".product-right .price")).toHaveText("810.84 JOD");
+
+    // Alone, without other models
+    await page.goto("/pages/product-details.html?id=macbook-pro-m5");
+    await expect(page.locator("#model-option")).toBeHidden();
+
+    // The same choice in the window of the shop
+    await page.goto("/pages/shop.html");
+    await page.locator(".product-card").filter({ hasText: "iPhone 17 Pro Max" }).locator(".cart-btn").click();
+
+    const optionsWindow = page.locator(".options-window");
+    await optionsWindow.getByRole("button", { name: "Basic" }).click();
+    await expect(optionsWindow).toHaveCount(1);
+    await expect(optionsWindow.locator("h2")).toHaveText("Samsung Galaxy S26");
+    await optionsWindow.locator(".options-add-btn").click();
+
+    await expect(page).toHaveURL(/cart\.html/);
+    await expect(page.locator(".cart-product")).toContainText("Samsung Galaxy S26");
+});
+
+
 /* ==================== Page Not Found ==================== */
 
 test("a wrong link opens the not found page", async function ({ request, browser }) {

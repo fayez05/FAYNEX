@@ -934,7 +934,7 @@ body:has(.options-window[open]) {
 
 /* This choice is out of stock. Also on the product page. */
 .options-group button.out-of-stock,
-.option-buttons button.out-of-stock,
+.option-buttons :is(button, a).out-of-stock,
 .color-images img.out-of-stock {
     opacity: 0.45;
     text-decoration: line-through;

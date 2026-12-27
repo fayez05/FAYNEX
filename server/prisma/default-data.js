@@ -33,6 +33,8 @@ export const defaultProducts = products.map(function (product) {
         description: product.description,
         categoryId: product.category,
         brand: product.brand,
+        modelGroup: product.modelGroup,
+        modelName: product.modelName,
         sku: product.sku,
         price: product.price,
         stock: product.stock,

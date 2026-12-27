@@ -23,6 +23,7 @@ The store works in two ways:
 
 - Search in Arabic and English, sorting, pagination, and filters by category, price, options, and specifications
 - Product pages with colors and options, where every combination has its own price and stock, a table of specifications, and related products
+- Models of the same product, such as iPhone 17, Pro, and Pro Max, chosen from the product page or before adding to the cart
 - Stars and reviews from customers who bought the product
 - Every price includes the 16% tax, and the order shows how much of it is tax
 - Offers with the old price, and coupons

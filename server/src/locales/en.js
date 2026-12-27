@@ -26,6 +26,7 @@ export default {
     "errors.wrongOptions": "Please check the options of the product.",
     "errors.arabicRequired": "Please enter the name and description in both languages.",
     "errors.featuresNotSame": "Please write the same features, one in each line, in both languages.",
+    "errors.modelRequired": "Please write the model group and the model name in both languages, or leave them empty.",
     "errors.wordsRequired": "Please enter the colors, options, and specifications in both languages.",
     "errors.usedSku": "Another product already has this SKU.",
     "errors.productNotFound": "This product does not exist.",
