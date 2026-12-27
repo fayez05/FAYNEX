@@ -24,12 +24,21 @@ function escapeHtml(text) {
 }
 
 // Email programs read only simple HTML, with the styles inside every element.
+// rows (optional): [{ name, value, isBold }], like the products of an order
 // button (optional): { text, link }
-function createHtml({ title, lines, button }) {
+function createHtml({ title, lines, rows = [], button }) {
 
     const paragraphs = lines
         .map(line => `<p style="margin:0 0 16px;line-height:1.6">${escapeHtml(line)}</p>`)
         .join("");
+
+    const table = rows.length > 0 ? `
+        <table style="width:100%;border-collapse:collapse">
+            ${rows.map(({ name, value, isBold }) => `<tr style="font-weight:${isBold ? "bold" : "normal"}">
+                <td style="padding:12px 0;border-top:1px solid #E2E8F0">${escapeHtml(name)}</td>
+                <td style="padding:12px 0;border-top:1px solid #E2E8F0;text-align:right;white-space:nowrap">${escapeHtml(value)}</td>
+            </tr>`).join("")}
+        </table>` : "";
 
     const link = button ? `
         <p style="margin:24px 0">
@@ -42,15 +51,19 @@ function createHtml({ title, lines, button }) {
     <div style="max-width:560px;margin:0 auto;padding:32px;background:#FFFFFF;border-radius:16px">
         <p style="margin:0 0 24px;font-size:22px;font-weight:bold;color:#0E7490">${SENDER_NAME}</p>
         <h1 style="margin:0 0 16px;font-size:22px">${escapeHtml(title)}</h1>
-        ${paragraphs}${link}
+        ${paragraphs}${table}${link}
     </div>
 </body>
 </html>`;
 }
 
 // For email programs that do not show HTML
-function createText({ title, lines, button }) {
-    return [title, ...lines, ...(button ? [`${button.text}: ${button.link}`] : [])].join("\n\n");
+function createText({ title, lines, rows = [], button }) {
+
+    const table = rows.map(({ name, value }) => `${name}: ${value}`).join("\n");
+    const link = button && `${button.text}: ${button.link}`;
+
+    return [title, ...lines, table, link].filter(Boolean).join("\n\n");
 }
 
 
@@ -77,7 +90,7 @@ async function sendWithBrevo({ to, name, subject, ...content }) {
     }
 }
 
-// email: { to, name, subject, title, lines, button }
+// email: { to, name, subject, title, lines, rows, button }
 // A problem with the email never stops the work of the customer,
 // so it is only written in the server log, without the address.
 export async function sendEmail(email) {
