@@ -182,7 +182,7 @@
     font-size: 16px;
 }
 
-.assistant-window form [type="submit"] {
+.assistant-window :is(form [type="submit"], .assistant-login) {
     padding: 12px;
     border: none;
     border-radius: 10px;
@@ -240,6 +240,12 @@
     text-align: center;
     text-decoration: underline;
     cursor: pointer;
+}
+
+
+.assistant-login {
+    text-align: center;
+    text-decoration: none;
 }
 
 

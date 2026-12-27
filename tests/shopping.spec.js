@@ -116,6 +116,10 @@ test("the ready questions suggest what fits the budget", async function ({ page 
 
     const names = page.locator(".assistant-products strong");
 
+    if (process.env.WITH_SERVER) {
+        await page.getByRole("button", { name: "Ready questions" }).click();
+    }
+
     async function ask(category, budget) {
         await page.getByLabel("What do you need?").selectOption(category);
         await page.getByLabel("Your budget").selectOption(budget);
@@ -133,6 +137,10 @@ test("the ready questions suggest what fits the budget", async function ({ page 
 
     // The chat needs the server and a login
     await expect(page.locator(".assistant-window textarea")).toHaveCount(0);
+
+    if (!process.env.WITH_SERVER) {
+        await expect(page.getByRole("link", { name: "Chat with the AI in the live store" })).toBeVisible();
+    }
 
     await page.keyboard.press("Escape");
     await expect(page.locator(".assistant-window")).toBeHidden();

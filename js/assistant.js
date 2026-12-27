@@ -39,7 +39,7 @@ assistantWindow.innerHTML = `
         </button>
     </header>
     <div class="assistant-messages" aria-live="polite">
-        <p class="assistant-message">${t("assistant.hello")}</p>
+        <p class="assistant-message">${t(assistantChat ? "assistant.hello" : "assistant.helloQuestions")}</p>
     </div>
     <div class="assistant-bottom"></div>
 `;
@@ -156,7 +156,8 @@ function answerReadyQuestion(categoryId, budget) {
     }
 }
 
-function showReadyQuestions() {
+// canChat: a link under the questions goes back to the chat
+function showReadyQuestions(canChat = false) {
 
     const form = document.createElement("form");
 
@@ -181,6 +182,15 @@ function showReadyQuestions() {
     });
 
     assistantBottom.replaceChildren(form);
+
+    if (canChat) {
+        addOtherChoice(t("assistant.useChat"), showChat);
+    }
+
+    // The demo has no server, so nobody can keep the key of Gemini there
+    if (!SERVER_DATA) {
+        addOtherChoice(t("assistant.liveStore"), "https://faynex.onrender.com");
+    }
 }
 
 
@@ -303,7 +313,8 @@ async function sendChatMessage(form) {
         message.textContent = error.message;
 
         if (["ASSISTANT_LIMIT", "ASSISTANT_BUSY", "ASSISTANT_UNAVAILABLE"].includes(error.code)) {
-            showReadyQuestions();
+            // Gemini can answer again in a minute
+            showReadyQuestions(error.code !== "ASSISTANT_LIMIT");
             return;
         }
 
@@ -343,6 +354,7 @@ function showChatForm() {
     });
 
     assistantBottom.replaceChildren(form);
+    addOtherChoice(t("assistant.useQuestions"), () => showReadyQuestions(true));
 }
 
 
@@ -371,15 +383,40 @@ function showConfirmForm() {
                 isAdult: form.elements.adult.checked,
                 timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""
             });
+            assistantChat.isConfirmed = true;
             showChatForm();
             assistantBottom.querySelector("textarea").focus();
         });
     });
 
-    addOtherChoice(t("assistant.useChat"), () => assistantBottom.replaceChildren(form));
+    assistantBottom.replaceChildren(form);
+    addOtherChoice(t("assistant.useQuestions"), () => showReadyQuestions(true));
 }
 
-// A link under the ready questions, which opens the chat
+function showLoginLink() {
+
+    const link = document.createElement("a");
+
+    link.className = "assistant-login";
+    link.href = assistantPages + "login.html";
+    link.textContent = t("assistant.login");
+
+    assistantBottom.replaceChildren(link);
+    addOtherChoice(t("assistant.useQuestions"), () => showReadyQuestions(true));
+}
+
+// The chat is the main part, and this is what the customer still needs for it
+function showChat() {
+    if (!getCurrentUser()) {
+        showLoginLink();
+    } else if (!assistantChat.isConfirmed) {
+        showConfirmForm();
+    } else {
+        showChatForm();
+    }
+}
+
+// A link under the form: the chat or the ready questions
 function addOtherChoice(text, onClick) {
 
     const choice = document.createElement(typeof onClick === "string" ? "a" : "button");
@@ -402,17 +439,13 @@ function addOtherChoice(text, onClick) {
    6. START
 ============================== */
 
-showReadyQuestions();
-
-if (assistantChat && !getCurrentUser()) {
-    addOtherChoice(t("assistant.login"), assistantPages + "login.html");
-} else if (assistantChat && !assistantChat.isConfirmed) {
-    showConfirmForm();
-} else if (assistantChat) {
+if (assistantChat && getCurrentUser()) {
     showSavedChat();
+}
 
-    // The limit of the day has ended: the ready questions stay
-    if (assistantChat.messagesLeft > 0) {
-        showChatForm();
-    }
+// Without the chat, or when the limit of the day has ended
+if (!assistantChat || (getCurrentUser() && assistantChat.messagesLeft === 0)) {
+    showReadyQuestions();
+} else {
+    showChat();
 }

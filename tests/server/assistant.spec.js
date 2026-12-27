@@ -27,7 +27,9 @@ test("a customer chats with the assistant", async function ({ page }) {
 
     await page.goto("/index.html");
     await page.locator(".assistant-button").click();
+    await page.getByRole("button", { name: "Ready questions" }).click();
     await expect(page.locator(".assistant-questions")).toBeVisible();
+    await page.getByRole("button", { name: "Chat with the assistant" }).click();
     await page.getByRole("link", { name: "Log in to chat with the assistant" }).click();
     await expect(page).toHaveURL(/login\.html/);
 
@@ -38,7 +40,6 @@ test("a customer chats with the assistant", async function ({ page }) {
     await registerAndLogIn(page);
     await page.goto("/pages/shop.html");
     await page.locator(".assistant-button").click();
-    await page.getByRole("button", { name: "Chat with the assistant" }).click();
     await page.getByLabel("I am 18 or older").check();
     await page.getByRole("button", { name: "Start the chat" }).click();
 

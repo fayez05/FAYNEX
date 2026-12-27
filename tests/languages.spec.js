@@ -176,6 +176,14 @@ test("the assistant has only one language", async function ({ page }) {
     for (const language of ["en", "ar"]) {
         await expect(html(page)).toHaveAttribute("lang", language);
         await page.locator(".assistant-button").click();
+        // With the server, the chat is first
+        const readyQuestions = page.locator("button.assistant-choice");
+
+        if (process.env.WITH_SERVER) {
+            expect(await findOtherWords(page, language)).toEqual([]);
+            await readyQuestions.click();
+        }
+
         await page.locator(".assistant-questions [type=submit]").click();
         await expect(page.locator(".assistant-products a").first()).toBeVisible();
         expect(await findOtherWords(page, language)).toEqual([]);

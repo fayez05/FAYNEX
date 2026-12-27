@@ -244,6 +244,9 @@ const TEXTS_EN = {
     "assistant.send": "Send",
     "assistant.writing": "Writing...",
     "assistant.note": "AI answers can be wrong. Do not write personal information.",
+    "assistant.helloQuestions": "Hello! Choose what you need and your budget, and I will suggest products from the store.",
+    "assistant.useQuestions": "Ready questions",
+    "assistant.liveStore": "Chat with the AI in the live store",
 
 
     /* ==================== Dashboard: Translate Buttons ==================== */

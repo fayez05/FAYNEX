@@ -250,6 +250,9 @@ const TEXTS_AR = {
     "assistant.send": "إرسال",
     "assistant.writing": "يكتب...",
     "assistant.note": "قد تخطئ إجابات الذكاء الاصطناعي. لا تكتب معلومات شخصية.",
+    "assistant.helloQuestions": "أهلًا! اختر ما تحتاجه وميزانيتك، وسأقترح عليك منتجات من المتجر.",
+    "assistant.useQuestions": "أسئلة جاهزة",
+    "assistant.liveStore": "تحدث مع الذكاء الاصطناعي في المتجر الحقيقي",
 
 
     /* ==================== Dashboard: Translate Buttons ==================== */
