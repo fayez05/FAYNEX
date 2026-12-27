@@ -225,6 +225,47 @@ const TEXTS_AR = {
     "product.invalidQuantity": "كمية غير صحيحة",
 
 
+    /* ==================== Shopping Assistant ==================== */
+
+    "assistant.button": "ساعدني أختار",
+    "assistant.title": "مساعد التسوق",
+    "assistant.hello": "أهلًا! أخبرني ماذا تحتاج وكم ميزانيتك، وسأقترح عليك منتجات من المتجر.",
+    "assistant.need": "ماذا تحتاج؟",
+    "assistant.budget": "ميزانيتك",
+    "assistant.anyBudget": "أي سعر",
+    "assistant.upTo": "حتى {{price}}",
+    "assistant.show": "اعرض الاقتراحات",
+    "assistant.question": "{{category}}، حتى {{budget}}",
+    "assistant.suggestions": "هذه تناسب ما تحتاجه:",
+    "assistant.closest": "لا يوجد ما يناسب هذه الميزانية. هذا هو الأقرب:",
+    "assistant.nothing": "لا يوجد منتج متوفر في هذا القسم الآن.",
+    "assistant.inStock": "متوفر في المخزون",
+    "assistant.login": "سجّل الدخول للتحدث مع المساعد",
+    "assistant.useChat": "تحدث مع المساعد",
+    "assistant.privacy": "الإجابات من الذكاء الاصطناعي التابع لجوجل وقد تكون خاطئة. قد تقرأ جوجل الرسائل لتحسين منتجاتها، لذلك لا تكتب اسمك أو هاتفك أو عنوانك أو أي معلومة خاصة.",
+    "assistant.adult": "عمري 18 سنة أو أكثر، ولست في أوروبا أو المملكة المتحدة أو سويسرا.",
+    "assistant.start": "ابدأ المحادثة",
+    "assistant.example": "لابتوب للدراسة، حتى 900 د.أ",
+    "assistant.message": "رسالتك",
+    "assistant.send": "إرسال",
+    "assistant.writing": "يكتب...",
+    "assistant.note": "قد تخطئ إجابات الذكاء الاصطناعي. لا تكتب معلومات شخصية.",
+
+
+    /* ==================== Dashboard: Translate Buttons ==================== */
+
+    "adminTranslate.toArabic": "ترجم من الإنجليزي إلى العربي",
+    "adminTranslate.toEnglish": "ترجم من العربي إلى الإنجليزي",
+    "adminTranslate.hint": "راجع الترجمة قبل الحفظ.",
+    "adminTranslate.empty": "يرجى كتابة النص بهذه اللغة أولًا.",
+    "adminTranslate.replaceTitle": "استبدال النص",
+    "adminTranslate.replace": "بعض حقول اللغة الثانية فيها نص. ستحل الترجمة محله.",
+    "adminTranslate.replaceButton": "استبدال",
+    "adminTranslate.done": "يرجى مراجعة الترجمة ثم الحفظ.",
+    "adminTranslate.doneTitle": "تمت الترجمة",
+    "adminTranslate.notDone": "لم تتم الترجمة",
+
+
     /* ==================== Words of the Products ==================== */
 
     "word.Color": "اللون",

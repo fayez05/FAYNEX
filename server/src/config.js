@@ -26,7 +26,10 @@ const configSchema = z.object({
     WEBSITE_URL: z.url({ protocol: /^https?$/ }).transform(url => url.replace(/\/+$/, "")),
     // The store works without them, but it sends no emails
     BREVO_API_KEY: z.string().trim().optional(),
-    EMAIL_FROM: z.string().trim().pipe(z.email()).optional()
+    EMAIL_FROM: z.string().trim().pipe(z.email()).optional(),
+    // Without it, the assistant shows only its ready questions
+    GEMINI_API_KEY: z.string().trim().optional(),
+    GEMINI_MODEL: z.string().trim().regex(/^[\w.-]+$/).default("gemini-3.5-flash-lite")
 }).refine(function ({ ADMIN_EMAIL, ADMIN_PASSWORD }) {
     return Boolean(ADMIN_EMAIL) === Boolean(ADMIN_PASSWORD);
 }, "ADMIN_EMAIL and ADMIN_PASSWORD must be set together.").refine(function ({ BREVO_API_KEY, EMAIL_FROM }) {

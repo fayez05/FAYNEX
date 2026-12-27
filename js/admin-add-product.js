@@ -384,7 +384,21 @@ productCancelButton.addEventListener("click", function () {
 
 
 /* ==============================
-   6. INITIALIZE FORM
+   6. TRANSLATE
+============================== */
+
+initializeTranslateButtons(document.getElementById("translate-buttons"), function (from) {
+    return [
+        getTranslateField({ en: productNameInput, ar: productNameArabicInput }, from),
+        getTranslateField({ en: productDescriptionInput, ar: productDescriptionArabicInput }, from),
+        getTranslateField({ en: productFeaturesInput, ar: productFeaturesArabicInput }, from),
+        ...getNewWordFields(from)
+    ];
+});
+
+
+/* ==============================
+   7. INITIALIZE FORM
 ============================== */
 
 if (editProductId && !editingProduct) {

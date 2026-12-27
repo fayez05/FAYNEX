@@ -35,7 +35,8 @@ export default defineConfig({
         command: "npm run db:migrate && npm start",
         cwd: "server",
         url: `${WEBSITE_URL}/api/health`,
-        env: { PORT: "4174" },
+        // The tests answer in the place of Gemini, so the key is never used
+        env: { PORT: "4174", GEMINI_API_KEY: "test-key" },
         reuseExistingServer: false
     }
 });

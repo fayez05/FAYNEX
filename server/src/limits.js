@@ -86,6 +86,13 @@ export const couponLimit = createLimit({
     skipSuccessfulRequests: true
 });
 
+// The "Translate" button of the admin, because the free plan has a limit
+export const translateLimit = createLimit({
+    windowMs: 60 * MINUTE,
+    limit: 60,
+    keyGenerator: req => req.user.id
+});
+
 // Messages and newsletter emails, because no login is needed
 export const contactLimit = createLimit({
     windowMs: 60 * MINUTE,

@@ -7,7 +7,9 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import express, { Router } from "express";
+import { getAssistantState } from "../assistant.js";
 import { getCart, getWishlist } from "../cart.js";
+import { config } from "../config.js";
 import { getDashboardData } from "../dashboard.js";
 import { getImage } from "../images.js";
 import { getUserOrders } from "../orders.js";
@@ -27,7 +29,9 @@ export const websiteRouter = Router();
 /* ==================== Data for the Pages ==================== */
 
 // Only what belongs to this visitor
-async function getVisitorData({ user, query }) {
+async function getVisitorData(req) {
+
+    const { user, query } = req;
 
     const [cart, wishlist, orders] = await Promise.all([
         user ? getCart(user.id) : [],
@@ -35,11 +39,11 @@ async function getVisitorData({ user, query }) {
         user ? getUserOrders(user.id) : []
     ]);
 
-    const data = { user: user && formatUser(user), cart, wishlist, orders };
+    const data = { user: user && formatUser(user), cart, wishlist, orders, assistant: getAssistantState(req) };
 
     // The dashboard also gets the data of all customers
     return query.page === "dashboard" && user?.role === "Admin"
-        ? { ...data, ...await getDashboardData() }
+        ? { ...data, canTranslate: Boolean(config.GEMINI_API_KEY), ...await getDashboardData() }
         : data;
 }
 
@@ -56,7 +60,7 @@ websiteRouter.get("/js/server-data.js", async function (req, res) {
     } catch (error) {
         console.error(error);
         publicJson = toScriptJson({ settings: {}, products: [], categories: [], reviews: [] });
-        visitorData = { user: null, cart: [], wishlist: [], orders: [], isUnavailable: true };
+        visitorData = { user: null, cart: [], wishlist: [], orders: [], assistant: null, isUnavailable: true };
     }
 
     res.set("Cache-Control", "no-store")

@@ -169,6 +169,21 @@ test("every known word has its own Arabic", function () {
     expect(new Set(words).size).toBe(words.length);
 });
 
+test("the assistant has only one language", async function ({ page }) {
+
+    await page.goto("/index.html");
+
+    for (const language of ["en", "ar"]) {
+        await expect(html(page)).toHaveAttribute("lang", language);
+        await page.locator(".assistant-button").click();
+        await page.locator(".assistant-questions [type=submit]").click();
+        await expect(page.locator(".assistant-products a").first()).toBeVisible();
+        expect(await findOtherWords(page, language)).toEqual([]);
+        await page.locator(".assistant-close").click();
+        await page.locator(".language-button").first().click();
+    }
+});
+
 test("a product is found with its English and Arabic name", async function ({ page }) {
 
     await page.goto("/pages/shop.html");

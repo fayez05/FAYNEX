@@ -95,6 +95,13 @@ export default {
     "errors.outOfStock": "{{name}} is out of stock.",
     "errors.onlyLeft": "Only {{stock}} of {{name}} left in stock.",
     "errors.notAvailable": "{{name}} is no longer available. Please remove it from your cart.",
+    "errors.assistantUnavailable": "The assistant cannot answer now. Please try the ready questions.",
+    "errors.assistantBusy": "The assistant has many questions now. Please try the ready questions, or come back later.",
+    "errors.assistantNoAnswer": "The assistant cannot answer this message. Please write it in another way.",
+    "errors.assistantNotAllowed": "The assistant is not available in your country.",
+    "errors.assistantConfirm": "Please confirm that you are 18 or older first.",
+    "errors.assistantLimit": "You have used all your messages for today. The ready questions still work.",
+    "errors.assistantLongMessage": "Please write a shorter message.",
 
 
     /* ==================== Emails ==================== */

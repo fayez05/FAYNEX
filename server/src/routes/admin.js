@@ -8,9 +8,11 @@ import { addCoupon, couponEditSchema, couponSchema, deleteCoupon, editCoupon } f
 import { getDashboardData } from "../dashboard.js";
 import { validate } from "../errors.js";
 import { saveImage } from "../images.js";
+import { translateLimit } from "../limits.js";
 import { changeOrderStatus } from "../orders.js";
 import { requireAdmin } from "../sessions.js";
 import { saveSettings, settingsSchema } from "../settings.js";
+import { translateSchema, translateTexts } from "../translate.js";
 
 export const adminRouter = Router();
 
@@ -24,9 +26,10 @@ adminRouter.get("/dashboard", async function (req, res) {
     res.json(await getDashboardData());
 });
 
-// To check TRUST_PROXY on a new host: this must be your own address
+// To check a new host: this must be your own address (TRUST_PROXY) and country.
+// Without the country, the assistant uses only the time zone of the customer.
 adminRouter.get("/my-address", function (req, res) {
-    res.json({ address: req.ip });
+    res.json({ address: req.ip, country: req.get("CF-IPCountry") ?? null });
 });
 
 adminRouter.get("/audit-log", async function (req, res) {
@@ -77,6 +80,13 @@ adminRouter.put("/coupons/:code", async function (req, res) {
 adminRouter.delete("/coupons/:code", async function (req, res) {
     await deleteCoupon(req.user.id, req.params.code);
     res.status(204).end();
+});
+
+
+/* ==================== Translate ==================== */
+
+adminRouter.post("/translate", translateLimit, async function (req, res) {
+    res.json({ texts: await translateTexts(validate(translateSchema, req.body)) });
 });
 
 

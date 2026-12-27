@@ -18,6 +18,8 @@
     <link rel="stylesheet" href="../css/add-product.css">
 
     <!-- Font Awesome -->
+    <link rel="stylesheet" href="../css/admin-translate.css">
+
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
@@ -150,6 +152,9 @@
     <section class="settings-card">
 
         <h2 data-i18n="adminAddProduct.productInformation"></h2>
+
+        <!-- Filled by admin-translate.js, when the server can translate -->
+        <div class="translate-buttons" id="translate-buttons" hidden></div>
 
         <form class="product-form" id="product-form" novalidate>
 
@@ -410,6 +415,7 @@
 <script src="../js/main.js"></script>
 <script src="../js/products.js"></script>
 <script src="../js/admin.js"></script>
+<script src="../js/admin-translate.js"></script>
 <script src="../js/admin-product-options.js"></script>
 <script src="../js/admin-add-product.js"></script>
 

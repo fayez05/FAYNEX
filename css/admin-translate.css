@@ -1,0 +1,133 @@
+/* ==================================================
+   TRANSLATE BUTTONS
+   In the product and category forms
+================================================== */
+
+.translate-buttons{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    align-items:center;
+
+    gap:12px;
+
+    margin-bottom:25px;
+
+}
+
+.translate-buttons[hidden]{
+
+    display:none;
+
+}
+
+.translate-btn{
+
+    padding:11px 18px;
+
+    border:1px solid #CBD5E1;
+
+    border-radius:10px;
+
+    background:white;
+
+    color:var(--primary);
+
+    font-size:14px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+}
+
+.translate-btn:hover{
+
+    border-color:var(--primary);
+
+}
+
+.translate-btn:disabled{
+
+    opacity:.6;
+
+    cursor:wait;
+
+}
+
+.translate-buttons small{
+
+    color:#64748B;
+
+}
+
+/*================ The Question Before Replacing =================*/
+
+/* askToConfirm() in main.js makes it. The store has its own style. */
+.options-window{
+
+    width:calc(100% - 40px);
+
+    max-width:440px;
+
+    padding:28px;
+
+    border:none;
+
+    border-radius:18px;
+
+    color:#111827;
+
+}
+
+.options-window::backdrop{
+
+    background:rgba(17,24,39,.65);
+
+}
+
+.options-window p{
+
+    margin:16px 0 24px;
+
+    line-height:1.6;
+
+}
+
+.confirm-actions{
+
+    display:flex;
+
+    gap:12px;
+
+}
+
+.confirm-actions button{
+
+    flex:1;
+
+    padding:12px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:var(--primary);
+
+    color:white;
+
+    font-size:15px;
+
+    cursor:pointer;
+
+}
+
+.confirm-actions .confirm-cancel{
+
+    background:#E5E7EB;
+
+    color:#374151;
+
+}

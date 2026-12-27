@@ -219,6 +219,47 @@ const TEXTS_EN = {
     "product.invalidQuantity": "Invalid Quantity",
 
 
+    /* ==================== Shopping Assistant ==================== */
+
+    "assistant.button": "Help me choose",
+    "assistant.title": "Shopping Assistant",
+    "assistant.hello": "Hello! Tell me what you need and your budget, and I will suggest products from the store.",
+    "assistant.need": "What do you need?",
+    "assistant.budget": "Your budget",
+    "assistant.anyBudget": "Any price",
+    "assistant.upTo": "Up to {{price}}",
+    "assistant.show": "Show suggestions",
+    "assistant.question": "{{category}}, up to {{budget}}",
+    "assistant.suggestions": "These fit what you need:",
+    "assistant.closest": "Nothing fits this budget. This is the closest one:",
+    "assistant.nothing": "Nothing is in stock in this category now.",
+    "assistant.inStock": "In stock",
+    "assistant.login": "Log in to chat with the assistant",
+    "assistant.useChat": "Chat with the assistant",
+    "assistant.privacy": "The answers come from the AI of Google and can be wrong. Google may read the messages to improve its products, so do not write your name, phone, address, or any private information.",
+    "assistant.adult": "I am 18 or older, and I am not in Europe, the United Kingdom, or Switzerland.",
+    "assistant.start": "Start the chat",
+    "assistant.example": "A laptop for study, up to 900 JOD",
+    "assistant.message": "Your message",
+    "assistant.send": "Send",
+    "assistant.writing": "Writing...",
+    "assistant.note": "AI answers can be wrong. Do not write personal information.",
+
+
+    /* ==================== Dashboard: Translate Buttons ==================== */
+
+    "adminTranslate.toArabic": "Translate English to Arabic",
+    "adminTranslate.toEnglish": "Translate Arabic to English",
+    "adminTranslate.hint": "Read the translation before you save.",
+    "adminTranslate.empty": "Please write the text in this language first.",
+    "adminTranslate.replaceTitle": "Replace the Text",
+    "adminTranslate.replace": "Some fields of the other language already have a text. The translation will replace it.",
+    "adminTranslate.replaceButton": "Replace",
+    "adminTranslate.done": "Please read the translation, then save.",
+    "adminTranslate.doneTitle": "Translated",
+    "adminTranslate.notDone": "Not Translated",
+
+
     /* ==================== Words of the Products ==================== */
 
     "word.Color": "Color",

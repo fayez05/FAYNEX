@@ -99,6 +99,11 @@ model User {
   role         UserRole  @default(Customer)
   // The main language of the pages and emails: "en" or "ar"
   language     String    @default("en")
+  // 18 or older, and read how the chat is used
+  assistantConfirmedAt DateTime?
+  // How many messages were sent to the assistant on this day: "2026-12-31"
+  assistantDay         String    @default("")
+  assistantMessages    Int       @default(0)
   createdAt    DateTime  @default(now())
   sessions     Session[]
   cart         CartItem[]

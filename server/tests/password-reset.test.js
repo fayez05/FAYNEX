@@ -3,7 +3,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { app } from "../src/app.js";
 import { db } from "../src/db.js";
 import { createAdmin, createCustomer, customer, logIn } from "./customers.js";
-import { emailService, sentEmails, waitForEmails } from "./email-service.js";
+import { emailService, sentEmails, waitForEmails } from "./outside-services.js";
 import { resetDatabase } from "./reset-database.js";
 
 beforeEach(resetDatabase);

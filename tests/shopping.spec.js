@@ -109,6 +109,40 @@ test("the cart changes the quantity and uses the coupon", async function ({ page
 
 /* ==================== Search and Filters ==================== */
 
+test("the ready questions suggest what fits the budget", async function ({ page }) {
+
+    await page.goto("/pages/shop.html");
+    await page.locator(".assistant-button").click();
+
+    const names = page.locator(".assistant-products strong");
+
+    async function ask(category, budget) {
+        await page.getByLabel("What do you need?").selectOption(category);
+        await page.getByLabel("Your budget").selectOption(budget);
+        await page.getByRole("button", { name: "Show suggestions" }).click();
+    }
+
+    // The price with tax: 810.84 and 1,274.84
+    await ask("Smartphones", "Up to 1,000 JOD");
+    await expect(names).toHaveText(["Samsung Galaxy S26"]);
+
+    // The laptop costs more, so it says that it is only the closest
+    await ask("Laptops", "Up to 1,000 JOD");
+    await expect(page.locator(".assistant-message").last()).toContainText("Nothing fits this budget");
+    await expect(names.last()).toHaveText("MacBook Pro M5");
+
+    // The chat needs the server and a login
+    await expect(page.locator(".assistant-window textarea")).toHaveCount(0);
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".assistant-window")).toBeHidden();
+    await expect(page.locator(".assistant-button")).toBeFocused();
+
+    await page.locator(".assistant-button").click();
+    await names.last().click();
+    await expect(page.locator(".product-right h1")).toHaveText("MacBook Pro M5");
+});
+
 test("the shop searches, filters, and sorts products", async function ({ page }) {
 
     const products = page.locator(".products-container .product-card:visible");
