@@ -10,7 +10,7 @@
     <meta name="description" content="Browse all FAYNEX products. Search, filter by category, and sort by price to find the right device.">
 
     <!-- Website Title -->
-    <title>FAYNEX | Shop</title>
+    <title data-i18n="shop.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -45,13 +45,9 @@
 
     <div class="shop-banner-content">
 
-        <h1>
-            Our Shop
-        </h1>
+        <h1 data-i18n="shop.ourShop"></h1>
 
-        <p>
-            Explore our latest electronics and discover the perfect device for your lifestyle.
-        </p>
+        <p data-i18n="shop.exploreOurLatestElectronicsAnd"></p>
 
     </div>
 
@@ -66,24 +62,24 @@
         <input
             type="text"
             id="product-search"
-            placeholder="Search products..."
-            aria-label="Search products">
+            data-i18n-placeholder="nav.searchHint"
+            data-i18n-aria-label="nav.searchProducts">
     </div>
 
     <div class="filter-box">
-        <select id="category-filter" aria-label="Filter by category" data-category-options>
-            <option value="all">All Categories</option>
+        <select id="category-filter" data-i18n-aria-label="shop.filterByCategory" data-category-options>
+            <option value="all" data-i18n="shop.allCategories"></option>
             <!-- The categories are added by products.js -->
         </select>
     </div>
 
     <div class="filter-box">
-        <select id="sort-products" aria-label="Sort products">
-            <option value="default">Sort By</option>
-            <option value="newest">Newest</option>
-            <option value="price-low">Price: Low to High</option>
-            <option value="price-high">Price: High to Low</option>
-            <option value="rating">Best Rating</option>
+        <select id="sort-products" data-i18n-aria-label="shop.sortProducts">
+            <option value="default" data-i18n="shop.sortBy"></option>
+            <option value="newest" data-i18n="shop.newest"></option>
+            <option value="price-low" data-i18n="shop.priceLowToHigh"></option>
+            <option value="price-high" data-i18n="shop.priceHighToLow"></option>
+            <option value="rating" data-i18n="shop.bestRating"></option>
         </select>
     </div>
 
@@ -97,7 +93,7 @@
 
     <summary>
         <i class="fa-solid fa-sliders"></i>
-        Filters
+        <span data-i18n="shop.filters"></span>
         <span class="filters-count" id="filters-count" hidden></span>
     </summary>
 
@@ -105,23 +101,23 @@
 
         <fieldset class="filter-group">
 
-            <legend>Price (JOD)</legend>
+            <legend data-i18n="common.priceJod"></legend>
 
             <div class="price-range">
-                <input type="number" id="price-min" min="0" step="1" aria-label="Lowest price">
-                <span>to</span>
-                <input type="number" id="price-max" min="0" step="1" aria-label="Highest price">
+                <input type="number" id="price-min" min="0" step="1" data-i18n-aria-label="shop.lowestPrice">
+                <span data-i18n="shop.to"></span>
+                <input type="number" id="price-max" min="0" step="1" data-i18n-aria-label="shop.highestPrice">
             </div>
 
         </fieldset>
 
         <div id="category-filters"></div>
 
-        <p class="filters-note" id="filters-note">Choose a category to filter by its options and specifications.</p>
+        <p class="filters-note" id="filters-note" data-i18n="shop.chooseACategoryToFilter"></p>
 
         <button type="button" class="clear-all-btn" id="clear-all-filters">
             <i class="fa-solid fa-rotate-left"></i>
-            Clear All
+            <span data-i18n="shop.clearAll"></span>
         </button>
 
     </div>
@@ -131,11 +127,8 @@
 
 <!-- ==================== Products Count ==================== -->
 
-<div class="products-count" id="products-count">
-    <span>Showing</span>
-    <strong>8</strong>
-    <span>products</span>
-</div>
+<!-- Filled by shop.js -->
+<div class="products-count" id="products-count"></div>
 
 
 <!-- ==================== Shop Products Section ==================== -->
@@ -155,16 +148,13 @@
             <i class="fa-solid fa-magnifying-glass"></i>
         </div>
 
-        <h3>No Products Found</h3>
+        <h3 data-i18n="shop.noProductsFound"></h3>
 
-        <p>
-            Sorry, we couldn't find any products matching your search.
-            Try a different keyword or adjust your filters.
-        </p>
+        <p data-i18n="shop.sorryWeCouldntFindAny"></p>
 
         <button type="button" id="clear-filters">
             <i class="fa-solid fa-rotate-left"></i>
-            Clear Filters
+            <span data-i18n="shop.clearFilters"></span>
         </button>
 
     </div>
@@ -179,24 +169,20 @@
     
     <div class="pagination-controls">
 
-        <a href="#" class="page-btn" id="prev-page">
-            Previous
-        </a>
+        <a href="#" class="page-btn" id="prev-page" data-i18n="shop.previous"></a>
 
         <div class="page-numbers"> </div>
 
-        <a href="#" class="page-btn" id="next-page">
-            Next
-        </a>
+        <a href="#" class="page-btn" id="next-page" data-i18n="shop.next"></a>
 
     </div>
 
 
     <div class="products-per-page">
 
-        <label for="products-per-page">Show:</label>
+        <label for="products-per-page" data-i18n="shop.show"></label>
 
-        <select id="products-per-page" aria-label="Products per page">
+        <select id="products-per-page" data-i18n-aria-label="shop.productsPerPage2">
             <option value="4">4</option>
             <option value="8" selected>8</option>
             <option value="12">12</option>
@@ -204,7 +190,7 @@
             <option value="20">20</option>
         </select>
 
-        <span>products per page</span>
+        <span data-i18n="shop.productsPerPage"></span>
 
     </div>
 

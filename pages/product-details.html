@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="See the price, colors, storage options, and customer reviews of this product at FAYNEX.">
 
-    <title>FAYNEX | Product Details</title>
+    <title data-i18n="product.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -40,11 +40,11 @@
 
 <section class="breadcrumb">
 
-    <a href="../index.html">Home</a>
+    <a href="../index.html" data-i18n="nav.home"></a>
 
     <span>/</span>
 
-    <a href="shop.html">Shop</a>
+    <a href="shop.html" data-i18n="nav.shop"></a>
 
     <span>/</span>
 
@@ -101,7 +101,7 @@
 
             <div class="option" id="color-option">
 
-                <h3>Color</h3>
+                <h3 data-i18n="product.color"></h3>
 
                 <!-- Color images are added by product-details.js -->
                 <div class="color-images"></div>
@@ -120,13 +120,13 @@
             <div class="quantity-box">
 
                 <button type="button" class="decrease-quantity"
-                    aria-label="Decrease quantity">-</button>
+                    data-i18n-aria-label="product.decreaseQuantity">-</button>
 
                 <input type="number" class="quantity-input"
-                    value="1" min="1" step="1" aria-label="Quantity">
+                    value="1" min="1" step="1" data-i18n-aria-label="common.quantity">
 
                 <button type="button" class="increase-quantity"
-                    aria-label="Increase quantity">+</button>
+                    data-i18n-aria-label="product.increaseQuantity">+</button>
 
             </div>
 
@@ -140,16 +140,12 @@
 
                     <i class="fa-solid fa-cart-shopping"></i>
 
-                    Add To Cart
+                    <span data-i18n="product.addToCartButton"></span>
 
                 </button>
 
 
-                <button type="button" class="buy-btn">
-
-                    Buy Now
-
-                </button>
+                <button type="button" class="buy-btn" data-i18n="product.buyNow"></button>
 
             </div>
 
@@ -166,7 +162,7 @@
 <!-- Hidden when the product has none. Filled by product-details.js -->
 <section class="product-specifications" id="product-specifications" hidden>
 
-    <h2>Specifications</h2>
+    <h2 data-i18n="common.specifications"></h2>
 
     <table>
         <tbody id="specifications-body"></tbody>
@@ -178,7 +174,7 @@
 
 <section class="product-reviews" id="product-reviews">
 
-    <h2>Customer Reviews</h2>
+    <h2 data-i18n="product.customerReviews"></h2>
 
 
     <!-- Rating Summary -->
@@ -190,7 +186,7 @@
 
             <div class="stars" id="reviews-stars">☆☆☆☆☆</div>
 
-            <p id="reviews-count">No reviews yet</p>
+            <p id="reviews-count" data-i18n="product.noReviews"></p>
 
         </div>
 
@@ -200,33 +196,29 @@
     <!-- Review Form (logged in customers) -->
     <form class="review-form" id="review-form" hidden>
 
-        <h3 id="review-form-title">Write a Review</h3>
+        <h3 id="review-form-title" data-i18n="product.writeAReview"></h3>
 
-        <div class="star-input" id="star-input" role="radiogroup" aria-label="Your rating">
+        <div class="star-input" id="star-input" role="radiogroup" data-i18n-aria-label="product.yourRating">
 
-            <button type="button" data-value="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
-            <button type="button" data-value="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
-            <button type="button" data-value="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
-            <button type="button" data-value="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
-            <button type="button" data-value="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+            <button type="button" data-value="1" role="radio" aria-checked="false" data-i18n-aria-label="product.1Star">★</button>
+            <button type="button" data-value="2" role="radio" aria-checked="false" data-i18n-aria-label="product.2Stars">★</button>
+            <button type="button" data-value="3" role="radio" aria-checked="false" data-i18n-aria-label="product.3Stars">★</button>
+            <button type="button" data-value="4" role="radio" aria-checked="false" data-i18n-aria-label="product.4Stars">★</button>
+            <button type="button" data-value="5" role="radio" aria-checked="false" data-i18n-aria-label="product.5Stars">★</button>
 
         </div>
 
-        <label for="review-comment">Your Review (Optional)</label>
+        <label for="review-comment" data-i18n="product.yourReviewOptional"></label>
 
         <textarea id="review-comment" name="comment" rows="4"
-            placeholder="What did you like or dislike about this product?"
+            data-i18n-placeholder="product.whatDidYouLikeOr"
             maxlength="500"></textarea>
 
         <div class="review-form-actions">
 
-            <button type="button" class="review-delete-btn" id="review-delete-btn" hidden>
-                Delete My Review
-            </button>
+            <button type="button" class="review-delete-btn" id="review-delete-btn" hidden data-i18n="product.deleteMyReview"></button>
 
-            <button type="submit" class="review-submit-btn" id="review-submit-btn">
-                Submit Review
-            </button>
+            <button type="submit" class="review-submit-btn" id="review-submit-btn" data-i18n="product.submitReview"></button>
 
         </div>
 
@@ -235,14 +227,12 @@
 
     <!-- Guests -->
     <p class="review-login-note" id="review-login-note" hidden>
-        Please <a href="login.html">log in</a> to write a review.
+        <span data-i18n="product.please"></span> <a href="login.html" data-i18n="product.logIn"></a> <span data-i18n="product.toWriteAReview"></span>
     </p>
 
 
     <!-- Customers who did not buy the product -->
-    <p class="review-login-note" id="review-buyers-note" hidden>
-        Only customers who bought this product can review it.
-    </p>
+    <p class="review-login-note" id="review-buyers-note" hidden data-i18n="product.onlyCustomersWhoBoughtThis"></p>
 
 
     <!-- Reviews List -->
@@ -255,7 +245,7 @@
 
 <section class="related-products">
 
-    <h2>Related Products</h2>
+    <h2 data-i18n="product.relatedProducts"></h2>
 
 
     <!-- Related cards are added by product-details.js -->

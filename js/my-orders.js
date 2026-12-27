@@ -28,16 +28,16 @@ function getOrderPrice(price) {
 // Format order date
 function formatOrderDate(date) {
     if (!date) {
-        return "Not available";
+        return t("common.notAvailable");
     }
 
     const parsedDate = new Date(date);
 
     if (Number.isNaN(parsedDate.getTime())) {
-        return "Not available";
+        return t("common.notAvailable");
     }
 
-    return parsedDate.toLocaleDateString("en-GB", {
+    return formatDate(parsedDate, {
         day: "2-digit",
         month: "long",
         year: "numeric"
@@ -91,10 +91,9 @@ function getOrderStatusClass(status) {
 
 // Display status with a readable label
 function formatOrderStatus(status) {
-    const normalizedStatus = getOrderStatusClass(status);
+    const statusClass = getOrderStatusClass(status);
 
-    return normalizedStatus.charAt(0).toUpperCase()
-        + normalizedStatus.slice(1);
+    return getStatusText(statusClass.charAt(0).toUpperCase() + statusClass.slice(1));
 }
 
 // Get product name
@@ -102,7 +101,7 @@ function getOrderProductName(product) {
     return product.name
         || product.title
         || product.productName
-        || "Product";
+        || t("product.aProduct");
 }
 
 // Get product price
@@ -129,7 +128,7 @@ function createOrderCard(order) {
 
     const orderTitle = document.createElement("h3");
     orderTitle.textContent =
-        `Order #${order.orderNumber || "N/A"}`;
+        t("orders.orderNumber", { number: order.orderNumber });
 
     const status = document.createElement("span");
     status.className = `status ${getOrderStatusClass(order.status)}`;
@@ -142,13 +141,13 @@ function createOrderCard(order) {
 
     const dateParagraph = document.createElement("p");
     dateParagraph.innerHTML =
-        `<strong>Date:</strong> ${escapeOrderHTML(
+        `<strong>${t("common.date")}:</strong> ${escapeOrderHTML(
             formatOrderDate(order.orderDate)
         )}`;
 
     const totalParagraph = document.createElement("p");
     totalParagraph.innerHTML =
-        `<strong>Total:</strong> ${escapeOrderHTML(
+        `<strong>${t("common.total")}:</strong> ${escapeOrderHTML(
             formatOrderPrice(order.total)
         )}`;
 
@@ -156,9 +155,7 @@ function createOrderCard(order) {
     const itemsCount = getOrderItemsCount(order);
 
     itemsParagraph.innerHTML =
-        `<strong>Items:</strong> ${itemsCount} ${
-            itemsCount === 1 ? "Product" : "Products"
-        }`;
+        `<strong>${t("orders.items")}:</strong> ${t("orders.itemsCount", { count: itemsCount })}`;
 
     orderDetails.append(
         dateParagraph,
@@ -172,7 +169,7 @@ function createOrderCard(order) {
     const detailsButton = document.createElement("button");
     detailsButton.type = "button";
     detailsButton.className = "details-btn";
-    detailsButton.textContent = "View Details";
+    detailsButton.textContent = t("orders.viewDetails");
 
     detailsButton.addEventListener("click", () => {
         showOrderDetails(order);
@@ -186,7 +183,7 @@ function createOrderCard(order) {
         const cancelButton = document.createElement("button");
         cancelButton.type = "button";
         cancelButton.className = "cancel-order-btn";
-        cancelButton.textContent = "Cancel Order";
+        cancelButton.textContent = t("orders.cancelOrder");
 
         cancelButton.addEventListener("click", () => {
             cancelCustomerOrder(order.orderNumber);
@@ -232,16 +229,16 @@ function createOrderModal() {
             <div class="order-modal-header">
 
                 <div>
-                    <h2 id="order-modal-title">Order Details</h2>
+                    <h2 id="order-modal-title">${t("orders.details")}</h2>
                     <p class="order-modal-subtitle">
-                        Review your order information
+                        ${t("orders.detailsHint")}
                     </p>
                 </div>
 
                 <button
                     type="button"
                     class="order-modal-close"
-                    aria-label="Close order details"
+                    aria-label="${t("orders.closeDetails")}"
                 >
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -256,7 +253,7 @@ function createOrderModal() {
                     type="button"
                     class="order-modal-done"
                 >
-                    Close
+                    ${t("common.close")}
                 </button>
             </div>
 
@@ -302,17 +299,7 @@ function showOrderDetails(order) {
         customer.lastName
     ].filter(Boolean).join(" ");
 
-    const addressParts = [
-        address.streetAddress,
-        address.apartment,
-        address.governorate,
-        address.zipCode,
-        address.country
-    ].filter(Boolean);
-
-    const shippingAddress = addressParts.length
-        ? addressParts.join(", ")
-        : "Not available";
+    const shippingAddress = getAddressText(address) || t("common.notAvailable");
 
     const productRows = products.length
         ? products.map(product => {
@@ -326,8 +313,8 @@ function showOrderDetails(order) {
 
             const productDetails = [
                 ...getOptionLines(product),
-                `Quantity: ${quantity}`,
-                `Price: ${formatOrderPrice(price)}`
+                `${t("common.quantity")}: ${quantity}`,
+                `${t("cart.price")}: ${formatOrderPrice(price)}`
             ];
 
             return `
@@ -363,7 +350,7 @@ function showOrderDetails(order) {
         }).join("")
         : `
             <p class="order-modal-empty">
-                No product details are available.
+                ${t("orders.noProducts")}
             </p>
         `;
 
@@ -382,9 +369,9 @@ function showOrderDetails(order) {
             <div class="order-modal-order-header">
 
                 <div>
-                    <span class="order-modal-label">Order Number</span>
+                    <span class="order-modal-label">${t("orderComplete.orderNumber")}</span>
                     <h3>
-                        #${escapeOrderHTML(order.orderNumber || "N/A")}
+                        ${escapeOrderHTML(t("orders.number", { number: order.orderNumber }))}
                     </h3>
                 </div>
 
@@ -397,7 +384,7 @@ function showOrderDetails(order) {
             <div class="order-modal-info-grid">
 
                 <div>
-                    <span class="order-modal-label">Order Date</span>
+                    <span class="order-modal-label">${t("orderComplete.orderDate")}</span>
                     <p>
                         ${escapeOrderHTML(
                             formatOrderDate(order.orderDate)
@@ -406,10 +393,10 @@ function showOrderDetails(order) {
                 </div>
 
                 <div>
-                    <span class="order-modal-label">Payment Method</span>
+                    <span class="order-modal-label">${t("checkout.paymentMethod")}</span>
                     <p>
                         ${escapeOrderHTML(
-                            order.paymentMethod || "Not available"
+                            getPaymentText(order.paymentMethod)
                         )}
                     </p>
                 </div>
@@ -425,7 +412,7 @@ function showOrderDetails(order) {
 
             <h3 class="order-modal-section-title">
                 <i class="fa-solid fa-box"></i>
-                Ordered Products
+                ${t("orders.products")}
             </h3>
 
             <div class="order-modal-products">
@@ -441,34 +428,34 @@ function showOrderDetails(order) {
 
             <h3 class="order-modal-section-title">
                 <i class="fa-solid fa-location-dot"></i>
-                Shipping Information
+                ${t("orders.shippingInformation")}
             </h3>
 
             <div class="order-modal-info-grid">
 
                 <div>
-                    <span class="order-modal-label">Customer</span>
+                    <span class="order-modal-label">${t("common.customer")}</span>
                     <p>
-                        ${escapeOrderHTML(fullName || "Not available")}
+                        ${escapeOrderHTML(fullName || t("common.notAvailable"))}
                     </p>
                 </div>
 
                 <div>
-                    <span class="order-modal-label">Email</span>
+                    <span class="order-modal-label">${t("common.email")}</span>
                     <p>
-                        ${escapeOrderHTML(customer.email || "Not available")}
+                        ${escapeOrderHTML(customer.email || t("common.notAvailable"))}
                     </p>
                 </div>
 
                 <div>
-                    <span class="order-modal-label">Phone</span>
+                    <span class="order-modal-label">${t("common.phone")}</span>
                     <p>
-                        ${escapeOrderHTML(customer.phone || "Not available")}
+                        <bdi dir="ltr">${escapeOrderHTML(customer.phone || t("common.notAvailable"))}</bdi>
                     </p>
                 </div>
 
                 <div>
-                    <span class="order-modal-label">Delivery Address</span>
+                    <span class="order-modal-label">${t("orders.deliveryAddress")}</span>
                     <p>
                         ${escapeOrderHTML(shippingAddress)}
                     </p>
@@ -485,33 +472,33 @@ function showOrderDetails(order) {
 
             <h3 class="order-modal-section-title">
                 <i class="fa-solid fa-receipt"></i>
-                Order Summary
+                ${t("common.orderSummary")}
             </h3>
 
             <div class="order-price-row">
-                <span>Subtotal</span>
+                <span>${t("common.subtotal")}</span>
                 <span>${escapeOrderHTML(formatOrderPrice(subtotal))}</span>
             </div>
 
             <div class="order-price-row">
-                <span>Discount</span>
+                <span>${t("common.discount")}</span>
                 <span class="order-discount">
-                    -${escapeOrderHTML(formatOrderPrice(discount))}
+                    ${escapeOrderHTML(formatOrderPrice(-discount))}
                 </span>
             </div>
 
             <div class="order-price-row">
-                <span>Shipping</span>
-                <span>${shipping === 0 ? "Free" : escapeOrderHTML(formatOrderPrice(shipping))}</span>
+                <span>${t("common.shipping")}</span>
+                <span>${shipping === 0 ? t("common.free") : escapeOrderHTML(formatOrderPrice(shipping))}</span>
             </div>
 
             <div class="order-price-row order-price-total">
-                <strong>Total</strong>
+                <strong>${t("common.total")}</strong>
                 <strong>${escapeOrderHTML(formatOrderPrice(total))}</strong>
             </div>
 
             <div class="order-price-row included-tax">
-                <span>Includes Tax</span>
+                <span>${t("orders.includesTax")}</span>
                 <span>${escapeOrderHTML(formatOrderPrice(tax))}</span>
             </div>
 
@@ -616,7 +603,7 @@ function renderMyOrders() {
 
         emptyMessage.className = "empty-orders";
         emptyMessage.textContent =
-            "You haven't placed any orders yet. Your orders will appear here after checkout.";
+            t("orders.empty");
 
         ordersContainer.appendChild(emptyMessage);
         return;
@@ -657,7 +644,7 @@ function showCancelConfirm(orderNumber, onConfirm) {
             >
 
                 <div class="order-modal-header">
-                    <h2 id="cancel-confirm-title">Cancel Order?</h2>
+                    <h2 id="cancel-confirm-title">${t("orders.cancelTitle")}</h2>
                 </div>
 
                 <div class="order-modal-body">
@@ -666,11 +653,11 @@ function showCancelConfirm(orderNumber, onConfirm) {
 
                 <div class="order-modal-footer">
                     <button type="button" class="confirm-keep-btn">
-                        Keep Order
+                        ${t("orders.keepOrder")}
                     </button>
 
                     <button type="button" class="confirm-cancel-btn">
-                        Yes, Cancel
+                        ${t("orders.yesCancel")}
                     </button>
                 </div>
 
@@ -691,7 +678,7 @@ function showCancelConfirm(orderNumber, onConfirm) {
     }
 
     modal.querySelector("#cancel-confirm-text").textContent =
-        `Are you sure you want to cancel order #${orderNumber}? This cannot be undone.`;
+        t("orders.cancelQuestion", { number: orderNumber });
 
     // Replace the old listener with one for this order
     const yesButton = modal.querySelector(".confirm-cancel-btn");
@@ -749,8 +736,8 @@ function showOrderCancelled(order) {
     document.dispatchEvent(new CustomEvent("faynex:orders-changed"));
 
     showNotification(
-        `Order #${order.orderNumber} has been cancelled.`,
-        "Order Cancelled"
+        t("orders.cancelled", { number: order.orderNumber }),
+        t("orders.cancelledTitle")
     );
 }
 
@@ -764,7 +751,7 @@ async function cancelOrderOnServer(orderNumber) {
 
         showOrderCancelled(order);
     } catch (error) {
-        showNotification(error.message, "Cannot Cancel", "error");
+        showNotification(error.message, t("orders.cannotCancel"), "error");
     }
 }
 
@@ -781,8 +768,8 @@ function applyOrderCancel(orderNumber) {
     // Only pending orders can be cancelled
     if (!order || getOrderStatusClass(order.status) !== "pending") {
         showNotification(
-            "This order can no longer be cancelled.",
-            "Cannot Cancel",
+            t("orders.tooLate"),
+            t("orders.cannotCancel"),
             "error"
         );
         renderMyOrders();

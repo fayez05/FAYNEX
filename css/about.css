@@ -33,7 +33,7 @@
     line-height: 1.2;
 }
 
-.about-hero-content h1 span {
+.about-hero-content h1 .accent {
     display: block;
     color: var(--accent-light);
 }

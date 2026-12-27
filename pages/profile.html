@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Manage your FAYNEX profile, orders, wishlist, and account settings.">
 
-    <title>FAYNEX | Profile</title>
+    <title data-i18n="profile.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -60,48 +60,48 @@
 
             <!-- ==================== Picture ==================== -->
 
-            <img src="../images/profile.png" alt="Your picture" id="account-picture">
+            <img src="../images/profile.png" data-i18n-alt="common.yourPicture" id="account-picture">
 
             <div class="picture-buttons">
 
                 <button type="button" id="change-picture-btn">
                     <i class="fa-solid fa-camera"></i>
-                    Change
+                    <span data-i18n="profile.change"></span>
                 </button>
 
                 <button type="button" class="remove-picture" id="remove-picture-btn" hidden>
                     <i class="fa-solid fa-trash"></i>
-                    Remove
+                    <span data-i18n="common.remove"></span>
                 </button>
 
-                <input type="file" id="picture-input" accept="image/*" aria-label="Choose a picture" hidden>
+                <input type="file" id="picture-input" accept="image/*" data-i18n-aria-label="common.chooseAPicture" hidden>
 
             </div>
 
-            <h2 id="profile-full-name">Customer Name</h2>
+            <h2 id="profile-full-name" ></h2>
 
-            <p>Customer</p>
+            <p data-i18n="common.customer"></p>
 
             <div class="profile-menu">
 
                 <a href="#settings">
                     <i class="fa-solid fa-user-pen"></i>
-                    Edit Profile
+                    <span data-i18n="profile.editProfile"></span>
                 </a>
 
                 <a href="#orders">
                     <i class="fa-solid fa-box"></i>
-                    My Orders
+                    <span data-i18n="profile.myOrders"></span>
                 </a>
 
                 <a href="#wishlist">
                     <i class="fa-solid fa-heart"></i>
-                    Wishlist
+                    <span data-i18n="profile.wishlist"></span>
                 </a>
 
                 <a href="login.html" id="logout-link">
                     <i class="fa-solid fa-right-from-bracket"></i>
-                    Logout
+                    <span data-i18n="common.logout"></span>
                 </a>
 
             </div>
@@ -113,34 +113,34 @@
 
             <!-- ==================== Profile Tabs ==================== -->
 
-            <div class="profile-tabs" role="tablist" aria-label="My account">
+            <div class="profile-tabs" role="tablist" data-i18n-aria-label="profile.myAccount">
 
                 <button type="button" class="profile-tab active" role="tab"
                     id="tab-profile" data-tab="profile"
                     aria-controls="panel-profile" aria-selected="true">
                     <i class="fa-solid fa-user"></i>
-                    Profile
+                    <span data-i18n="profile.profile"></span>
                 </button>
 
                 <button type="button" class="profile-tab" role="tab"
                     id="tab-orders" data-tab="orders" tabindex="-1"
                     aria-controls="panel-orders" aria-selected="false">
                     <i class="fa-solid fa-box"></i>
-                    Orders
+                    <span data-i18n="common.orders"></span>
                 </button>
 
                 <button type="button" class="profile-tab" role="tab"
                     id="tab-wishlist" data-tab="wishlist" tabindex="-1"
                     aria-controls="panel-wishlist" aria-selected="false">
                     <i class="fa-solid fa-heart"></i>
-                    Wishlist
+                    <span data-i18n="profile.wishlist"></span>
                 </button>
 
                 <button type="button" class="profile-tab" role="tab"
                     id="tab-settings" data-tab="settings" tabindex="-1"
                     aria-controls="panel-settings" aria-selected="false">
                     <i class="fa-solid fa-gear"></i>
-                    Settings
+                    <span data-i18n="common.settings"></span>
                 </button>
 
             </div>
@@ -151,7 +151,7 @@
             <div class="profile-info" id="panel-profile" data-tab-panel="profile"
                 role="tabpanel" aria-labelledby="tab-profile">
 
-                <h1>My Profile</h1>
+                <h1 data-i18n="common.myProfile"></h1>
 
                 <!-- ==================== Profile Statistics ==================== -->
 
@@ -163,7 +163,7 @@
 
                         <h3 id="stat-orders">0</h3>
 
-                        <p>Orders</p>
+                        <p data-i18n="common.orders"></p>
 
                     </div>
 
@@ -174,7 +174,7 @@
 
                         <h3 id="stat-wishlist">0</h3>
 
-                        <p>Wishlist</p>
+                        <p data-i18n="profile.wishlist"></p>
 
                     </div>
 
@@ -185,7 +185,7 @@
 
                         <h3 id="stat-cart">0</h3>
 
-                        <p>Cart</p>
+                        <p data-i18n="common.cart"></p>
 
                     </div>
 
@@ -196,7 +196,7 @@
 
                         <h3 id="stat-reviews">0</h3>
 
-                        <p>Reviews</p>
+                        <p data-i18n="profile.reviews"></p>
 
                     </div>
 
@@ -211,7 +211,7 @@
 
                     <div class="info-item">
 
-                        <strong>First Name</strong>
+                        <strong data-i18n="common.firstName"></strong>
 
                         <span id="info-first-name">-</span>
 
@@ -219,7 +219,7 @@
 
                     <div class="info-item">
 
-                        <strong>Last Name</strong>
+                        <strong data-i18n="common.lastName"></strong>
 
                         <span id="info-last-name">-</span>
 
@@ -227,7 +227,7 @@
 
                     <div class="info-item">
 
-                        <strong>Email</strong>
+                        <strong data-i18n="common.email"></strong>
 
                         <span id="info-email">-</span>
 
@@ -235,7 +235,7 @@
 
                     <div class="info-item">
 
-                        <strong>Phone</strong>
+                        <strong data-i18n="common.phone"></strong>
 
                         <span id="info-phone">-</span>
 
@@ -251,7 +251,7 @@
             <div class="profile-info" id="panel-orders" data-tab-panel="orders"
                 role="tabpanel" aria-labelledby="tab-orders" hidden>
 
-                <h1>My Orders</h1>
+                <h1 data-i18n="profile.myOrders"></h1>
 
                 <!-- Filled by my-orders.js -->
                 <div class="orders-container" id="orders-container"></div>
@@ -264,14 +264,14 @@
             <div class="profile-info" id="panel-wishlist" data-tab-panel="wishlist"
                 role="tabpanel" aria-labelledby="tab-wishlist" hidden>
 
-                <h1>My Wishlist</h1>
+                <h1 data-i18n="profile.myWishlist"></h1>
 
                 <!-- Filled by profile.js -->
                 <div class="products-container" id="wishlist-container"></div>
 
                 <p class="empty-wishlist" id="empty-wishlist" hidden>
-                    Your wishlist is empty.
-                    <a href="shop.html">Browse products</a>
+                    <span data-i18n="profile.yourWishlistIsEmpty"></span>
+                    <a href="shop.html" data-i18n="profile.browseProducts"></a>
                 </p>
 
             </div>
@@ -282,7 +282,7 @@
             <div class="profile-info" id="panel-settings" data-tab-panel="settings"
                 role="tabpanel" aria-labelledby="tab-settings" hidden>
 
-                <h1>Account Settings</h1>
+                <h1 data-i18n="profile.accountSettings"></h1>
 
                 <!-- ==================== Edit Profile Form ==================== -->
 
@@ -292,7 +292,7 @@
 
                         <div class="profile-form-group">
 
-                            <label for="edit-first-name">First Name</label>
+                            <label for="edit-first-name" data-i18n="common.firstName"></label>
 
                             <input type="text" id="edit-first-name" name="firstName"
                                 autocomplete="given-name" required>
@@ -301,7 +301,7 @@
 
                         <div class="profile-form-group">
 
-                            <label for="edit-last-name">Last Name</label>
+                            <label for="edit-last-name" data-i18n="common.lastName"></label>
 
                             <input type="text" id="edit-last-name" name="lastName"
                                 autocomplete="family-name" required>
@@ -310,11 +310,11 @@
 
                         <div class="profile-form-group">
 
-                            <label for="edit-phone">Phone</label>
+                            <label for="edit-phone" data-i18n="common.phone"></label>
 
                             <input type="tel" id="edit-phone" name="phone"
                                 pattern="(07[789])[0-9]{7}|\+9627[789][0-9]{7}"
-                                title="Enter a valid Jordanian phone number, e.g. 079******* or +96279*******"
+                                data-i18n-title="common.enterAValidJordanianPhone"
                                 autocomplete="tel" required>
 
                         </div>
@@ -323,13 +323,9 @@
 
                     <div class="profile-form-actions">
 
-                        <button type="button" class="profile-cancel-btn" id="profile-cancel-btn">
-                            Cancel
-                        </button>
+                        <button type="button" class="profile-cancel-btn" id="profile-cancel-btn" data-i18n="common.cancel"></button>
 
-                        <button type="submit" class="profile-save-btn">
-                            Save Changes
-                        </button>
+                        <button type="submit" class="profile-save-btn" data-i18n="common.saveChanges"></button>
 
                     </div>
 
@@ -368,9 +364,9 @@
 
                 <!-- ==================== Change Email Form ==================== -->
 
-                <h2 class="profile-form-title">Change Email</h2>
+                <h2 class="profile-form-title" data-i18n="common.changeEmail"></h2>
 
-                <p class="profile-form-note">Your email now is <strong id="current-email"></strong></p>
+                <p class="profile-form-note"><span data-i18n="common.yourEmailNowIs"></span> <strong id="current-email"></strong></p>
 
                 <form class="profile-edit-form" id="email-form">
 
@@ -378,7 +374,7 @@
 
                         <div class="profile-form-group">
 
-                            <label for="new-email">New Email</label>
+                            <label for="new-email" data-i18n="common.newEmail"></label>
 
                             <input id="new-email" type="email" name="email" autocomplete="email" maxlength="200" required>
 
@@ -386,7 +382,7 @@
 
                         <div class="profile-form-group">
 
-                            <label for="confirm-email">Confirm New Email</label>
+                            <label for="confirm-email" data-i18n="common.confirmNewEmail"></label>
 
                             <input id="confirm-email" type="email" name="confirmEmail" autocomplete="off" required>
 
@@ -394,7 +390,7 @@
 
                         <div class="profile-form-group">
 
-                            <label for="email-password">Current Password</label>
+                            <label for="email-password" data-i18n="common.currentPassword"></label>
 
                             <input id="email-password" type="password" name="currentPassword" autocomplete="current-password" required>
 
@@ -404,9 +400,7 @@
 
                     <div class="profile-form-actions">
 
-                        <button type="submit" class="profile-save-btn">
-                            Change Email
-                        </button>
+                        <button type="submit" class="profile-save-btn" data-i18n="common.changeEmail"></button>
 
                     </div>
 
@@ -415,7 +409,7 @@
 
                 <!-- ==================== Change Password Form ==================== -->
 
-                <h2 class="profile-form-title">Change Password</h2>
+                <h2 class="profile-form-title" data-i18n="common.changePassword"></h2>
 
                 <form class="profile-edit-form" id="password-form">
 
@@ -423,7 +417,7 @@
 
                         <div class="profile-form-group">
 
-                            <label for="current-password">Current Password</label>
+                            <label for="current-password" data-i18n="common.currentPassword"></label>
 
                             <input id="current-password" type="password" name="currentPassword" autocomplete="current-password" required>
 
@@ -431,7 +425,7 @@
 
                         <div class="profile-form-group">
 
-                            <label for="new-password">New Password</label>
+                            <label for="new-password" data-i18n="common.newPassword"></label>
 
                             <input id="new-password" type="password" name="newPassword" autocomplete="new-password" minlength="8" required>
 
@@ -439,7 +433,7 @@
 
                         <div class="profile-form-group">
 
-                            <label for="confirm-new-password">Confirm New Password</label>
+                            <label for="confirm-new-password" data-i18n="common.confirmNewPassword"></label>
 
                             <input id="confirm-new-password" type="password" name="confirmPassword" autocomplete="new-password" required>
 
@@ -449,9 +443,7 @@
 
                     <div class="profile-form-actions">
 
-                        <button type="submit" class="profile-save-btn">
-                            Change Password
-                        </button>
+                        <button type="submit" class="profile-save-btn" data-i18n="common.changePassword"></button>
 
                     </div>
 
@@ -460,12 +452,9 @@
 
                 <!-- ==================== Delete Account Form ==================== -->
 
-                <h2 class="profile-form-title">Delete Account</h2>
+                <h2 class="profile-form-title" data-i18n="profile.deleteAccount"></h2>
 
-                <p class="profile-form-note">
-                    This deletes your account, reviews, cart, and wishlist. The store keeps
-                    your old orders without your name, email, phone, or address.
-                </p>
+                <p class="profile-form-note" data-i18n="profile.thisDeletesYourAccountReviews"></p>
 
                 <form class="profile-edit-form" id="delete-account-form">
 
@@ -473,7 +462,7 @@
 
                         <div class="profile-form-group">
 
-                            <label for="delete-password">Current Password</label>
+                            <label for="delete-password" data-i18n="common.currentPassword"></label>
 
                             <input id="delete-password" type="password" name="password" autocomplete="current-password" required>
 
@@ -483,9 +472,7 @@
 
                     <div class="profile-form-actions">
 
-                        <button type="submit" class="profile-delete-btn">
-                            Delete Account
-                        </button>
+                        <button type="submit" class="profile-delete-btn" data-i18n="profile.deleteAccount"></button>
 
                     </div>
 
@@ -502,7 +489,7 @@
 
     <div class="recent-orders" data-tab-panel="profile">
 
-        <h2>Recent Orders</h2>
+        <h2 data-i18n="common.recentOrders"></h2>
 
         <table>
 
@@ -510,13 +497,13 @@
 
                 <tr>
 
-                    <th>Order ID</th>
+                    <th data-i18n="common.orderId"></th>
 
-                    <th>Date</th>
+                    <th data-i18n="common.date"></th>
 
-                    <th>Status</th>
+                    <th data-i18n="common.status"></th>
 
-                    <th>Total</th>
+                    <th data-i18n="common.total"></th>
 
                 </tr>
 
@@ -526,7 +513,7 @@
 
                 <tr>
 
-                    <td colspan="4" class="empty-recent-orders">Loading orders...</td>
+                    <td colspan="4" class="empty-recent-orders" data-i18n="profile.loadingOrders"></td>
 
                 </tr>
 

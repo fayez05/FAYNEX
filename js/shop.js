@@ -225,6 +225,7 @@ function initializeProductFilters() {
     function showCardPrice(card, { price, oldPrice }) {
 
         card.querySelector(".price").textContent = formatCurrency(price);
+        card.dataset.price = price;
 
         const oldPriceElement = card.querySelector(".old-price");
 
@@ -240,6 +241,11 @@ function initializeProductFilters() {
 
         filtersCount.hidden = count === 0;
         filtersCount.textContent = count;
+    }
+
+        // Every matching card got its price from showCardPrice()
+    function getCardPrice(card) {
+        return Number(card.dataset.price);
     }
 
     // Get matching and sorted products
@@ -277,13 +283,9 @@ function initializeProductFilters() {
         });
 
         return filteredCards.sort(function (a, b) {
-            const priceA = parseFloat(
-                a.querySelector(".price").textContent.replace(/[^0-9.]/g, "")
-            );
+            const priceA = getCardPrice(a);
 
-            const priceB = parseFloat(
-                b.querySelector(".price").textContent.replace(/[^0-9.]/g, "")
-            );
+            const priceB = getCardPrice(b);
 
             if (sortValue === "price-low") {
                 return priceA - priceB;
@@ -390,16 +392,9 @@ function initializeProductFilters() {
         // Update products count
         if (productsCount) {
             if (filteredProducts.length === 0) {
-                productsCount.innerHTML = "No products found";
+                productsCount.textContent = t("shop.noProducts");
             } else if (filteredProducts.length <= productsPerPage) {
-                const productWord =
-                    filteredProducts.length === 1 ? "product" : "products";
-
-                productsCount.innerHTML = `
-                    <span>Showing</span>
-                    <strong>${filteredProducts.length}</strong>
-                    <span>${productWord}</span>
-                `;
+                productsCount.innerHTML = t("shop.showingAll", { count: filteredProducts.length });
             } else {
                 const firstProduct = startIndex + 1;
 
@@ -408,13 +403,9 @@ function initializeProductFilters() {
                     filteredProducts.length
                 );
 
-                productsCount.innerHTML = `
-                    <span>Showing</span>
-                    <strong>${firstProduct}–${lastProduct}</strong>
-                    <span>of</span>
-                    <strong>${filteredProducts.length}</strong>
-                    <span>products</span>
-                `;
+                productsCount.innerHTML = t("shop.showingSome", {
+                    first: firstProduct, last: lastProduct, count: filteredProducts.length
+                });
             }
         }
 

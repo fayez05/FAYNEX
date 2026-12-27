@@ -7,11 +7,11 @@ import { db } from "./db.js";
 import { ApiError } from "./errors.js";
 
 export const reviewSchema = z.object({
-    rating: z.int("Please choose a rating from 1 to 5 stars.")
-        .min(1, "Please choose a rating from 1 to 5 stars.")
-        .max(5, "Please choose a rating from 1 to 5 stars."),
+    rating: z.int("errors.ratingRequired")
+        .min(1, "errors.ratingRequired")
+        .max(5, "errors.ratingRequired"),
     // Stars without a comment are enough
-    comment: z.string().trim().max(1000, "Please write less than 1000 characters.").default("")
+    comment: z.string().trim().max(1000, "errors.commentTooLong").default("")
 });
 
 export async function getReviews() {
@@ -39,7 +39,7 @@ export async function saveReview(userId, productId, { rating, comment }) {
     const product = await db.product.findFirst({ where: { id: productId, status: "Active" } });
 
     if (!product) {
-        throw new ApiError(404, "NOT_FOUND", "This product does not exist.");
+        throw new ApiError(404, "NOT_FOUND", "errors.productNotFound");
     }
 
     // The server checks the orders, the customer cannot send this
@@ -48,7 +48,7 @@ export async function saveReview(userId, productId, { rating, comment }) {
     });
 
     if (orderCount === 0) {
-        throw new ApiError(403, "NOT_BOUGHT", "Only customers who bought this product can review it.");
+        throw new ApiError(403, "NOT_BOUGHT", "errors.notBought");
     }
 
     const review = { rating, comment, verified: true };

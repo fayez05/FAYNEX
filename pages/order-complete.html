@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Your FAYNEX order confirmation, with the order number, date, and status.">
 
-    <title>FAYNEX | Order Complete</title>
+    <title data-i18n="orderComplete.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -46,21 +46,21 @@
 
             <a href="cart.html" class="step">
                 <i class="fa-solid fa-cart-shopping"></i>
-                <span>Cart</span>
+                <span data-i18n="common.cart"></span>
             </a>
 
             <div class="line"></div>
 
             <a href="checkout.html" class="step">
                 <i class="fa-solid fa-credit-card"></i>
-                <span>Checkout</span>
+                <span data-i18n="common.checkout"></span>
             </a>
 
             <div class="line"></div>
 
             <div class="step active">
                 <i class="fa-solid fa-circle-check"></i>
-                <span>Complete</span>
+                <span data-i18n="common.complete"></span>
             </div>
 
         </div>
@@ -74,12 +74,9 @@
                 <i class="fa-solid fa-circle-check"></i>
             </div>
 
-            <h1>Order Placed Successfully!</h1>
+            <h1 data-i18n="orderComplete.orderPlacedSuccessfully"></h1>
 
-            <p>
-                Thank you for shopping with FAYNEX.
-                Your order has been received and is now being processed.
-            </p>
+            <p data-i18n="orderComplete.thankYouForShoppingWith"></p>
 
 
             <!-- Order Information -->
@@ -87,18 +84,18 @@
             <div class="order-info">
 
                 <div>
-                    <h3>Order Number</h3>
-                    <span id="order-number">Loading...</span>
+                    <h3 data-i18n="orderComplete.orderNumber"></h3>
+                    <span id="order-number" data-i18n="orderComplete.loading"></span>
                 </div>
 
                 <div>
-                    <h3>Order Date</h3>
-                    <span id="order-date">Loading...</span>
+                    <h3 data-i18n="orderComplete.orderDate"></h3>
+                    <span id="order-date" data-i18n="orderComplete.loading"></span>
                 </div>
 
                 <div>
-                    <h3>Order Status</h3>
-                    <span id="order-status">Pending</span>
+                    <h3 data-i18n="orderComplete.orderStatus"></h3>
+                    <span id="order-status" data-i18n="status.Pending"></span>
                 </div>
 
             </div>
@@ -110,12 +107,12 @@
 
                 <a href="profile.html#orders" class="orders-btn">
                     <i class="fa-solid fa-box"></i>
-                    View My Orders
+                    <span data-i18n="orderComplete.viewMyOrders"></span>
                 </a>
 
                 <a href="shop.html" class="shopping-btn">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    Continue Shopping
+                    <span data-i18n="common.continueShopping"></span>
                 </a>
 
             </div>

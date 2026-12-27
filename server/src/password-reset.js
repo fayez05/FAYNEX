@@ -10,6 +10,7 @@ import { config } from "./config.js";
 import { db } from "./db.js";
 import { sendEmail } from "./emails.js";
 import { ApiError } from "./errors.js";
+import { t } from "./i18n.js";
 import { hashPassword } from "./passwords.js";
 import { emailRule, passwordRule } from "./users.js";
 
@@ -20,7 +21,7 @@ const LINK_MINUTES = 30;
 
 export const forgotPasswordSchema = z.object({ email: emailRule });
 
-const badLink = "This link is not valid anymore. Please ask for a new one.";
+const badLink = "errors.badResetLink";
 
 export const resetPasswordSchema = z.object({
     token: z.string(badLink).min(1, badLink).max(100, badLink),
@@ -62,18 +63,20 @@ export async function sendResetLink({ email }) {
     // request. After the "#" it is not sent to any server or saved in a log.
     const token = await createResetToken(user.id);
     const link = `${config.WEBSITE_URL}/pages/reset-password.html#${token}`;
+    const { language } = user;
 
     await sendEmail({
         to: user.email,
         name: user.firstName,
-        subject: "Reset your FAYNEX password",
-        title: "Reset your password",
+        language,
+        subject: t(language, "emails.resetSubject"),
+        title: t(language, "emails.resetTitle"),
         lines: [
-            `Hello ${user.firstName},`,
-            `Use this button to choose a new password. It works once, for ${LINK_MINUTES} minutes.`,
-            "If you did not ask for it, ignore this email. Your password stays the same."
+            t(language, "emails.hello", { name: user.firstName }),
+            t(language, "emails.resetLine", { minutes: LINK_MINUTES }),
+            t(language, "emails.resetNote")
         ],
-        button: { text: "Choose a new password", link }
+        button: { text: t(language, "emails.resetButton"), link }
     });
 }
 

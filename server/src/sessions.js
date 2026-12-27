@@ -94,7 +94,7 @@ export async function loadUser(req, res, next) {
 export function requireUser(req, res, next) {
 
     if (!req.user) {
-        throw new ApiError(401, "LOGIN_REQUIRED", "Please log in first.");
+        throw new ApiError(401, "LOGIN_REQUIRED", "errors.loginRequired");
     }
 
     next();
@@ -106,7 +106,7 @@ export function requireCustomer(req, res, next) {
     requireUser(req, res, function () {
 
         if (req.user.role === "Admin") {
-            throw new ApiError(403, "CUSTOMERS_ONLY", "An admin account cannot shop or write reviews.");
+            throw new ApiError(403, "CUSTOMERS_ONLY", "errors.customersOnly");
         }
 
         next();
@@ -117,7 +117,7 @@ export function requireAdmin(req, res, next) {
     requireUser(req, res, function () {
 
         if (req.user.role !== "Admin") {
-            throw new ApiError(403, "ADMIN_ONLY", "Only the store admin can do this.");
+            throw new ApiError(403, "ADMIN_ONLY", "errors.adminOnly");
         }
 
         next();
@@ -141,7 +141,7 @@ export function refuseOtherWebsites(req, res, next) {
         : origin && origin.replace(/^https?:\/\//, "") !== req.get("Host");
 
     if (isChange && isOtherWebsite) {
-        throw new ApiError(403, "FORBIDDEN", "This request is not allowed.");
+        throw new ApiError(403, "FORBIDDEN", "errors.notAllowed");
     }
 
     next();

@@ -83,12 +83,12 @@ function renderCheckout() {
 
         const productName = document.createElement("span");
 
-        productName.textContent = product.name || "Product";
+        productName.textContent = product.name || t("product.aProduct");
 
 
         const productQuantity = document.createElement("small");
 
-        productQuantity.textContent = `Qty: ${quantity}`;
+        productQuantity.textContent = t("checkout.quantity", { quantity });
 
 
         productInfo.appendChild(productName);
@@ -171,7 +171,7 @@ function updateCheckoutSummary(subtotal) {
         checkoutDiscountRow.hidden = discount === 0;
 
         checkoutDiscount.textContent =
-            "-" + formatCheckoutPrice(discount);
+            formatCheckoutPrice(-discount);
 
     }
 
@@ -180,7 +180,7 @@ function updateCheckoutSummary(subtotal) {
 
         checkoutShipping.textContent =
             shipping === 0
-                ? "Free"
+                ? t("common.free")
                 : formatCheckoutPrice(shipping);
 
     }
@@ -218,7 +218,7 @@ function getCheckoutSubtotal(cart) {
 
 // The server checks the stock, calculates the total, and empties the cart
 function sendOrderToServer(order) {
-    return runFormTask(checkoutForm, "Order Not Placed", async function () {
+    return runFormTask(checkoutForm, t("checkout.notPlaced"), async function () {
 
         await waitForSaves();
 
@@ -278,8 +278,8 @@ if (checkoutForm) {
             if (problem.unavailable) {
 
                 showNotification(
-                    `${problem.name} is no longer available. Please remove it from your cart.`,
-                    "Product Not Available",
+                    t("checkout.notAvailable", { name: problem.name }),
+                    t("checkout.notAvailableTitle"),
                     "error"
                 );
 
@@ -289,9 +289,9 @@ if (checkoutForm) {
 
             showNotification(
                 problem.stock === 0
-                    ? `${problem.name} is out of stock. Please remove it from your cart.`
-                    : `Only ${problem.stock} of ${problem.name} left in stock. Please lower the quantity.`,
-                "Not Enough Stock",
+                    ? t("checkout.outOfStock", { name: problem.name })
+                    : t("checkout.onlyLeft", { name: problem.name, stock: problem.stock }),
+                t("checkout.notEnoughStock"),
                 "error"
             );
 
@@ -302,13 +302,9 @@ if (checkoutForm) {
 
         /* Get Billing Information */
 
-        const firstName = checkoutForm.querySelector(
-            'input[placeholder="First Name"]'
-        ).value.trim();
+        const firstName = checkoutForm.elements.firstName.value.trim();
 
-        const lastName = checkoutForm.querySelector(
-            'input[placeholder="Last Name"]'
-        ).value.trim();
+        const lastName = checkoutForm.elements.lastName.value.trim();
 
         const email = checkoutForm.querySelector(
             'input[type="email"]'
@@ -325,26 +321,11 @@ if (checkoutForm) {
             "#country"
         ).value;
 
-        const selects = checkoutForm.querySelectorAll("select");
+        const governorate = checkoutForm.elements.governorate.value;
 
-        const governorate = selects[1].value;
-
-
-        const addressInputs = checkoutForm.querySelectorAll(
-            '.billing-card input[type="text"]'
-        );
-
-        const streetAddress = Array.from(addressInputs).find(
-            input => input.placeholder === "Street Address"
-        )?.value.trim() || "";
-
-        const apartment = Array.from(addressInputs).find(
-            input => input.placeholder.includes("Apartment")
-        )?.value.trim() || "";
-
-        const zipCode = Array.from(addressInputs).find(
-            input => input.placeholder === "ZIP Code"
-        )?.value.trim() || "";
+        const streetAddress = checkoutForm.elements.streetAddress.value.trim();
+        const apartment = checkoutForm.elements.apartment.value.trim();
+        const zipCode = checkoutForm.elements.zipCode.value.trim();
 
 
         /* Get Payment Method */
@@ -353,9 +334,8 @@ if (checkoutForm) {
             'input[name="payment"]:checked'
         );
 
-        const paymentMethod = selectedPayment
-            ? selectedPayment.parentElement.textContent.trim()
-            : "Credit / Debit Card";
+        // The orders are saved in English
+        const paymentMethod = selectedPayment?.value === "cod" ? "Cash on Delivery" : "Credit / Debit Card";
 
 
         /* Calculate Order Totals */
@@ -670,19 +650,19 @@ function validateCardFields() {
     }
 
     if (cardholderName && cardholderName.value.trim().length < 3) {
-        cardholderName.setCustomValidity("Please enter the name on the card.");
+        cardholderName.setCustomValidity(t("checkout.enterCardName"));
     }
 
     if (cardNumber && !isValidCardNumber(cardNumber.value.replace(/\s/g, ""))) {
-        cardNumber.setCustomValidity("Please enter a valid card number.");
+        cardNumber.setCustomValidity(t("checkout.enterCardNumber"));
     }
 
     if (cardExpiry && !isValidExpiry(cardExpiry.value)) {
-        cardExpiry.setCustomValidity("Please enter a valid expiry date (MM/YY) that is not in the past.");
+        cardExpiry.setCustomValidity(t("checkout.enterExpiryDate"));
     }
 
     if (cardCVV && !/^\d{3,4}$/.test(cardCVV.value)) {
-        cardCVV.setCustomValidity("The CVV is the 3 or 4 digits on the back of the card.");
+        cardCVV.setCustomValidity(t("checkout.enterCvv"));
     }
 }
 
@@ -727,8 +707,8 @@ function fillCheckoutUserData() {
     }
 
     const userFields = [
-        { input: checkoutForm.querySelector('input[placeholder="First Name"]'), value: user.firstName },
-        { input: checkoutForm.querySelector('input[placeholder="Last Name"]'), value: user.lastName },
+        { input: checkoutForm.elements.firstName, value: user.firstName },
+        { input: checkoutForm.elements.lastName, value: user.lastName },
         { input: checkoutForm.querySelector('input[type="email"]'), value: user.email },
         { input: checkoutForm.querySelector("#phone"), value: user.phone }
     ];

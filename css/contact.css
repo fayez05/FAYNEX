@@ -30,7 +30,7 @@
     margin-bottom: 20px;
 }
 
-.contact-hero h1 span {
+.contact-hero h1 .accent {
     color: var(--accent-light);
 }
 

@@ -13,11 +13,11 @@ import { createId } from "./ids.js";
 const cardFields = { id: true, name: true, icon: true, image: true, description: true };
 
 export const categorySchema = z.object({
-    name: z.string("Please enter the category name.").trim()
-        .min(1, "Please enter the category name.").max(50, "The category name is too long."),
-    description: z.string().trim().max(200, "The description is too long.").default(""),
+    name: z.string("errors.categoryNameRequired").trim()
+        .min(1, "errors.categoryNameRequired").max(50, "errors.categoryNameTooLong"),
+    description: z.string().trim().max(200, "errors.descriptionTooLong").default(""),
     // A name of a Font Awesome icon
-    icon: z.string("Please choose an icon.").regex(/^fa-[a-z0-9-]{1,40}$/, "Please choose an icon."),
+    icon: z.string("errors.iconRequired").regex(/^fa-[a-z0-9-]{1,40}$/, "errors.iconRequired"),
     image: imageRule
 });
 
@@ -31,7 +31,7 @@ export function getCategories() {
 
 /* ==================== Add and Delete ==================== */
 
-const usedName = () => new ApiError(409, "CATEGORY_USED", "There is already a category with this name.");
+const usedName = () => new ApiError(409, "CATEGORY_USED", "errors.usedCategory");
 
 export async function addCategory(adminId, form) {
     try {
@@ -74,13 +74,13 @@ export async function deleteCategory(adminId, id) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
 
             if (error.code === "P2025") {
-                throw new ApiError(404, "NOT_FOUND", "This category does not exist.");
+                throw new ApiError(404, "NOT_FOUND", "errors.categoryNotFound");
             }
 
             // The database never leaves a product without a category
             if (error.code === "P2003") {
                 throw new ApiError(409, "CATEGORY_HAS_PRODUCTS",
-                    "This category still has products. Move them to another category or delete them first.");
+                    "errors.categoryHasProducts");
             }
         }
 

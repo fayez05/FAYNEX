@@ -7,8 +7,8 @@ import { getChanges, saveToAuditLog } from "./audit-log.js";
 import { db } from "./db.js";
 import { emailRule } from "./users.js";
 
-const requiredText = z.string("Please fill in all required fields.").trim()
-    .min(1, "Please fill in all required fields.").max(200);
+const requiredText = z.string("errors.requiredFields").trim()
+    .min(1, "errors.requiredFields").max(200);
 
 export const settingsSchema = z.object({
     storeName: requiredText,

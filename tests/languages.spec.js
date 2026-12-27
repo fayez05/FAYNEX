@@ -1,15 +1,21 @@
 import { globSync, readFileSync } from "node:fs";
 import { test, expect } from "./website.js";
-import { customer, registerAndLogIn } from "./customer.js";
+import { addToCart, customer, placeOrder, registerAndLogIn } from "./customer.js";
 import { findOtherWords, texts } from "./texts.js";
 
 const html = page => page.locator("html");
 
 // The pages that have a translation
-const TRANSLATED_PAGES = ["/index.html", "/pages/register.html"];
+const TRANSLATED_PAGES = ["/index.html", "/404.html", ...globSync("pages/*.html").map(path => "/" + path.replaceAll("\\", "/"))];
 
 // Written by the admin
-const PRODUCT_DATA = [".product-card h3", ".product-card img", ".category-card"];
+const PRODUCT_DATA = [
+    ".product-card h3", ".product-card img", ".category-card", ".customer-category-card h2",
+    ".customer-category-card p", ".customer-category-card img", "#category-filter option", "#category-filters",
+    ".product-right h1", ".description", ".product-features", ".product-options [data-color]", "#other-options",
+    "#specifications-body", "#breadcrumb-product", ".product-gallery img", ".product-left img", ".related-card",
+    ".cart-product", ".checkout-product-info", ".checkout-product-details", ".order-product-row"
+];
 
 
 /* ==================== The Files ==================== */
@@ -46,7 +52,11 @@ test("every name in the code has a text, and every text is used", function () {
         .filter(name => !["cart.title", "cart.itemsLeft", "login.emailHint"].includes(name));
 
     expect([...new Set(usedNames)].filter(name => !names.includes(name))).toEqual([]);
-    expect(names.filter(name => !code.includes(`"${name}"`))).toEqual([]);
+    // t(`status.${status}`) uses every name that starts with "status."
+    const groups = [...code.matchAll(/`([\w]+\.)\$\{/g)].map(match => match[1]);
+    const isUsed = name => code.includes(`"${name}"`) || groups.some(group => name.startsWith(group));
+
+    expect(names.filter(name => !isUsed(name))).toEqual([]);
 });
 
 
@@ -66,7 +76,9 @@ for (const [language, locale] of [["ar", "ar-JO"], ["en", "en-US"]]) {
                 await expect(html(page)).toHaveAttribute("lang", language);
                 await expect(html(page)).toHaveAttribute("dir", language === "ar" ? "rtl" : "ltr");
 
-                expect(await findOtherWords(page, language, PRODUCT_DATA)).toEqual([]);
+                const productTitle = path.includes("product-details") ? ["title"] : [];
+
+                expect(await findOtherWords(page, language, [...PRODUCT_DATA, ...productTitle])).toEqual([]);
 
                 const extraWidth = await page.evaluate(function () {
                     return document.documentElement.scrollWidth - document.documentElement.clientWidth;
@@ -122,6 +134,69 @@ for (const locale of ["ar-JO", "en-US"]) {
         });
     });
 }
+
+
+/* ==================== A Customer in Arabic ==================== */
+
+test.describe("a customer with an Arabic browser", function () {
+
+    test.use({ locale: "ar-JO" });
+
+    test("finds only Arabic from the cart to the order", async function ({ page }) {
+
+        const expectOnlyArabic = async () => expect(await findOtherWords(page, "ar", PRODUCT_DATA)).toEqual([]);
+
+        await page.goto("/pages/register.html");
+        await registerAndLogIn(page);
+        await addToCart(page, "iphone-17-pro-max");
+        await expectOnlyArabic();
+
+        await page.locator("#coupon-code").fill("FAYNEX10");
+        await page.locator("#apply-coupon").click();
+        await expect(page.locator("#coupon-message")).toHaveText("تم تطبيق الكوبون! وفرت 10%.");
+
+        await page.goto("/pages/checkout.html");
+        await expectOnlyArabic();
+        await placeOrder(page);
+        await expectOnlyArabic();
+
+
+        /* The Order Is Saved in English */
+
+        await page.goto("/pages/profile.html#orders");
+        await page.getByRole("button", { name: "عرض التفاصيل" }).click();
+
+        const details = page.locator("#order-modal-body");
+
+        await expect(details).toContainText("الدفع عند الاستلام");
+        await expect(details).toContainText("Street 1، عمّان، الأردن");
+        // Only the name that the customer wrote
+        const names = ["Ahmad", "Test", "Ahmad Test"];
+        const otherWords = await findOtherWords(page, "ar", [...PRODUCT_DATA, "#order-modal-body p"]);
+
+        expect(otherWords.filter(text => !names.includes(text))).toEqual([]);
+
+        expect(await page.evaluate(() => window.getAllOrders()[0])).toMatchObject({
+            paymentMethod: "Cash on Delivery", status: "Pending", shippingAddress: { governorate: "Amman" }
+        });
+
+
+        /* Messages */
+
+        await page.locator(".order-modal-done").click();
+        await page.locator(".cancel-order-btn").click();
+        await page.locator(".confirm-cancel-btn").click();
+        await expect(page.locator(".faynex-notification")).toContainText("تم إلغاء الطلب رقم FYN-1.");
+
+        await page.goto("/pages/login.html");
+        await page.evaluate(() => window.logoutUser());
+        await page.reload();
+        await page.locator("#login-email").fill(customer.email);
+        await page.locator("#login-password").fill("wrong-password");
+        await page.locator("#login-form button[type=submit]").click();
+        await expect(page.locator(".faynex-notification")).toContainText("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+    });
+});
 
 
 /* ==================== The Button ==================== */

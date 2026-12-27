@@ -5,9 +5,10 @@
 ================================================== */
 
 import { config, isProduction } from "./config.js";
+import { LANGUAGES, t } from "./i18n.js";
 
 const API_URL = "https://api.brevo.com/v3/smtp/email";
-const SENDER_NAME = "FAYNEX";
+
 // Do not wait forever for an answer
 const TIMEOUT = 15 * 1000;
 
@@ -26,7 +27,10 @@ function escapeHtml(text) {
 // Email programs read only simple HTML, with the styles inside every element.
 // rows (optional): [{ name, value, isBold }], like the products of an order
 // button (optional): { text, link }
-function createHtml({ title, lines, rows = [], button }) {
+function createHtml({ language, title, lines, rows = [], button }) {
+
+    const { direction } = LANGUAGES[language];
+    const end = direction === "rtl" ? "left" : "right";
 
     const paragraphs = lines
         .map(line => `<p style="margin:0 0 16px;line-height:1.6">${escapeHtml(line)}</p>`)
@@ -36,7 +40,7 @@ function createHtml({ title, lines, rows = [], button }) {
         <table style="width:100%;border-collapse:collapse">
             ${rows.map(({ name, value, isBold }) => `<tr style="font-weight:${isBold ? "bold" : "normal"}">
                 <td style="padding:12px 0;border-top:1px solid #E2E8F0">${escapeHtml(name)}</td>
-                <td style="padding:12px 0;border-top:1px solid #E2E8F0;text-align:right;white-space:nowrap">${escapeHtml(value)}</td>
+                <td style="padding:12px 0;border-top:1px solid #E2E8F0;text-align:${end};white-space:nowrap">${escapeHtml(value)}</td>
             </tr>`).join("")}
         </table>` : "";
 
@@ -46,10 +50,10 @@ function createHtml({ title, lines, rows = [], button }) {
         </p>` : "";
 
     return `<!DOCTYPE html>
-<html lang="en">
-<body style="margin:0;padding:24px;background:#F1F5F9;font-family:Arial,sans-serif;color:#111827">
+<html lang="${language}" dir="${direction}">
+<body dir="${direction}" style="margin:0;padding:24px;background:#F1F5F9;font-family:Arial,sans-serif;color:#111827">
     <div style="max-width:560px;margin:0 auto;padding:32px;background:#FFFFFF;border-radius:16px">
-        <p style="margin:0 0 24px;font-size:22px;font-weight:bold;color:#0E7490">${SENDER_NAME}</p>
+        <p style="margin:0 0 24px;font-size:22px;font-weight:bold;color:#0E7490">${t(language, "emails.storeName")}</p>
         <h1 style="margin:0 0 16px;font-size:22px">${escapeHtml(title)}</h1>
         ${paragraphs}${table}${link}
     </div>
@@ -71,11 +75,13 @@ function createText({ title, lines, rows = [], button }) {
 
 async function sendWithBrevo({ to, name, subject, ...content }) {
 
+    const senderName = t(content.language, "emails.storeName");
+
     const response = await fetch(API_URL, {
         method: "POST",
         headers: { "api-key": config.BREVO_API_KEY, "Content-Type": "application/json" },
         body: JSON.stringify({
-            sender: { name: SENDER_NAME, email: config.EMAIL_FROM },
+            sender: { name: senderName, email: config.EMAIL_FROM },
             to: [{ email: to, name }],
             subject,
             htmlContent: createHtml(content),
@@ -90,7 +96,7 @@ async function sendWithBrevo({ to, name, subject, ...content }) {
     }
 }
 
-// email: { to, name, subject, title, lines, rows, button }
+// email: { language, to, name, subject, title, lines, rows, button }
 // A problem with the email never stops the work of the customer,
 // so it is only written in the server log, without the address.
 export async function sendEmail(email) {

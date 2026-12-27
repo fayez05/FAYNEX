@@ -1122,6 +1122,37 @@ document.addEventListener("DOMContentLoaded", applyStoreSettings);
 
 
 /* ==============================
+   NAMES OF THE SAVED DATA
+   Orders are saved in English, and every page
+   shows them in its own language
+============================== */
+
+function getStatusText(status) {
+    return t(`status.${status || "Pending"}`);
+}
+
+const PAYMENT_TEXTS = {
+    "Credit / Debit Card": "checkout.creditDebitCard",
+    "Cash on Delivery": "checkout.cashOnDelivery"
+};
+
+function getPaymentText(paymentMethod) {
+    return t(PAYMENT_TEXTS[paymentMethod] ?? "common.notAvailable");
+}
+
+// One line, or "" without an address
+function getAddressText({ streetAddress, apartment, governorate, zipCode, country }) {
+    return [
+        streetAddress,
+        apartment,
+        governorate && t(`governorate.${governorate}`),
+        zipCode,
+        country && t(`country.${country}`)
+    ].filter(Boolean).join(t("common.comma"));
+}
+
+
+/* ==============================
    9. CURRENCY (Jordanian Dinar)
    One place for price formatting in the whole store
 ============================== */

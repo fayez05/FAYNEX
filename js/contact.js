@@ -53,8 +53,8 @@ function showMessageSent() {
     }
 
     showNotification(
-        "Thank you! We received your message and will reply soon.",
-        "Message Sent"
+        t("contact.thankYou"),
+        t("contact.sentTitle")
     );
 }
 
@@ -89,8 +89,8 @@ if (contactForm) {
         if (!name || !subject || !message) {
 
             showNotification(
-                "Please fill in all fields.",
-                "Missing Information",
+                t("contact.fillAll"),
+            t("contact.missing"),
                 "error"
             );
 
@@ -102,7 +102,7 @@ if (contactForm) {
         /* Send Message to the Server */
 
         if (SERVER_DATA) {
-            runFormTask(contactForm, "Message Not Sent", async function () {
+            runFormTask(contactForm, t("contact.notSent"), async function () {
                 await sendToServer("POST", "messages", { name, email, subject, message });
                 showMessageSent();
             });

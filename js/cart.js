@@ -131,15 +131,12 @@ function renderCart() {
 
                         <i class="fa-solid fa-cart-shopping"></i>
 
-                        <h3>Your Cart Is Empty</h3>
+                        <h3>${t("cart.isEmpty")}</h3>
 
-                        <p>
-                            Looks like you haven't added anything
-                            to your cart yet.
-                        </p>
+                        <p>${t("cart.isEmptyHint")}</p>
 
                         <a href="shop.html" class="continue-btn">
-                            Continue Shopping
+                            ${t("common.continueShopping")}
                         </a>
 
                     </div>
@@ -201,7 +198,7 @@ function renderCart() {
                         class="quantity-btn"
                         data-index="${index}"
                         data-change="-1"
-                        aria-label="Decrease quantity"
+                        aria-label="${t("product.decreaseQuantity")}"
                         ${quantity <= 1 ? "disabled" : ""}
                     >
                         <i class="fa-solid fa-minus"></i>
@@ -215,7 +212,7 @@ function renderCart() {
                         min="1"
                         ${maxQuantity !== null ? `max="${maxQuantity}"` : ""}
                         step="1"
-                        aria-label="Product quantity"
+                        aria-label="${t("cart.productQuantity")}"
                     >
 
                     <button
@@ -223,7 +220,7 @@ function renderCart() {
                         class="quantity-btn"
                         data-index="${index}"
                         data-change="1"
-                        aria-label="Increase quantity"
+                        aria-label="${t("product.increaseQuantity")}"
                     >
                         <i class="fa-solid fa-plus"></i>
                     </button>
@@ -238,7 +235,7 @@ function renderCart() {
                     type="button"
                     class="remove-btn"
                     data-index="${index}"
-                    aria-label="Remove product"
+                    aria-label="${t("cart.removeProduct")}"
                 >
                     <i class="fa-solid fa-trash"></i>
                 </button>
@@ -251,12 +248,12 @@ function renderCart() {
         );
 
         productImage.src = getSavedImageSrc(product.image);
-        productImage.alt = product.name || "Product";
+        productImage.alt = product.name || t("product.aProduct");
 
 
         row.querySelector(
             ".cart-product-info h3"
-        ).textContent = product.name || "Product";
+        ).textContent = product.name || t("product.aProduct");
 
 
         const choice = row.querySelector(".product-choice");
@@ -312,7 +309,7 @@ function updateCartSummary(subtotal) {
 
         shippingElement.textContent =
             shipping === 0
-                ? "Free"
+                ? t("common.free")
                 : formatPrice(shipping);
 
     }
@@ -333,7 +330,7 @@ function updateCartSummary(subtotal) {
         discountRow.hidden = discount === 0;
 
         discountElement.textContent =
-            "-" + formatPrice(discount);
+            formatPrice(-discount);
 
     }
 
@@ -367,8 +364,8 @@ function setCartQuantity(index, newQuantity) {
         quantity = maxQuantity;
 
         showNotification(
-            `Only ${maxQuantity} available for ${cart[index].name}.`,
-            "Limited Stock",
+            t("cart.onlyAvailable", { stock: maxQuantity, name: cart[index].name }),
+            t("cart.limitedStock"),
             "error"
         );
 
@@ -480,7 +477,7 @@ if (cartItemsBody) {
         if (typeof showNotification === "function") {
 
             showNotification(
-                "Product removed from your cart."
+                t("cart.productRemoved")
             );
 
         }
@@ -501,7 +498,7 @@ function showCouponMessage(message, isCorrect) {
 
 function showAppliedCoupon() {
     couponInput.value = appliedCoupon.code;
-    showCouponMessage(`Coupon applied! You saved ${appliedCoupon.percent}%.`, true);
+    showCouponMessage(t("coupon.applied", { percent: appliedCoupon.percent }), true);
 }
 
 async function applyCoupon() {
@@ -509,7 +506,7 @@ async function applyCoupon() {
     const code = couponInput.value.trim().toUpperCase();
 
     if (!code) {
-        showCouponMessage("Please enter a coupon code.", false);
+        showCouponMessage(t("coupon.enterCode"), false);
         return;
     }
 
@@ -559,7 +556,7 @@ updateSavedCoupon().then(function (isChanged) {
     if (appliedCoupon) {
         showAppliedCoupon();
     } else {
-        showCouponMessage("Your coupon is not valid anymore.", false);
+        showCouponMessage(t("coupon.notValidAnymore"), false);
     }
 
     renderCart();

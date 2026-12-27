@@ -38,8 +38,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (urlParams.get("loggedout") === "true") {
 
         showNotification(
-            "You have been logged out.",
-            "Logged Out"
+            t("login.loggedOut"),
+        t("login.loggedOutTitle")
         );
 
         return;
@@ -49,8 +49,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (urlParams.get("deleted") === "true") {
 
         showNotification(
-            "Your account has been deleted.",
-            "Account Deleted"
+            t("login.accountDeleted"),
+        t("login.accountDeletedTitle")
         );
 
         return;
@@ -60,8 +60,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (urlParams.get("reset") === "true") {
 
         showNotification(
-            "Your password has been changed. Please log in.",
-            "Password Changed"
+            t("login.passwordChanged"),
+        t("account.passwordChangedTitle")
         );
 
         return;
@@ -72,8 +72,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (isCheckoutLogin) {
             showNotification(
-                "Please log in or create an account to complete your order.",
-                "Login Required",
+                t("login.toCompleteOrder"),
+        t("notice.loginRequired"),
                 "error"
             );
         }
@@ -95,8 +95,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     showNotification(
-        "Your account has been created. Please log in.",
-        "Account Created"
+        t("login.accountCreated"),
+        t("login.accountCreatedTitle")
     );
 
 });
@@ -137,7 +137,7 @@ if (loginForm) {
         /* Log In on the Server */
 
         if (SERVER_DATA) {
-            await runFormTask(loginForm, "Login Failed", async function () {
+            await runFormTask(loginForm, t("login.failed"), async function () {
                 try {
                     const { user } = await sendToServer("POST", "auth/login", {
                         email: loginEmail.value,
@@ -178,8 +178,8 @@ if (loginForm) {
         if (!user || user.passwordHash !== passwordHash) {
 
             showNotification(
-                "The email or password is incorrect.",
-                "Login Failed",
+                t("login.incorrect"),
+                t("login.failed"),
                 "error"
             );
 

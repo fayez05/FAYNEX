@@ -56,7 +56,7 @@ function formatProfileDate(date) {
         return "-";
     }
 
-    return parsedDate.toLocaleDateString("en-GB", {
+    return formatDate(parsedDate, {
         day: "2-digit",
         month: "short",
         year: "numeric"
@@ -133,7 +133,7 @@ function renderRecentOrders(user) {
 
         emptyCell.colSpan = 4;
         emptyCell.className = "empty-recent-orders";
-        emptyCell.textContent = "You haven't placed any orders yet.";
+        emptyCell.textContent = t("orders.emptyShort");
 
         emptyRow.appendChild(emptyCell);
         recentOrdersBody.appendChild(emptyRow);
@@ -151,9 +151,9 @@ function renderRecentOrders(user) {
         const status = getProfileStatus(order.status);
 
         const cells = [
-            { text: "#" + order.orderNumber },
+            { text: t("orders.number", { number: order.orderNumber }) },
             { text: formatProfileDate(order.orderDate) },
-            { text: status.charAt(0).toUpperCase() + status.slice(1), className: status },
+            { text: getStatusText(status.charAt(0).toUpperCase() + status.slice(1)), className: status },
             { text: formatProfilePrice(order.total) }
         ];
 
@@ -256,14 +256,14 @@ if (logoutLink) {
 
         event.preventDefault();
 
-        if (!await askToConfirm("Log Out", "Are you sure you want to log out?", "Log Out")) {
+        if (!await askToConfirm(t("account.logOut"), t("account.logOutQuestion"), t("account.logOut"))) {
             return;
         }
 
         try {
             await logoutUser();
         } catch (error) {
-            showNotification(error.message, "Not Logged Out", "error");
+            showNotification(error.message, t("account.notLoggedOut"), "error");
             return;
         }
 
@@ -333,7 +333,9 @@ profileTabs.forEach(function (tab, index) {
             return;
         }
 
-        const step = event.key === "ArrowRight" ? 1 : -1;
+        // In Arabic, the next tab is on the left
+        const nextKey = document.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
+        const step = event.key === nextKey ? 1 : -1;
         const nextTab = profileTabs[(index + step + profileTabs.length) % profileTabs.length];
 
         nextTab.focus();

@@ -6,6 +6,7 @@
 
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { config } from "./config.js";
+import { ApiError, handleErrors } from "./errors.js";
 
 const MINUTE = 60 * 1000;
 
@@ -14,9 +15,7 @@ function createLimit(options) {
         standardHeaders: true,
         legacyHeaders: false,
         handler(req, res) {
-            res.status(429).json({
-                error: { code: "TOO_MANY_REQUESTS", message: "Too many tries. Please wait a few minutes." }
-            });
+            handleErrors(new ApiError(429, "TOO_MANY_REQUESTS", "errors.tooManyTries"), req, res);
         },
         ...options
     });

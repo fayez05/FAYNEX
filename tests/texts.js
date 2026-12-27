@@ -19,6 +19,9 @@ export const texts = { en: readTexts("en"), ar: readTexts("ar") };
 
 /* ==================== Words of the Other Language ==================== */
 
+// Order numbers and emails are the same in every language
+const CODES = "FYN-\\d+|\\S+@\\S+";
+
 const OTHER_WORDS = { ar: /[A-Za-z]{2,}/, en: /[\u0600-\u06FF]/ };
 
 // These are the same in every language: emails, links, codes, and
@@ -33,9 +36,10 @@ export function findOtherWords(page, language, skip = []) {
     const { source } = OTHER_WORDS[language];
     const skipped = [...SAME_IN_ALL, ...skip].join();
 
-    return page.evaluate(function ({ source, skipped }) {
+    return page.evaluate(function ({ source, codes, skipped }) {
 
         const otherWord = new RegExp(source);
+        const code = new RegExp(codes, "g");
         const found = [];
 
         document.querySelectorAll("title, body, body *").forEach(function (element) {
@@ -52,10 +56,10 @@ export function findOtherWords(page, language, skip = []) {
                 .map(name => element.getAttribute(name) ?? "");
 
             [...ownText, ...attributes]
-                .filter(text => otherWord.test(text))
+                .filter(text => otherWord.test(text.replace(code, "")))
                 .forEach(text => found.push(text.trim()));
         });
 
         return [...new Set(found)];
-    }, { source, skipped });
+    }, { source, codes: CODES, skipped });
 }

@@ -14,7 +14,7 @@ const confirmNewPassword = document.getElementById("confirm-new-password");
 function checkNewPasswords() {
     const isSame = newPassword.value.trim() === confirmNewPassword.value.trim();
 
-    confirmNewPassword.setCustomValidity(isSame ? "" : "Passwords do not match.");
+    confirmNewPassword.setCustomValidity(isSame ? "" : t("register.passwordsDoNotMatch"));
 }
 
 newPassword.addEventListener("input", checkNewPasswords);
@@ -27,10 +27,10 @@ resetForm.addEventListener("submit", function (event) {
 
     event.preventDefault();
 
-    runFormTask(resetForm, "Password Not Changed", async function () {
+    runFormTask(resetForm, t("account.passwordNotChanged"), async function () {
 
         if (!SERVER_DATA) {
-            throw new Error("The demo cannot send emails. This works in the live store.");
+            throw new Error(t("notice.demoHasNoEmails"));
         }
 
         await sendToServer("POST", "auth/reset-password", {
