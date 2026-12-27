@@ -24,3 +24,25 @@ for (const pagePath of pages) {
         expect(extraWidth, "the page is wider than the screen").toBeLessThanOrEqual(0);
     });
 }
+
+
+/* ==================== Forgotten Password ==================== */
+
+test("the demo says that it cannot send emails", async function ({ page }) {
+
+    const message = page.getByText("The demo cannot send emails");
+
+    await page.goto("/pages/login.html");
+    await expect(page.getByText("Forgot password?")).toBeHidden();
+
+    await page.goto("/pages/forgot-password.html");
+    await page.locator("#forgot-email").fill("test@example.com");
+    await page.getByRole("button", { name: "Send the Link" }).click();
+    await expect(message).toBeVisible();
+
+    await page.goto("/pages/reset-password.html");
+    await page.locator("#new-password").fill("New-password-2");
+    await page.locator("#confirm-new-password").fill("New-password-2");
+    await page.getByRole("button", { name: "Save the Password" }).click();
+    await expect(message).toBeVisible();
+});

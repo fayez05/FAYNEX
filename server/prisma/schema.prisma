@@ -100,6 +100,16 @@ model User {
   orders       Order[]
   reviews      Review[]
   auditLogs    AuditLog[]
+  resetLink    PasswordReset?
+}
+
+// The last link that was sent to choose a new password
+model PasswordReset {
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String   @id
+  // The link has the token, the database has only its hash
+  tokenHash String   @unique
+  expiresAt DateTime
 }
 
 enum UserRole {

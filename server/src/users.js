@@ -22,7 +22,7 @@ export const phoneRule = z.string("Please enter your phone number.").trim()
     .regex(/^(07[789]\d{7}|\+9627[789]\d{7})$/, "Please enter a valid Jordanian phone number.");
 
 // Spaces around a password are usually a copy mistake
-const passwordRule = z.string("Please enter a password.").trim()
+export const passwordRule = z.string("Please enter a password.").trim()
     .min(8, "The password must have at least 8 characters.")
     .max(200, "The password is too long.");
 
@@ -99,6 +99,11 @@ export function updateUser(id, profile) {
     return saveUser(() => db.user.update({ where: { id }, data: profile }));
 }
 
+// Links that were sent before must not change the password anymore
+function deleteResetLink(userId) {
+    return db.passwordReset.deleteMany({ where: { userId } });
+}
+
 async function checkCurrentPassword(user, password) {
     if (!await isCorrectPassword(password, user.passwordHash)) {
         throw new ApiError(400, "WRONG_PASSWORD", "The current password is incorrect.");
@@ -108,6 +113,7 @@ async function checkCurrentPassword(user, password) {
 export async function changeEmail(user, { currentPassword, email }) {
 
     await checkCurrentPassword(user, currentPassword);
+    await deleteResetLink(user.id);
 
     return updateUser(user.id, { email });
 }
@@ -115,6 +121,7 @@ export async function changeEmail(user, { currentPassword, email }) {
 export async function changePassword(user, { currentPassword, newPassword }) {
 
     await checkCurrentPassword(user, currentPassword);
+    await deleteResetLink(user.id);
 
     await db.user.update({
         where: { id: user.id },

@@ -9,6 +9,10 @@ import { z } from "zod";
 // The password in .env.example and compose.yaml, for your computer only
 const EXAMPLE_PASSWORD = "admin-password";
 
+// Render sets its own address in RENDER_EXTERNAL_URL
+const WEBSITE_URL = process.env.WEBSITE_URL || process.env.RENDER_EXTERNAL_URL
+    || `http://localhost:${process.env.PORT || 3000}`;
+
 const configSchema = z.object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     PORT: z.coerce.number().int().positive().default(3000),
@@ -17,16 +21,23 @@ const configSchema = z.object({
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
     // Only needed until the first admin account is created
     ADMIN_EMAIL: z.string().trim().toLowerCase().pipe(z.email()).optional(),
-    ADMIN_PASSWORD: z.string().min(12).optional()
+    ADMIN_PASSWORD: z.string().min(12).optional(),
+    // The links inside the emails start with it
+    WEBSITE_URL: z.url({ protocol: /^https?$/ }).transform(url => url.replace(/\/+$/, "")),
+    // The store works without them, but it sends no emails
+    BREVO_API_KEY: z.string().trim().optional(),
+    EMAIL_FROM: z.string().trim().pipe(z.email()).optional()
 }).refine(function ({ ADMIN_EMAIL, ADMIN_PASSWORD }) {
     return Boolean(ADMIN_EMAIL) === Boolean(ADMIN_PASSWORD);
-}, "ADMIN_EMAIL and ADMIN_PASSWORD must be set together.").refine(function ({ NODE_ENV, ADMIN_PASSWORD }) {
+}, "ADMIN_EMAIL and ADMIN_PASSWORD must be set together.").refine(function ({ BREVO_API_KEY, EMAIL_FROM }) {
+    return Boolean(BREVO_API_KEY) === Boolean(EMAIL_FROM);
+}, "BREVO_API_KEY and EMAIL_FROM must be set together.").refine(function ({ NODE_ENV, ADMIN_PASSWORD }) {
     return NODE_ENV !== "production" || ADMIN_PASSWORD !== EXAMPLE_PASSWORD;
 }, "Choose your own ADMIN_PASSWORD for the live site.");
 
 // An empty value is the same as a missing one
 const variables = Object.fromEntries(
-    Object.entries(process.env).filter(([, value]) => value !== "")
+    Object.entries({ ...process.env, WEBSITE_URL }).filter(([, value]) => value !== "")
 );
 
 const result = configSchema.safeParse(variables);

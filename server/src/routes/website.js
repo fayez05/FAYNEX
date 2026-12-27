@@ -68,12 +68,15 @@ websiteRouter.get("/js/server-data.js", async function (req, res) {
 /* ==================== Files ==================== */
 
 // The store is for customers. An admin who opens it goes to the dashboard.
-// The product page stays open, because the dashboard links to it.
+// The product page stays open, because the dashboard links to it,
+// and the admin can also open the link of a new password.
+const PAGES_FOR_EVERYONE = ["product-details.html", "reset-password.html"];
+
 websiteRouter.get(["/", "/index.html", "/pages/:file"], async function (req, res, next) {
 
     await loadUser(req);
 
-    if (req.user?.role === "Admin" && req.params.file !== "product-details.html") {
+    if (req.user?.role === "Admin" && !PAGES_FOR_EVERYONE.includes(req.params.file)) {
         res.redirect("/dashboard/dashboard.html");
         return;
     }
