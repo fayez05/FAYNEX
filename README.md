@@ -70,6 +70,10 @@ All pages work on desktop, tablet, and mobile.
 | --- | --- |
 | ![Orders in the profile page](docs/screenshots/orders.jpg) | ![Admin dashboard](docs/screenshots/dashboard.jpg) |
 
+| Arabic | Assistant |
+| --- | --- |
+| ![The shop in Arabic](docs/screenshots/arabic.jpg) | ![Suggestions of the assistant](docs/screenshots/assistant.jpg) |
+
 ## Built with
 
 - HTML5 and CSS3, with CSS variables for the brand colors
@@ -77,9 +81,9 @@ All pages work on desktop, tablet, and mobile.
 - Custom elements for the shared navbar and footer
 - scrypt to hash passwords on the server, and the Web Crypto API in the demo
 - Node.js, Express, PostgreSQL, Prisma, and Zod for the back end
-- Brevo to send the emails
+- Brevo to send the emails, and Gemini for the assistant and the translate button
 - Font Awesome for icons
-- GitHub Pages for hosting
+- GitHub Pages for the demo, and Render with Neon for the live store
 
 ## Try it
 
@@ -164,6 +168,7 @@ These routes are for the admin only:
 | `PUT /api/admin/orders/:number/status` | Changes the order status, and the stock with it |
 | `POST /api/admin/messages/read` | Marks messages as read |
 | `PUT /api/admin/settings` | Changes the store settings |
+| `GET /api/admin/my-address` | The IP address that the server sees, to check `TRUST_PROXY` |
 | `GET /api/admin/audit-log` | Who changed what, and when |
 
 Every error has the same shape: `{ "error": { "code": "NOT_FOUND", "message": "..." } }`
@@ -226,6 +231,7 @@ FAYNEX/
 │   ├── account.js     Account forms for customers and the admin
 │   ├── default-products.js  The first products, in both languages
 │   ├── products.js    Products, reviews, and stock
+│   ├── assistant.js   Ready questions and the AI chat
 │   ├── components.js  Navbar and footer
 │   └── admin.js       Shared dashboard code
 ├── images/            Product and site images
@@ -237,7 +243,9 @@ FAYNEX/
 └── docs/              Screenshots
 ```
 
+## Next step
 
+- A points system for customers
 
 ## Author
 
