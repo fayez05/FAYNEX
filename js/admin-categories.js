@@ -180,6 +180,7 @@ function openCategoryForm(category) {
 
     const modal = openAdminModal(t(category ? "adminCategories.edit" : "adminCategories.addCategory"), `
         <form class="modal-form" id="category-form" novalidate>
+            <div class="translate-buttons" hidden></div>
 
             ${createCategoryField("category-name",
                 { en: "adminCategories.nameEnglish", ar: "adminCategories.nameArabic" },
@@ -219,6 +220,12 @@ function openCategoryForm(category) {
         modal.querySelector("#category-description-ar").value = arabic.description || "";
         modal.querySelector("#category-icon").value = category.icon;
     }
+
+    initializeTranslateButtons(modal.querySelector(".translate-buttons"), function (from) {
+        return ["category-name", "category-description"].map(id => getTranslateField({
+            en: modal.querySelector(`#${id}-en`), ar: modal.querySelector(`#${id}-ar`)
+        }, from));
+    });
 
     modal.querySelector("form").addEventListener("submit", event => submitCategoryForm(event, category));
     modal.querySelector("#category-name-en").focus();

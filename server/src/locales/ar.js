@@ -97,6 +97,13 @@ export default {
     "errors.outOfStock": "نفد {{name}} من المخزون.",
     "errors.onlyLeft": "بقي {{stock}} فقط من {{name}} في المخزون.",
     "errors.notAvailable": "لم يعد {{name}} متوفرًا. يرجى إزالته من سلتك.",
+    "errors.assistantUnavailable": "لا يستطيع المساعد الإجابة الآن. يرجى تجربة الأسئلة الجاهزة.",
+    "errors.assistantBusy": "لدى المساعد أسئلة كثيرة الآن. يرجى تجربة الأسئلة الجاهزة أو العودة لاحقًا.",
+    "errors.assistantNoAnswer": "لا يستطيع المساعد الإجابة عن هذه الرسالة. يرجى كتابتها بطريقة أخرى.",
+    "errors.assistantNotAllowed": "المساعد غير متاح في بلدك.",
+    "errors.assistantConfirm": "يرجى تأكيد أن عمرك 18 سنة أو أكثر أولًا.",
+    "errors.assistantLimit": "استخدمت كل رسائلك لهذا اليوم. الأسئلة الجاهزة ما زالت تعمل.",
+    "errors.assistantLongMessage": "يرجى كتابة رسالة أقصر.",
 
 
     /* ==================== Emails ==================== */

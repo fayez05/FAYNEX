@@ -87,13 +87,9 @@ function toApiError(error) {
     return new ApiError(500, "SERVER_ERROR", "errors.serverError");
 }
 
-// Express knows it is an error handler from its four parameters
-export function handleErrors(error, req, res, next) {
+// { status, answer }, in the language of the request
+export function createErrorAnswer(error, req) {
 
-    if (res.headersSent) {
-        next(error);
-        return;
-    }
 
     const { status, code, message: name, values, issues } = toApiError(error);
     const language = getRequestLanguage(req);
@@ -111,7 +107,21 @@ export function handleErrors(error, req, res, next) {
         }
     });
 
-    res.status(status).json({
-        error: { code, message: translate(name, values), fields: issues.length > 0 ? fields : undefined }
-    });
+    return {
+        status,
+        answer: { error: { code, message: translate(name, values), fields: issues.length > 0 ? fields : undefined } }
+    };
+}
+
+// Express knows it is an error handler from its four parameters
+export function handleErrors(error, req, res, next) {
+
+    if (res.headersSent) {
+        next(error);
+        return;
+    }
+
+    const { status, answer } = createErrorAnswer(error, req);
+
+    res.status(status).json(answer);
 }

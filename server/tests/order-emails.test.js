@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { createAdmin, createCustomer, customer } from "./customers.js";
-import { emailService, sentEmails, waitForEmails } from "./email-service.js";
+import { emailService, sentEmails, waitForEmails } from "./outside-services.js";
 import { resetDatabase } from "./reset-database.js";
 
 beforeEach(resetDatabase);

@@ -33,6 +33,7 @@ The store works in two ways:
 - Checkout with card validation or cash on delivery
 - Order details, and cancelling an order while it is pending
 - Emails after an order and for every new status
+- An assistant that suggests products for a need and a budget, with ready questions or an AI chat (Gemini)
 - Contact form and newsletter
 - Arabic and English on every page, with the direction of the language. A button changes the language, and every account has a main language for the store and its emails
 
@@ -41,6 +42,7 @@ The store works in two ways:
 - Sales, orders, and customers at a glance
 - Add, edit, and delete products, with image upload. The name, description, and features are written in Arabic and English, and the usual colors, options, and units are translated alone
 - Add, edit, and delete categories, with their picture and icon
+- A button that translates the product and category forms with Gemini, to review before saving
 - Offers on chosen products, which end with one click and return the original prices
 - Coupons with a code, a percent, and how many times each customer can use them
 - Colors with their own pictures, and options such as the memory or the size, with a price, cost, and stock for every combination
@@ -137,6 +139,8 @@ To open the dashboard on your computer, log in with `admin@example.com` and the 
 | `POST /api/orders/:number/cancel` | Cancels a pending order |
 | `GET /api/reviews` | All reviews |
 | `PUT` or `DELETE /api/products/:id/review` | The customer's own review |
+| `POST /api/assistant/confirm` | Saves that the customer is 18 or older, before the chat |
+| `POST /api/assistant` | The answer of the assistant, sent while it is written |
 | `POST /api/messages` | A message from the Contact page |
 | `POST /api/subscribers` | A newsletter email |
 
@@ -153,6 +157,7 @@ These routes are for the admin only:
 | `POST /api/admin/categories` | Adds a category |
 | `PUT /api/admin/categories/:id` | Edits a category |
 | `DELETE /api/admin/categories/:id` | Deletes a category that has no products |
+| `POST /api/admin/translate` | Translates the texts of a form between Arabic and English |
 | `POST /api/admin/images` | Uploads an image of a product or category |
 | `PUT /api/admin/orders/:number/status` | Changes the order status, and the stock with it |
 | `POST /api/admin/messages/read` | Marks messages as read |
@@ -192,9 +197,12 @@ GitHub Pages can only host the demo. The store with the server is ready for [Ren
 | `ADMIN_PASSWORD` | A strong password of 12 characters or more |
 | `BREVO_API_KEY` | A key from [Brevo](https://www.brevo.com), to send the emails |
 | `EMAIL_FROM` | The sender that is verified in Brevo |
+| `GEMINI_API_KEY` | A free key from [Google AI Studio](https://aistudio.google.com), for the assistant |
 
 4. The first start creates the tables, products, and admin account. After that, delete `ADMIN_EMAIL` and `ADMIN_PASSWORD` from Render.
 5. Log in as the admin and open `/api/admin/my-address`. If it is not your own IP address, change `TRUST_PROXY`.
+
+The assistant uses the free plan of Gemini. Its terms ask for users who are 18 or older, and do not allow it for visitors from the European Economic Area, the United Kingdom, or Switzerland, so the store hides the chat for them. Google may read the messages, so the name, email, and orders of the customer are never sent. Without the key, the store works with the ready questions only.
 
 Render updates the store after every merge into `main`, when the checks pass. On the free plan, the server sleeps after 15 minutes without visitors, so the next visit takes longer.
 

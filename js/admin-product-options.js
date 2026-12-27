@@ -138,6 +138,15 @@ function fillWords(row, className, englishWords, translatedWords = {}) {
     });
 });
 
+// For the translate buttons: the new words that are written in this language
+function getNewWordFields(language) {
+    return [...document.querySelectorAll(".word-field .other-language:not([hidden])")].map(function (target) {
+        const newWords = splitWords(target.previousElementSibling).filter(text => !findKnownWord(text));
+
+        return { text: newWords.join(", "), target };
+    }).filter(({ text }) => getWordLanguage(text) === language);
+}
+
 function getAllFormWords() {
     return [
         ...getFormColors().map(color => color.word),

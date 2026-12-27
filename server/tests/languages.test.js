@@ -4,7 +4,7 @@ import { beforeEach, expect, test } from "vitest";
 import { app } from "../src/app.js";
 import { LANGUAGES, t } from "../src/i18n.js";
 import { createAdmin, createCustomer, customer } from "./customers.js";
-import { waitForEmails } from "./email-service.js";
+import { waitForEmails } from "./outside-services.js";
 import { resetDatabase } from "./reset-database.js";
 
 beforeEach(resetDatabase);

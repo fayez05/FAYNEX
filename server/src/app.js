@@ -12,6 +12,7 @@ import { ApiError, checkAddress, checkJsonValue, handleErrors } from "./errors.j
 import { clearAfterChange } from "./public-data.js";
 import { accountRouter } from "./routes/account.js";
 import { adminRouter } from "./routes/admin.js";
+import { assistantRouter } from "./routes/assistant.js";
 import { cartRouter } from "./routes/cart.js";
 import { contactRouter } from "./routes/contact.js";
 import { ordersRouter } from "./routes/orders.js";
@@ -56,6 +57,7 @@ app.use("/api", accountRouter);
 app.use("/api", cartRouter);
 app.use("/api", ordersRouter);
 app.use("/api", contactRouter);
+app.use("/api", assistantRouter);
 app.use("/api/admin", adminRouter);
 
 app.use("/api", function () {
