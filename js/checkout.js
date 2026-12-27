@@ -83,7 +83,7 @@ function renderCheckout() {
 
         const productName = document.createElement("span");
 
-        productName.textContent = product.name || t("product.aProduct");
+        productName.textContent = getItemName(product);
 
 
         const productQuantity = document.createElement("small");

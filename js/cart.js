@@ -248,12 +248,12 @@ function renderCart() {
         );
 
         productImage.src = getSavedImageSrc(product.image);
-        productImage.alt = product.name || t("product.aProduct");
+        productImage.alt = getItemName(product);
 
 
         row.querySelector(
             ".cart-product-info h3"
-        ).textContent = product.name || t("product.aProduct");
+        ).textContent = getItemName(product);
 
 
         const choice = row.querySelector(".product-choice");
@@ -364,7 +364,7 @@ function setCartQuantity(index, newQuantity) {
         quantity = maxQuantity;
 
         showNotification(
-            t("cart.onlyAvailable", { stock: maxQuantity, name: cart[index].name }),
+            t("cart.onlyAvailable", { stock: maxQuantity, name: getItemName(cart[index]) }),
             t("cart.limitedStock"),
             "error"
         );

@@ -107,6 +107,17 @@
 
 }
 
+/* The same field in both languages, always next to each other */
+.language-pair{
+
+    display:grid;
+
+    grid-template-columns:repeat(2,minmax(0,1fr));
+
+    gap:25px;
+
+}
+
 .button-group{
 
     grid-column:1 / -1;
@@ -245,17 +256,36 @@
 
 }
 
-.choice-row input[type="text"]{
+/* A field, and under it the other language of a new word */
+.word-field{
+
+    display:flex;
+
+    flex-direction:column;
 
     flex:1;
+
+    gap:8px;
 
     min-width:0;
 
 }
 
-.choice-row input.option-values,
+.word-field input{
 
-.choice-row input.specification-value{
+    width:100%;
+
+}
+
+.word-field .other-language{
+
+    background:#FFFBEB;
+
+}
+
+.option-values-field,
+
+.specification-value-field{
 
     flex:2;
 
@@ -463,7 +493,9 @@
 
     }
 
-    .product-form{
+    .product-form,
+
+    .language-pair{
 
         grid-template-columns:minmax(0,1fr);
 
@@ -498,15 +530,15 @@
     }
 
     /* The second field goes to its own line */
-    .choice-row input[type="text"]{
+    .word-field{
 
         flex:1 1 60%;
 
     }
 
-    .choice-row input.option-values,
+    .option-values-field,
 
-    .choice-row input.specification-value,
+    .specification-value-field,
 
     .color-picture{
 

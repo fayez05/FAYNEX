@@ -155,9 +155,15 @@
 
             <div class="input-group">
 
-                <label for="product-name" data-i18n="adminAddProduct.productName"></label>
+                <label for="product-name" data-i18n="adminAddProduct.nameEnglish"></label>
+                <input type="text" id="product-name" name="name" lang="en" dir="ltr" maxlength="200" data-i18n-placeholder="adminAddProduct.enterProductName" required>
 
-                <input type="text" id="product-name" name="name" data-i18n-placeholder="adminAddProduct.enterProductName" required>
+            </div>
+
+            <div class="input-group">
+
+                <label for="product-name-ar" data-i18n="adminAddProduct.nameArabic"></label>
+                <input type="text" id="product-name-ar" name="nameArabic" lang="ar" dir="rtl" maxlength="200" data-i18n-placeholder="adminAddProduct.enterProductName" required>
 
             </div>
 
@@ -235,11 +241,43 @@
 
             </div>
 
-            <div class="input-group full-width">
+            <div class="language-pair full-width">
 
-                <label for="product-description" data-i18n="adminAddProduct.description"></label>
+                <div class="input-group">
 
-                <textarea id="product-description" name="description" rows="6" data-i18n-placeholder="adminAddProduct.writeProductDescription" required></textarea>
+                    <label for="product-description" data-i18n="adminAddProduct.descriptionEnglish"></label>
+
+                    <textarea id="product-description" name="description" rows="6" lang="en" dir="ltr" maxlength="5000" data-i18n-placeholder="adminAddProduct.writeProductDescription" required></textarea>
+
+                </div>
+
+                <div class="input-group">
+
+                    <label for="product-description-ar" data-i18n="adminAddProduct.descriptionArabic"></label>
+
+                    <textarea id="product-description-ar" name="descriptionArabic" rows="6" lang="ar" dir="rtl" maxlength="5000" data-i18n-placeholder="adminAddProduct.writeProductDescription" required></textarea>
+
+                </div>
+
+            </div>
+
+            <div class="language-pair full-width">
+
+                <div class="input-group">
+
+                    <label for="product-features" data-i18n="adminAddProduct.featuresEnglish"></label>
+
+                    <textarea id="product-features" name="features" rows="5" lang="en" dir="ltr" data-i18n-placeholder="adminAddProduct.featuresHint"></textarea>
+
+                </div>
+
+                <div class="input-group">
+
+                    <label for="product-features-ar" data-i18n="adminAddProduct.featuresArabic"></label>
+
+                    <textarea id="product-features-ar" name="featuresArabic" rows="5" lang="ar" dir="rtl" data-i18n-placeholder="adminAddProduct.featuresHint"></textarea>
+
+                </div>
 
             </div>
 
@@ -267,18 +305,8 @@
 
                 <div id="color-rows"></div>
 
-                <datalist id="color-names">
-                    <option value="Black"></option>
-                    <option value="White"></option>
-                    <option value="Silver"></option>
-                    <option value="Gray"></option>
-                    <option value="Gold"></option>
-                    <option value="Blue"></option>
-                    <option value="Green"></option>
-                    <option value="Red"></option>
-                    <option value="Pink"></option>
-                    <option value="Purple"></option>
-                </datalist>
+                <!-- Filled by admin-product-options.js -->
+                <datalist id="color-names"></datalist>
 
                 <button type="button" class="add-row-btn" id="add-color-btn">
                     <i class="fa-solid fa-plus"></i>

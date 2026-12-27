@@ -29,9 +29,7 @@ const selectedProducts = new Set();
 
 function getFilteredOffers() {
 
-    const searchValue = offersSearch.value.trim().toLowerCase();
-
-    return getStoreProducts().filter(product => product.name.toLowerCase().includes(searchValue));
+    return getStoreProducts().filter(product => hasNameLike(product, offersSearch.value));
 }
 
 function renderOffersTable() {
@@ -53,7 +51,7 @@ function renderOffersTable() {
     offersBody.innerHTML = products.map(function (product) {
 
         const id = escapeAdminHTML(product.id);
-        const name = escapeAdminHTML(product.name);
+        const name = escapeAdminHTML(getItemName(product));
 
         return `
             <tr>

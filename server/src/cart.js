@@ -47,6 +47,7 @@ export async function getCart(userId) {
         return {
             id: product.id,
             name: product.name,
+            translations: product.translations,
             price: Number((findVariant(product, { color, option }) ?? product).price),
             image: getItemImage(product, color),
             quantity,
@@ -60,7 +61,7 @@ export async function getWishlist(userId) {
 
     const items = await db.wishlistItem.findMany({
         where: { userId },
-        select: { product: { select: { id: true, name: true } } },
+        select: { product: { select: { id: true, name: true, translations: true } } },
         orderBy: { createdAt: "asc" }
     });
 

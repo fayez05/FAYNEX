@@ -2,7 +2,7 @@ import express, { Router } from "express";
 import { z } from "zod";
 import { addProduct, deleteProduct, editProduct, offerSchema, productSchema, saveOffer } from "../admin-products.js";
 import { getAuditLog, saveToAuditLog } from "../audit-log.js";
-import { addCategory, categorySchema, deleteCategory } from "../categories.js";
+import { addCategory, categorySchema, deleteCategory, editCategory } from "../categories.js";
 import { markMessagesAsRead, readMessagesSchema } from "../contact.js";
 import { addCoupon, couponEditSchema, couponSchema, deleteCoupon, editCoupon } from "../coupons.js";
 import { getDashboardData } from "../dashboard.js";
@@ -86,6 +86,12 @@ adminRouter.post("/categories", async function (req, res) {
     const category = await addCategory(req.user.id, validate(categorySchema, req.body));
 
     res.status(201).json({ category });
+});
+
+adminRouter.put("/categories/:id", async function (req, res) {
+    const category = await editCategory(req.user.id, req.params.id, validate(categorySchema, req.body));
+
+    res.json({ category });
 });
 
 adminRouter.delete("/categories/:id", async function (req, res) {

@@ -39,7 +39,7 @@ test("a new order sends its products and total to the account", async function (
 
     expect(email.to).toEqual([{ email: customer.email, name: "Ahmad" }]);
     expect(email.subject).toBe("We received your order FYN-1");
-    expect(email.textContent).toContain("2 × iPhone 17 Pro Max (Blue, 256GB): 2,549.68 JOD");
+    expect(email.textContent).toContain("2 × iPhone 17 Pro Max (Blue / 256GB): 2,549.68 JOD");
     expect(email.textContent).toContain("Discount: -254.97 JOD");
     expect(email.textContent).toContain("Total, with tax: 2,294.71 JOD");
     expect(email.htmlContent).toContain("2,294.71 JOD");

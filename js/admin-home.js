@@ -135,9 +135,9 @@ function renderTopProducts() {
         // Fix the image path if the product was added from Home (main.js)
         return `
             <div class="product-item">
-                <img src="${escapeAdminHTML(getSavedImageSrc(product.image))}" alt="${escapeAdminHTML(product.name)}">
+                <img src="${escapeAdminHTML(getSavedImageSrc(product.image))}" alt="${escapeAdminHTML(getItemName(product))}">
                 <div class="product-info">
-                    <h4>${escapeAdminHTML(product.name)}</h4>
+                    <h4>${escapeAdminHTML(getItemName(product))}</h4>
                     <span>${t("adminReports.salesCount", { count: product.quantity })}</span>
                 </div>
                 <strong>${formatAdminPrice(product.revenue)}</strong>
@@ -210,12 +210,12 @@ function createLowStockHTML() {
     const items = lowStockItems.map(function ({ product, variant }) {
 
         const link = "add-product.html?id=" + encodeURIComponent(product.id);
-        const choice = variant === product ? "" : getVariantText(variant);
+        const choice = variant === product ? "" : getVariantText(variant, product);
 
         return `
             <li>
                 <span>
-                    <a href="${escapeAdminHTML(link)}">${escapeAdminHTML(product.name)}</a>
+                    <a href="${escapeAdminHTML(link)}">${escapeAdminHTML(getItemName(product))}</a>
                     ${choice ? `<small>(${escapeAdminHTML(choice)})</small>` : ""}
                 </span>
                 <strong>${variant.stock > 0 ? t("admin.itemsLeft", { number: variant.stock }) : t("admin.outOfStock")}</strong>

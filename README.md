@@ -21,7 +21,7 @@ The store works in two ways:
 
 ### Store
 
-- Search, sorting, pagination, and filters by category, price, options, and specifications
+- Search in Arabic and English, sorting, pagination, and filters by category, price, options, and specifications
 - Product pages with colors and options, where every combination has its own price and stock, a table of specifications, and related products
 - Stars and reviews from customers who bought the product
 - Every price includes the 16% tax, and the order shows how much of it is tax
@@ -39,8 +39,8 @@ The store works in two ways:
 ### Dashboard
 
 - Sales, orders, and customers at a glance
-- Add, edit, and delete products, with image upload
-- Add and delete categories, with their picture and icon
+- Add, edit, and delete products, with image upload. The name, description, and features are written in Arabic and English, and the usual colors, options, and units are translated alone
+- Add, edit, and delete categories, with their picture and icon
 - Offers on chosen products, which end with one click and return the original prices
 - Coupons with a code, a percent, and how many times each customer can use them
 - Colors with their own pictures, and options such as the memory or the size, with a price, cost, and stock for every combination
@@ -151,6 +151,7 @@ These routes are for the admin only:
 | `POST /api/admin/coupons` | Adds a coupon |
 | `PUT /api/admin/coupons/:code`, `DELETE /api/admin/coupons/:code` | Stops, starts, limits, or deletes a coupon |
 | `POST /api/admin/categories` | Adds a category |
+| `PUT /api/admin/categories/:id` | Edits a category |
 | `DELETE /api/admin/categories/:id` | Deletes a category that has no products |
 | `POST /api/admin/images` | Uploads an image of a product or category |
 | `PUT /api/admin/orders/:number/status` | Changes the order status, and the stock with it |
@@ -225,9 +226,7 @@ FAYNEX/
 └── docs/              Screenshots
 ```
 
-## Next steps
 
-- Arabic and English
 
 ## Author
 

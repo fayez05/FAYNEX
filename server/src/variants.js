@@ -22,12 +22,39 @@ export function findVariant(product, { color, option }) {
     return product.variants.find(variant => variant.color === color && variant.option === option);
 }
 
+// The same rules as in js/products.js: what has no translation stays in English
+
+export function getItemName({ name, translations }, language) {
+    return translations[language]?.name || name;
+}
+
+// ["Black", "16GB", "512GB"]
+const getChoiceWords = ({ color, option }) => [color, ...option.split(OPTION_SEPARATOR)].filter(Boolean);
+
+// "Black / 256GB", or "" for a product without variants
+export function getChoiceText({ translations }, choice, language) {
+    return getChoiceWords(choice)
+        .map(word => translations[language]?.words?.[word] ?? word)
+        .join(OPTION_SEPARATOR);
+}
+
 // "iPhone 17 Pro Max (Black / 256GB)"
-export function getVariantName(product, { color, option }) {
+export function getVariantName(product, choice, language) {
+    const name = getItemName(product, language);
+    const text = getChoiceText(product, choice, language);
 
-    const choice = [color, option].filter(Boolean).join(OPTION_SEPARATOR);
+    return text ? `${name} (${text})` : name;
+}
 
-    return choice ? `${product.name} (${choice})` : product.name;
+// For the copy in the order: the name, and only the words of what the customer chose
+export function getChoiceTranslations({ translations }, choice) {
+    return Object.fromEntries(Object.entries(translations).map(function ([language, { name, words = {} }]) {
+        const chosenWords = getChoiceWords(choice)
+            .filter(word => Object.hasOwn(words, word))
+            .map(word => [word, words[word]]);
+
+        return [language, { name, words: Object.fromEntries(chosenWords) }];
+    }));
 }
 
 export function getItemImage(product, color) {

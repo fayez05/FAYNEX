@@ -5,12 +5,12 @@
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { imageRule } from "./admin-products.js";
-import { saveToAuditLog } from "./audit-log.js";
+import { getChanges, saveToAuditLog } from "./audit-log.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
 import { createId } from "./ids.js";
 
-const cardFields = { id: true, name: true, icon: true, image: true, description: true };
+const cardFields = { id: true, name: true, icon: true, image: true, description: true, translations: true };
 
 export const categorySchema = z.object({
     name: z.string("errors.categoryNameRequired").trim()
@@ -18,8 +18,16 @@ export const categorySchema = z.object({
     description: z.string().trim().max(200, "errors.descriptionTooLong").default(""),
     // A name of a Font Awesome icon
     icon: z.string("errors.iconRequired").regex(/^fa-[a-z0-9-]{1,40}$/, "errors.iconRequired"),
-    image: imageRule
-});
+    image: imageRule,
+    translations: z.object({
+        ar: z.object({
+            name: z.string("errors.arabicRequired").trim()
+                .min(1, "errors.arabicRequired").max(50, "errors.categoryNameTooLong"),
+            description: z.string().trim().max(200, "errors.descriptionTooLong").default("")
+        }, "errors.arabicRequired")
+    }, "errors.arabicRequired")
+// The description is optional, but not in one language only
+}).refine(({ description, translations }) => !description === !translations.ar.description, "errors.arabicRequired");
 
 
 /* ==================== Read ==================== */
@@ -29,9 +37,19 @@ export function getCategories() {
 }
 
 
-/* ==================== Add and Delete ==================== */
+/* ==================== Add, Edit, and Delete ==================== */
 
 const usedName = () => new ApiError(409, "CATEGORY_USED", "errors.usedCategory");
+const notFound = () => new ApiError(404, "NOT_FOUND", "errors.categoryNotFound");
+
+// Nobody can tell two categories with the same name apart, in any language
+function isUsed(category, form) {
+    const getNames = ({ name, translations }) => [name, translations.ar?.name ?? ""].map(text => text.toLowerCase());
+    const [name, arabicName] = getNames(form);
+    const [usedName, usedArabicName] = getNames(category);
+
+    return name === usedName || arabicName === usedArabicName;
+}
 
 export async function addCategory(adminId, form) {
     try {
@@ -39,7 +57,7 @@ export async function addCategory(adminId, form) {
 
             const categories = await transaction.category.findMany();
 
-            if (categories.some(({ name }) => name.toLowerCase() === form.name.toLowerCase())) {
+            if (categories.some(category => isUsed(category, form))) {
                 throw usedName();
             }
 
@@ -61,6 +79,26 @@ export async function addCategory(adminId, form) {
     }
 }
 
+export function editCategory(adminId, id, form) {
+    return db.$transaction(async function (transaction) {
+
+        const categories = await transaction.category.findMany({ select: cardFields });
+        const oldCategory = categories.find(category => category.id === id);
+
+        if (!oldCategory) {
+            throw notFound();
+        }
+
+        if (categories.some(category => category !== oldCategory && isUsed(category, form))) {
+            throw usedName();
+        }
+
+        await saveToAuditLog(transaction, adminId, "category.edit", id, getChanges(oldCategory, form));
+
+        return transaction.category.update({ where: { id }, data: form, select: cardFields });
+    });
+}
+
 export async function deleteCategory(adminId, id) {
     try {
         await db.$transaction(async function (transaction) {
@@ -74,7 +112,7 @@ export async function deleteCategory(adminId, id) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
 
             if (error.code === "P2025") {
-                throw new ApiError(404, "NOT_FOUND", "errors.categoryNotFound");
+                throw notFound();
             }
 
             // The database never leaves a product without a category

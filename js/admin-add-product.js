@@ -11,6 +11,7 @@
 const productForm = document.getElementById("product-form");
 
 const productNameInput = document.getElementById("product-name");
+const productNameArabicInput = document.getElementById("product-name-ar");
 const productCategoryInput = document.getElementById("product-category");
 const productBrandInput = document.getElementById("product-brand");
 const productPriceInput = document.getElementById("product-price");
@@ -20,6 +21,9 @@ const productStockInput = document.getElementById("product-stock");
 const productSkuInput = document.getElementById("product-sku");
 const productStatusInput = document.getElementById("product-status");
 const productDescriptionInput = document.getElementById("product-description");
+const productDescriptionArabicInput = document.getElementById("product-description-ar");
+const productFeaturesInput = document.getElementById("product-features");
+const productFeaturesArabicInput = document.getElementById("product-features-ar");
 const productImageInput = document.getElementById("product-image");
 const productImagePreview = document.getElementById("product-image-preview");
 const productCancelButton = document.getElementById("product-cancel-btn");
@@ -44,12 +48,15 @@ let selectedImageData = null;
 
 function fillProductForm(product) {
 
+    const arabic = product.translations?.ar ?? {};
+
     document.getElementById("product-form-title").textContent = t("adminAddProduct.edit");
     document.getElementById("product-form-subtitle").textContent =
-        t("adminAddProduct.update", { name: product.name });
+        t("adminAddProduct.update", { name: getItemName(product) });
     document.title = t("adminAddProduct.editPageTitle");
 
     productNameInput.value = product.name;
+    productNameArabicInput.value = arabic.name || "";
     productCategoryInput.value = product.category;
     productBrandInput.value = product.brand || "";
     productPriceInput.value = product.originalPrice || product.price;
@@ -59,6 +66,9 @@ function fillProductForm(product) {
     productSkuInput.value = product.sku || "";
     productStatusInput.value = product.status === "Hidden" ? "Hidden" : "Active";
     productDescriptionInput.value = product.description || "";
+    productDescriptionArabicInput.value = arabic.description || "";
+    productFeaturesInput.value = product.features.join("\n");
+    productFeaturesArabicInput.value = (arabic.features || []).join("\n");
 
     fillProductOptions(product);
 
@@ -226,7 +236,24 @@ function getProductNumbers(variants) {
     };
 }
 
-async function saveProductForm({ name, description }) {
+// One feature in each line
+function getLines(input) {
+    return input.value.split("\n").map(line => line.trim()).filter(Boolean);
+}
+
+// The Arabic name, description, features, and words
+function getFormTranslations() {
+    return {
+        ar: {
+            name: productNameArabicInput.value.trim(),
+            description: productDescriptionArabicInput.value.trim(),
+            features: getLines(productFeaturesArabicInput),
+            words: getFormWords()
+        }
+    };
+}
+
+async function saveProductForm({ name, description, translations }) {
 
     // New image, or keep the old one
     const image = selectedImageData ? await uploadImage(selectedImageData) : editingProduct?.image;
@@ -254,8 +281,9 @@ async function saveProductForm({ name, description }) {
         colors,
         optionNames: getFormOptions().map(option => option.name),
         variants,
-        features: editingProduct?.features || [],
-        specifications: getFormSpecifications(),
+        features: getLines(productFeaturesInput),
+        specifications: getFormSpecifications().map(({ name, value }) => ({ name, value })),
+        translations,
         rating: editingProduct?.rating || 0,
         reviews: editingProduct?.reviews || 0,
         createdAt: editingProduct?.createdAt || new Date().toISOString().slice(0, 10)
@@ -322,17 +350,24 @@ productForm.addEventListener("submit", function (event) {
     const name = productNameInput.value.trim();
     const description = productDescriptionInput.value.trim();
 
-    if (!name || !description) {
+    const translations = getFormTranslations();
+
+    if (!name || !description || !translations.ar.name || !translations.ar.description) {
         showNotification(t("adminAddProduct.enterNameAndDescription"), t("contact.missing"), "error");
+        return;
+    }
+
+    if (getLines(productFeaturesInput).length !== translations.ar.features.length) {
+        showNotification(t("adminAddProduct.sameFeatures"), t("contact.missing"), "error");
         return;
     }
 
 
     runFormTask(productForm, t("adminAddProduct.notSaved"), async function () {
 
-        await saveProductForm({ name, description });
+        await saveProductForm({ name, description, translations });
 
-        sessionStorage.setItem("faynexSavedProduct", name);
+        sessionStorage.setItem("faynexSavedProduct", pageLanguage === "ar" ? translations.ar.name : name);
 
         window.location.href = "products.html";
     });

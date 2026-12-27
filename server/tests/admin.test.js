@@ -14,7 +14,8 @@ const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 
 const form = {
     name: "Test Phone", category: "smartphones", brand: "Test", originalPrice: 200, discount: 10,
-    stock: 5, status: "Active", description: "A phone.", image: "FAYNEX-logo.png", colors: []
+    stock: 5, status: "Active", description: "A phone.", image: "FAYNEX-logo.png", colors: [],
+    translations: { ar: { name: "هاتف تجريبي", description: "هاتف.", words: {} } }
 };
 
 // Two colors, and only three of the four combinations
@@ -26,7 +27,16 @@ const optionsForm = {
         { color: "Black", option: "8GB / 256GB", originalPrice: 300, cost: 200, stock: 4 },
         { color: "Black", option: "16GB / 512GB", originalPrice: 400, cost: 250, stock: 0 },
         { color: "Blue", option: "8GB / 256GB", originalPrice: 200, cost: 150, stock: 3 }
-    ]
+    ],
+    translations: {
+        ar: {
+            ...form.translations.ar,
+            words: {
+                Black: "أسود", Blue: "أزرق", Memory: "الذاكرة", Storage: "سعة التخزين",
+                "8GB": "8 جيجابايت", "16GB": "16 جيجابايت", "256GB": "256 جيجابايت", "512GB": "512 جيجابايت"
+            }
+        }
+    }
 };
 
 const settings = {
@@ -195,8 +205,11 @@ test("the specifications of a product are saved in their order", async function 
 
     const admin = await createAdmin();
     const specifications = [{ name: "Screen", value: "6.5-inch" }, { name: "Battery", value: "5000 mAh" }];
+    const words = { Screen: "الشاشة", "6.5-inch": "6.5 بوصة", Battery: "البطارية", "5000 mAh": "5000 مللي أمبير" };
 
-    await admin.post("/api/admin/products").send({ ...form, specifications }).expect(201);
+    await admin.post("/api/admin/products").send({
+        ...form, specifications, translations: { ar: { ...form.translations.ar, words } }
+    }).expect(201);
 
     const { body } = await request(app).get("/api/products/test-phone").expect(200);
 
@@ -446,17 +459,23 @@ test("only the admin sees the cost, and every order keeps its own", async functi
 test("adds a category, and deletes only an empty one", async function () {
 
     const admin = await createAdmin();
-    const form = { name: "Smart Home", description: "Lights and sensors", icon: "fa-house-signal", image: "tv.jpg" };
+    const form = {
+        name: "Smart Home", description: "Lights and sensors", icon: "fa-house-signal", image: "tv.jpg",
+        translations: { ar: { name: "المنزل الذكي", description: "إضاءة ومستشعرات" } }
+    };
 
     const { body } = await admin.post("/api/admin/categories").send(form).expect(201);
     expect(body.category).toEqual({ id: "smart-home", ...form });
 
     await admin.post("/api/admin/categories").send({ ...form, name: " smart home " }).expect(409);
 
-    // Arabic names have no English letters for the id
-    for (const id of ["category", "category-2"]) {
+    // Used in one of the languages is enough
+    await admin.post("/api/admin/categories").send({ ...form, name: "Home" }).expect(409);
+
+    // A name without English letters cannot be the id
+    for (const [id, name] of [["category", "كاميرات"], ["category-2", "طابعات"]]) {
         const { body: arabic } = await admin.post("/api/admin/categories")
-            .send({ ...form, name: id === "category" ? "كاميرات" : "طابعات" }).expect(201);
+            .send({ ...form, name, translations: { ar: { name, description: "وصف" } } }).expect(201);
         expect(arabic.category.id).toBe(id);
     }
 
@@ -479,15 +498,79 @@ test("refuses wrong categories, and customers cannot change them", async functio
 
     const admin = await createAdmin();
     const browser = await createCustomer();
-    const form = { name: "Cameras", icon: "fa-camera", image: "tv.jpg" };
+    const form = { name: "Cameras", icon: "fa-camera", image: "tv.jpg", translations: { ar: { name: "كاميرات" } } };
 
-    for (const change of [{ name: " " }, { icon: 'fa-x" onload="' }, { image: "https://example.com/a.jpg" }]) {
+    for (const change of [{ name: " " }, { icon: 'fa-x" onload="' }, { image: "https://example.com/a.jpg" },
+        { translations: undefined }, { translations: { ar: { name: "" } } }, { description: "Only in English" }]) {
         await admin.post("/api/admin/categories").send({ ...form, ...change }).expect(400);
     }
 
     await browser.post("/api/admin/categories").send(form).expect(403);
     await browser.delete("/api/admin/categories/gaming").expect(403);
     expect(await db.category.count()).toBe(6);
+});
+
+
+test("edits a category, but its name stays different from the others", async function () {
+
+    const admin = await createAdmin();
+    const { body: list } = await request(app).get("/api/categories").expect(200);
+    const { id, ...laptops } = list.categories.find(category => category.id === "laptops");
+    const form = { ...laptops, name: "Notebooks", translations: { ar: { name: "دفاتر", description: "وصف" } } };
+
+    const { body } = await admin.put("/api/admin/categories/" + id).send(form).expect(200);
+    expect(body.category).toEqual({ id, ...form });
+
+    await admin.put("/api/admin/categories/" + id).send({ ...form, name: "tvs" }).expect(409);
+    await admin.put("/api/admin/categories/unknown").send(form).expect(404);
+
+    const customerBrowser = await createCustomer();
+    await customerBrowser.put("/api/admin/categories/" + id).send(form).expect(403);
+});
+
+
+/* ==================== Both Languages ==================== */
+
+test("a product needs both languages", async function () {
+
+    const admin = await createAdmin();
+    const { ar } = optionsForm.translations;
+    const send = change => admin.post("/api/admin/products").send({ ...optionsForm, ...change });
+
+    for (const change of [
+        { translations: undefined },
+        { translations: { ar: { ...ar, name: " " } } },
+        { translations: { ar: { ...ar, description: "" } } },
+        // Black has no Arabic
+        { translations: { ar: { ...ar, words: { ...ar.words, Black: "" } } } },
+        { features: ["Fast"] },
+        { specifications: [{ name: "Camera", value: "50MP" }] }
+    ]) {
+        await send(change).expect(400);
+    }
+
+    const words = { ...ar.words, Camera: "الكاميرا", "50MP": "50 ميجابكسل", Unused: "غير مستخدم" };
+    const { body } = await send({
+        features: ["Fast"], specifications: [{ name: "Camera", value: "50MP" }],
+        translations: { ar: { ...ar, features: ["سريع"], words } }
+    }).expect(201);
+
+    delete words.Unused;
+    expect(body.product.features).toEqual(["Fast"]);
+    expect(body.product.translations.ar).toEqual({ ...ar, features: ["سريع"], words });
+});
+
+test("the first products have every word in Arabic", async function () {
+
+    const admin = await createAdmin();
+    const { body: list } = await request(app).get("/api/products").expect(200);
+
+    // The same rule as a product that the admin saves
+    for (const { id, ...product } of list.products) {
+        const { body } = await admin.put("/api/admin/products/" + id).send(product);
+        expect(body.error, id).toBeUndefined();
+        expect(body.product.translations, id).toEqual(product.translations);
+    }
 });
 
 

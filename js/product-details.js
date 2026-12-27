@@ -29,29 +29,29 @@ let selectedVariant = currentProduct && getFirstVariant(currentProduct);
 
 function renderProductDetails(product) {
 
-    document.title = t("product.pageTitleWithName", { name: product.name });
+    document.title = t("product.pageTitleWithName", { name: getItemName(product) });
 
     // Breadcrumb
-    document.getElementById("breadcrumb-product").textContent = product.name;
+    document.getElementById("breadcrumb-product").textContent = getItemName(product);
 
     // Main image
     const mainImage = document.querySelector(".main-image img");
     mainImage.src = getProductImageSrc(product, IMAGES_PATH);
-    mainImage.alt = product.name;
+    mainImage.alt = getItemName(product);
 
     // Name, rating, price and description
-    document.querySelector(".product-right h1").textContent = product.name;
+    document.querySelector(".product-right h1").textContent = getItemName(product);
 
     renderRatingSummary(document.querySelector(".product-right .product-rating"), product.id);
 
     document.querySelector(".product-right .description").textContent =
-        product.description;
+        getItemDescription(product);
 
     // Features
     const features = document.querySelector(".product-features");
     features.innerHTML = "";
 
-    product.features.forEach(function (feature) {
+    getItemFeatures(product).forEach(function (feature) {
         const featureText = document.createElement("p");
         featureText.textContent = "✔ " + feature;
         features.appendChild(featureText);
@@ -59,7 +59,7 @@ function renderProductDetails(product) {
 
     features.hidden = product.features.length === 0;
 
-    renderSpecifications(product.specifications);
+    renderSpecifications(product);
 
     renderColorOptions(product);
     renderOtherOptions(product);
@@ -95,18 +95,21 @@ function renderColorOptions(product) {
         const colorImage = document.createElement("img");
 
         colorImage.src = getProductImageSrc(color, IMAGES_PATH);
-        colorImage.alt = color.name;
+        colorImage.alt = translateWord(product, color.name);
         colorImage.dataset.color = color.name;
         colorImage.dataset.image = color.image;
         colorImage.tabIndex = 0;
         colorImage.setAttribute("role", "button");
-        colorImage.setAttribute("aria-label", t("product.selectColor", { color: color.name }));
+        colorImage.setAttribute("aria-label", t("product.selectColor", { color: translateWord(product, color.name) }));
         colorContainer.appendChild(colorImage);
     });
 }
 
 
-function renderSpecifications(specifications) {
+function renderSpecifications(product) {
+
+    const { specifications } = product;
+
 
     document.getElementById("product-specifications").hidden = specifications.length === 0;
 
@@ -116,9 +119,9 @@ function renderSpecifications(specifications) {
         const title = document.createElement("th");
 
         title.scope = "row";
-        title.textContent = name;
+        title.textContent = translateWord(product, name);
         row.append(title);
-        row.insertCell().textContent = value;
+        row.insertCell().textContent = translateWord(product, value);
 
         return row;
     }));
@@ -135,7 +138,7 @@ function renderOtherOptions(product) {
         option.className = "option";
 
         const title = document.createElement("h3");
-        title.textContent = name;
+        title.textContent = translateWord(product, name);
 
         const buttons = document.createElement("div");
         buttons.className = "option-buttons";
@@ -144,7 +147,8 @@ function renderOtherOptions(product) {
             const button = document.createElement("button");
             button.type = "button";
             button.dataset.position = position;
-            button.textContent = value;
+            button.dataset.value = value;
+            button.textContent = translateWord(product, value);
             buttons.appendChild(button);
         });
 
@@ -195,10 +199,10 @@ function renderRelatedProducts(product) {
 
         const image = document.createElement("img");
         image.src = getProductImageSrc(relatedProduct, IMAGES_PATH);
-        image.alt = relatedProduct.name;
+        image.alt = getItemName(relatedProduct);
 
         const name = document.createElement("h3");
-        name.textContent = relatedProduct.name;
+        name.textContent = getItemName(relatedProduct);
 
         const price = document.createElement("p");
         price.textContent = formatCurrency(addTax(relatedProduct.price));
@@ -247,7 +251,7 @@ function initializeOptionsSelection() {
     });
 
     document.querySelectorAll(".option-buttons button").forEach(function (button) {
-        button.addEventListener("click", () => chooseValue(Number(button.dataset.position), button.textContent));
+        button.addEventListener("click", () => chooseValue(Number(button.dataset.position), button.dataset.value));
     });
 }
 
@@ -257,7 +261,7 @@ function showColorImage(colorName) {
     const color = currentProduct.colors.find(item => item.name === colorName);
 
     mainImage.src = getProductImageSrc(color, IMAGES_PATH);
-    mainImage.alt = currentProduct.name + " - " + colorName;
+    mainImage.alt = getItemName(currentProduct) + " - " + translateWord(currentProduct, colorName);
 }
 
 
@@ -286,7 +290,7 @@ function showSelectedVariant() {
     });
 
     document.querySelectorAll(".option-buttons button").forEach(function (button) {
-        showSelectedButton(button, Number(button.dataset.position), button.textContent);
+        showSelectedButton(button, Number(button.dataset.position), button.dataset.value);
     });
 
 

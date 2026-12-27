@@ -10,7 +10,8 @@ import { getRequestLanguage, t } from "./i18n.js";
 /* ==================== Error With a Status ==================== */
 
 export class ApiError extends Error {
-    // name: a text of locales/. values: { count: 3 } for "{{count}}"
+    // name: a text of locales/. values: { count: 3 } for "{{count}}",
+    // or a function that gets the language when a value needs it
     constructor(status, code, name, values, issues = []) {
         super(name);
         this.status = status;
@@ -98,7 +99,8 @@ export function handleErrors(error, req, res, next) {
     const language = getRequestLanguage(req);
 
     // Zod has its own English text for a wrong type, which no customer should see
-    const translate = (name, values) => t(language, name, values) ?? t(language, "errors.wrongData");
+    const translate = (name, values) =>
+        t(language, name, typeof values === "function" ? values(language) : values) ?? t(language, "errors.wrongData");
 
     // { phone: ["Please enter a valid phone number."] }
     const fields = {};

@@ -46,7 +46,29 @@ const FAYNEX_PRODUCTS = [
         stock: 120,
         optionNames: ["Storage"],
         // Price for each option (JOD)
-        optionPrices: { "256GB": 1099, "512GB": 1299, "1TB": 1499 }
+        optionPrices: { "256GB": 1099, "512GB": 1299, "1TB": 1499 },
+        translations: {
+            ar: {
+                name: "آيفون 17 برو ماكس",
+                description:
+                    "استمتع بآيفون 17 برو ماكس مع شريحة A19 برو القوية، ونظام كاميرا ثلاثي متطور، " +
+                    "وتصميم من التيتانيوم، وشاشة سوبر ريتنا إكس دي آر الغامرة. " +
+                    "صُمم للأداء والإبداع وبطارية تدوم طوال اليوم.",
+                features: [
+                    "شريحة A19 برو",
+                    "شاشة سوبر ريتنا إكس دي آر قياس 6.9 بوصة",
+                    "نظام كاميرا ثلاثي بدقة 48 ميجابكسل",
+                    "تصميم من التيتانيوم",
+                    "بصمة الوجه وشبكة الجيل الخامس"
+                ],
+                words: {
+                    "Apple A19 Pro": "أبل A19 برو",
+                    "6.9-inch Super Retina XDR, 120Hz": "سوبر ريتنا إكس دي آر 6.9 بوصة، 120 هرتز",
+                    "Triple 48MP": "ثلاثية بدقة 48 ميجابكسل",
+                    "Up to 39 hours of video": "حتى 39 ساعة من الفيديو"
+                }
+            }
+        }
     },
 
     {
@@ -77,7 +99,27 @@ const FAYNEX_PRODUCTS = [
         stock: 40,
         optionNames: ["Storage"],
         // Price for each option (JOD)
-        optionPrices: { "256GB": 699, "512GB": 789 }
+        optionPrices: { "256GB": 699, "512GB": 789 },
+        translations: {
+            ar: {
+                name: "سامسونج جالكسي S26",
+                description:
+                    "يجمع سامسونج جالكسي S26 بين شاشة أموليد ساطعة ومعالج سريع " +
+                    "ونظام كاميرا متعدد الاستخدامات، في تصميم نحيف للاستخدام اليومي.",
+                features: [
+                    "شاشة ديناميك أموليد 2X",
+                    "نظام كاميرا ثلاثي",
+                    "بطارية تدوم طويلًا",
+                    "شحن لاسلكي سريع",
+                    "اتصال بشبكة الجيل الخامس"
+                ],
+                words: {
+                    "Octa-core": "ثماني النواة",
+                    "6.3-inch Dynamic AMOLED 2X, 120Hz": "ديناميك أموليد 2X قياس 6.3 بوصة، 120 هرتز",
+                    "Triple, 50MP main": "ثلاثية، الرئيسية 50 ميجابكسل"
+                }
+            }
+        }
     },
 
     {
@@ -113,6 +155,26 @@ const FAYNEX_PRODUCTS = [
             "16GB / 1TB": 1599,
             "24GB / 1TB": 1749,
             "24GB / 2TB": 1899
+        },
+        translations: {
+            ar: {
+                name: "ماك بوك برو M5",
+                description:
+                    "يقدم ماك بوك برو مع شريحة M5 أداءً سريعًا للعمل والتصميم والبرمجة، " +
+                    "مع شاشة ليكويد ريتنا إكس دي آر المذهلة وبطارية تدوم طوال اليوم.",
+                features: [
+                    "شريحة أبل M5",
+                    "شاشة ليكويد ريتنا إكس دي آر",
+                    "بطارية تدوم طوال اليوم",
+                    "ميكروفونات بجودة الاستوديو",
+                    "منافذ ثندربولت"
+                ],
+                words: {
+                    "Apple M5, 10-core": "أبل M5، بعشر أنوية",
+                    "14.2-inch Liquid Retina XDR, 120Hz": "ليكويد ريتنا إكس دي آر 14.2 بوصة، 120 هرتز",
+                    "Up to 24 hours": "حتى 24 ساعة"
+                }
+            }
         }
     },
 
@@ -148,6 +210,26 @@ const FAYNEX_PRODUCTS = [
             "16GB / 1TB": 1299,
             "32GB / 1TB": 1399,
             "32GB / 2TB": 1449
+        },
+        translations: {
+            ar: {
+                name: "أسوس روج ستريكس",
+                description:
+                    "صُمم لابتوب الألعاب أسوس روج ستريكس للعب سلس، مع شاشة بمعدل تحديث عالٍ " +
+                    "ورسومات قوية ونظام تبريد متطور.",
+                features: [
+                    "شاشة بمعدل تحديث عالٍ",
+                    "كرت شاشة مخصص للألعاب",
+                    "لوحة مفاتيح بإضاءة ملونة",
+                    "نظام تبريد متطور",
+                    "واي فاي 6E"
+                ],
+                words: {
+                    "Intel Core Ultra 9": "إنتل كور ألترا 9",
+                    "NVIDIA GeForce RTX 5070 Ti": "إنفيديا جي فورس آر تي إكس 5070 تي آي",
+                    "16-inch 2.5K, 240Hz": "16 بوصة بدقة 2.5K، 240 هرتز"
+                }
+            }
         }
     },
 
@@ -174,7 +256,26 @@ const FAYNEX_PRODUCTS = [
             { name: "Water Resistance", value: "100 meters" },
             { name: "Compatibility", value: "iPhone" }
         ],
-        colors: []
+        colors: [],
+        translations: {
+            ar: {
+                name: "ساعة أبل ألترا",
+                description:
+                    "صُممت ساعة أبل ألترا للمغامرات، بهيكل متين من التيتانيوم وشاشة ساطعة " +
+                    "وتحديد دقيق للموقع وتتبع متقدم للصحة واللياقة.",
+                features: [
+                    "هيكل متين من التيتانيوم",
+                    "شاشة ساطعة تعمل دائمًا",
+                    "تحديد موقع دقيق بترددين",
+                    "تتبع الصحة واللياقة",
+                    "مقاومة للماء"
+                ],
+                words: {
+                    "Up to 36 hours": "حتى 36 ساعة",
+                    "iPhone": "آيفون"
+                }
+            }
+        }
     },
 
     {
@@ -200,7 +301,26 @@ const FAYNEX_PRODUCTS = [
             { name: "Noise Cancelling", value: "Yes" },
             { name: "Weight", value: "254 g" }
         ],
-        colors: []
+        colors: [],
+        translations: {
+            ar: {
+                name: "سوني WH-1000XM6",
+                description:
+                    "تقدم سماعات سوني WH-1000XM6 اللاسلكية عزلًا رائدًا للضوضاء وصوتًا غنيًا " +
+                    "وتصميمًا مريحًا لجلسات الاستماع الطويلة.",
+                features: [
+                    "عزل رائد للضوضاء",
+                    "صوت عالي الدقة",
+                    "بطارية تدوم طويلًا",
+                    "شحن سريع",
+                    "تصميم مريح وخفيف الوزن"
+                ],
+                words: {
+                    "Bluetooth 5.3": "بلوتوث 5.3",
+                    "Up to 30 hours": "حتى 30 ساعة"
+                }
+            }
+        }
     },
 
     {
@@ -225,7 +345,25 @@ const FAYNEX_PRODUCTS = [
             { name: "Resolution", value: "4K" },
             { name: "In the Box", value: "Console, wireless controller, HDMI cable, power cable" }
         ],
-        colors: []
+        colors: [],
+        translations: {
+            ar: {
+                name: "بلايستيشن 6",
+                description:
+                    "يقدم بلايستيشن 6 الجيل القادم من الألعاب، بتحميل سريع " +
+                    "ورسومات مذهلة ويد تحكم لاسلكية غامرة.",
+                features: [
+                    "قرص تخزين فائق السرعة",
+                    "رسومات ألعاب بدقة 4K",
+                    "دعم تتبع الأشعة",
+                    "يد تحكم لاسلكية",
+                    "صوت ثلاثي الأبعاد"
+                ],
+                words: {
+                    "Console, wireless controller, HDMI cable, power cable": "جهاز الألعاب، يد تحكم لاسلكية، كيبل إتش دي إم آي، كيبل الطاقة"
+                }
+            }
+        }
     },
 
     {
@@ -251,7 +389,25 @@ const FAYNEX_PRODUCTS = [
             { name: "Refresh Rate", value: "120Hz" },
             { name: "System", value: "Tizen" }
         ],
-        colors: []
+        colors: [],
+        translations: {
+            ar: {
+                name: "تلفاز سامسونج أوليد",
+                description:
+                    "يقدم تلفاز سامسونج أوليد لونًا أسود عميقًا وألوانًا زاهية وميزات ذكية " +
+                    "لتجربة ترفيه منزلية رائعة.",
+                features: [
+                    "شاشة أوليد بدقة 4K",
+                    "دعم إتش دي آر",
+                    "تطبيقات التلفاز الذكي",
+                    "صوت دولبي أتموس",
+                    "تصميم نحيف وعصري"
+                ],
+                words: {
+                    "Tizen": "تايزن"
+                }
+            }
+        }
     }
 
 ];
@@ -267,44 +423,57 @@ const DEFAULT_CATEGORIES = [
         name: "Smartphones",
         icon: "fa-mobile-screen",
         image: "phones.jpg",
-        description: "Explore our latest smartphones."
+        description: "Explore our latest smartphones.",
+        translations: { ar: { name: "الهواتف الذكية", description: "اكتشف أحدث الهواتف الذكية لدينا." } }
     },
     {
         id: "laptops",
         name: "Laptops",
         icon: "fa-laptop",
         image: "laptops.jpg",
-        description: "Powerful laptops for work and gaming."
+        description: "Powerful laptops for work and gaming.",
+        translations: { ar: { name: "اللابتوبات", description: "لابتوبات قوية للعمل والألعاب." } }
     },
     {
         id: "tvs",
         name: "TVs",
         icon: "fa-tv",
         image: "tv.jpg",
-        description: "Enjoy stunning picture and immersive entertainment."
+        description: "Enjoy stunning picture and immersive entertainment.",
+        translations: { ar: { name: "التلفازات", description: "استمتع بصورة مذهلة وترفيه غامر." } }
     },
     {
         id: "smart-watches",
         name: "Smart Watches",
         icon: "fa-clock",
         image: "smartwatch.jpg",
-        description: "Stay connected wherever you go."
+        description: "Stay connected wherever you go.",
+        translations: { ar: { name: "الساعات الذكية", description: "ابقَ على اتصال أينما ذهبت." } }
     },
     {
         id: "accessories",
         name: "Accessories",
         icon: "fa-headphones",
         image: "accessories.jpg",
-        description: "Find useful accessories for your devices."
+        description: "Find useful accessories for your devices.",
+        translations: { ar: { name: "الإكسسوارات", description: "اعثر على إكسسوارات مفيدة لأجهزتك." } }
     },
     {
         id: "gaming",
         name: "Gaming",
         icon: "fa-gamepad",
         image: "gaming.jpg",
-        description: "Discover consoles and gaming devices."
+        description: "Discover consoles and gaming devices.",
+        translations: { ar: { name: "الألعاب", description: "اكتشف أجهزة الألعاب وملحقاتها." } }
     }
 ];
+
+// The categories that the demo saved before the Arabic
+function addDefaultTranslation(category) {
+    const { translations } = DEFAULT_CATEGORIES.find(item => item.id === category.id) ?? {};
+
+    return { ...(translations && { translations }), ...category };
+}
 
 // The categories of the database, or the ones saved in the demo
 function getStoreCategories() {
@@ -315,7 +484,7 @@ function getStoreCategories() {
 
     try {
         const categories = JSON.parse(localStorage.getItem("faynexCategories"));
-        return Array.isArray(categories) ? categories : DEFAULT_CATEGORIES;
+        return Array.isArray(categories) ? categories.map(addDefaultTranslation) : DEFAULT_CATEGORIES;
     } catch {
         return DEFAULT_CATEGORIES;
     }
@@ -337,7 +506,7 @@ function getCategoryName(categoryId) {
         return item.id === categoryId;
     });
 
-    return category ? category.name : categoryId;
+    return category ? getItemName(category) : categoryId;
 }
 
 
@@ -372,6 +541,45 @@ function createVariants({ colors, optionPrices, price, stock }) {
         });
 }
 
+// The Arabic of a color, option, or specification: "Black", "256GB", "4K".
+// Nothing when the language file does not know it.
+function getArabicWord(word) {
+
+    // Codes have no translation: 4K, M5
+    if (!/[A-Za-z]{2}/.test(word)) {
+        return word;
+    }
+
+    const [, number, unit] = /^([\d.]+)[ -]?([A-Za-z]+)$/.exec(word) ?? [];
+
+    return TEXTS_AR[`word.${word}`] ?? TEXTS_AR[`unit.${unit}`]?.replace("{{number}}", number);
+}
+
+// Every word that customers see besides the name, description, and features
+function getProductWords({ colors, optionNames, variants, specifications }) {
+    return [...new Set([
+        ...colors.map(color => color.name),
+        ...optionNames,
+        ...variants.flatMap(variant => variant.option.split(OPTION_SEPARATOR)),
+        ...specifications.flatMap(({ name, value }) => [name, value])
+    ])].filter(Boolean);
+}
+
+// The default products write only the words that the language file does not have
+function completeTranslations(product) {
+
+    if (!product.translations) {
+        return {};
+    }
+
+    const { words, ...translation } = product.translations.ar;
+    const knownWords = getProductWords(product)
+        .map(word => [word, getArabicWord(word)])
+        .filter(([, arabicWord]) => arabicWord);
+
+    return { ar: { ...translation, words: { ...Object.fromEntries(knownWords), ...words } } };
+}
+
 // Add the admin fields to a product
 function completeProductData({ optionPrices, ...product }, index) {
 
@@ -388,12 +596,14 @@ function completeProductData({ optionPrices, ...product }, index) {
         ...product
     };
 
-    return { variants: createVariants({ ...completeProduct, optionPrices }), ...completeProduct };
+    const productWithVariants = { variants: createVariants({ ...completeProduct, optionPrices }), ...completeProduct };
+
+    return { ...productWithVariants, translations: completeTranslations(productWithVariants) };
 }
 
 // Change this number when FAYNEX_PRODUCTS changes (e.g. new prices),
 // so browsers with an old saved list get the new data.
-const PRODUCTS_DATA_VERSION = "4";
+const PRODUCTS_DATA_VERSION = "5";
 
 // Get all products (saved list or the default list)
 function getStoreProducts() {
@@ -493,6 +703,59 @@ function getRelatedProducts(product, limit = 4) {
 
 
 /* ==============================
+   THE LANGUAGE OF PRODUCTS AND CATEGORIES
+   The first names are in English, and "translations" has the rest:
+   { ar: { name, description, features: [], words: { "Black": "أسود" } } }
+   Something that has no translation yet stays in English.
+============================== */
+
+// item: a product, a category, or a product of a cart or order.
+// An order has its own copy, because the product can be deleted.
+function getTranslation(item) {
+    const { translations } = item.translations ? item : getStoreProducts().find(({ id }) => id === item.id) ?? {};
+
+    return translations?.[pageLanguage] ?? {};
+}
+
+function getItemName(item) {
+    return getTranslation(item).name || item.name || t("product.aProduct");
+}
+
+function getItemDescription(item) {
+    return getTranslation(item).description || item.description;
+}
+
+function getItemFeatures(product) {
+    const { features } = getTranslation(product);
+
+    return features?.length > 0 ? features : product.features;
+}
+
+// word: a color, an option, a specification, or their values
+function translateWord(item, word) {
+    return getTranslation(item).words?.[word]
+        ?? (pageLanguage === "ar" ? getArabicWord(word) : undefined)
+        ?? word;
+}
+
+// "أ" and "ا" are the same for a customer who searches
+function simplifyText(text) {
+    return text.trim().toLowerCase()
+        .replace(/[\u064B-\u0652]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي");
+}
+
+// Finds the name in every language, on every page
+function hasNameLike(item, searchText) {
+    const names = [item.name, ...Object.values(item.translations ?? {}).map(translation => translation.name ?? "")];
+
+    return names.some(name => simplifyText(name).includes(simplifyText(searchText)));
+}
+
+
+/* ==============================
    PRODUCT VARIANTS
    One combination of a color and options, for example
    "Black" and "16GB / 512GB", with its own price, cost,
@@ -541,9 +804,13 @@ function findVariant(product, { color, option }) {
     });
 }
 
-// "Black / 256GB", or "" for a product without variants
-function getVariantText({ color, option }) {
-    return [color, option].filter(Boolean).join(OPTION_SEPARATOR);
+// "Black / 256GB", or "" for a product without variants.
+// item: the product that has the translation of these words.
+function getVariantText(variant, item = variant) {
+    return getVariantValues({ color: variant.color || "", option: variant.option || "" })
+        .filter(Boolean)
+        .map(word => translateWord(item, word))
+        .join(OPTION_SEPARATOR);
 }
 
 // ["Black", "16GB", "512GB"]: the color is always the first one
@@ -597,17 +864,17 @@ function getFirstVariant(product) {
 // The options of a cart or order product: ["Color: Black", "Storage: 256GB"]
 function getOptionLines(item) {
 
-    const lines = item.color ? [`${t("product.color")}: ${item.color}`] : [];
+    const lines = item.color ? [`${t("product.color")}: ${translateWord(item, item.color)}`] : [];
 
     if (item.option) {
 
         const names = getStoreProducts().find(product => product.id === item.id)?.optionNames || [];
-        const values = item.option.split(OPTION_SEPARATOR);
+        const values = item.option.split(OPTION_SEPARATOR).map(value => translateWord(item, value));
 
         // The product of an old order can be deleted or changed
         lines.push(...(names.length === values.length
-            ? values.map((value, index) => `${names[index]}: ${value}`)
-            : [`${t("product.options")}: ${item.option}`]));
+            ? values.map((value, index) => `${translateWord(item, names[index])}: ${value}`)
+            : [`${t("product.options")}: ${values.join(OPTION_SEPARATOR)}`]));
     }
 
     return lines;
@@ -774,7 +1041,7 @@ function getStockProblems(cartItems) {
         const product = products.find(p => p.id === item.id || p.name === item.name);
         const variant = product && findVariant(product, item);
         const variantText = getVariantText(item);
-        const name = (item.name || t("product.aProduct")) + (variantText ? ` (${variantText})` : "");
+        const name = getItemName(item) + (variantText ? ` (${variantText})` : "");
 
         // Deleted or hidden by the admin: can't be bought anymore
         if (!variant || product.status === "Hidden") {
@@ -824,7 +1091,7 @@ function createProductCard(product, detailsPath, imagesPath) {
 
     const image = document.createElement("img");
     image.src = getProductImageSrc(product, imagesPath);
-    image.alt = product.name;
+    image.alt = getItemName(product);
 
     imageLink.appendChild(image);
     imageBox.appendChild(imageLink);
@@ -854,7 +1121,7 @@ function createProductCard(product, detailsPath, imagesPath) {
     const title = document.createElement("h3");
     const titleLink = document.createElement("a");
     titleLink.href = link;
-    titleLink.textContent = product.name;
+    titleLink.textContent = getItemName(product);
     title.appendChild(titleLink);
 
     const rating = document.createElement("div");
@@ -933,7 +1200,7 @@ function createCategoryImage(category, imagesPath) {
 
     const image = document.createElement("img");
     image.src = getProductImageSrc(category, imagesPath);
-    image.alt = category.name;
+    image.alt = getItemName(category);
 
     return image;
 }
@@ -943,7 +1210,7 @@ function createSmallCategoryCard(category, shopPath, imagesPath) {
 
     const card = createCategoryLink(category, shopPath, "category-card");
     const name = document.createElement("h3");
-    name.textContent = category.name;
+    name.textContent = getItemName(category);
 
     card.append(createCategoryImage(category, imagesPath), name);
 
@@ -964,10 +1231,10 @@ function createBigCategoryCard(category, shopPath, imagesPath) {
     info.className = "customer-category-info";
 
     const name = document.createElement("h2");
-    name.textContent = category.name;
+    name.textContent = getItemName(category);
 
     const description = document.createElement("p");
-    description.textContent = category.description;
+    description.textContent = getItemDescription(category);
 
     const link = createCategoryLink(category, shopPath, "explore-btn");
     link.innerHTML = `${t("categoriesPage.explore")} <i class="fa-solid fa-arrow-right"></i>`;
@@ -992,7 +1259,7 @@ function renderStoreCategories() {
 
     // Lists in the forms (Shop filter and Add Product)
     document.querySelectorAll("[data-category-options]").forEach(function (select) {
-        select.append(...categories.map(category => new Option(category.name, category.id)));
+        select.append(...categories.map(category => new Option(getItemName(category), category.id)));
     });
 }
 

@@ -71,7 +71,7 @@ function renderCategoriesStats() {
 
     document.getElementById("total-categories").textContent = t("adminCategories.count", { number: categories.length });
     document.getElementById("total-category-products").textContent = t("admin.productsCount", { count: totalProducts });
-    document.getElementById("top-category").textContent = topCategory ? topCategory.name : "-";
+    document.getElementById("top-category").textContent = topCategory ? getItemName(topCategory) : "-";
 }
 
 
@@ -81,10 +81,10 @@ function renderCategoriesStats() {
 
 function renderCategoriesTable() {
 
-    const searchValue = categoriesSearch.value.trim().toLowerCase();
+    
 
     const categories = getCategoriesData().filter(function (category) {
-        return category.name.toLowerCase().includes(searchValue);
+        return hasNameLike(category, categoriesSearch.value);
     });
 
     if (categories.length === 0) {
@@ -103,7 +103,7 @@ function renderCategoriesTable() {
                         <i class="fa-solid ${escapeAdminHTML(category.icon)}"></i>
                     </div>
                 </td>
-                <td>${escapeAdminHTML(category.name)}</td>
+                <td>${escapeAdminHTML(getItemName(category))}</td>
                 <td>
                     <span class="products-badge">
                         ${t("admin.productsCount", { count: category.productsCount })}
@@ -117,12 +117,17 @@ function renderCategoriesTable() {
                 <td>${category.inStock}</td>
                 <td class="actions">
                     <a class="view-btn" href="products.html?category=${encodeURIComponent(category.id)}"
-                        aria-label="${escapeAdminHTML(t("adminCategories.view", { name: category.name }))}">
+                        aria-label="${escapeAdminHTML(t("adminCategories.view", { name: getItemName(category) }))}">
                         <i class="fa-solid fa-eye"></i>
                     </a>
 
+                    <button class="edit-btn" type="button" data-id="${escapeAdminHTML(category.id)}"
+                        aria-label="${escapeAdminHTML(t("admin.editItem", { name: getItemName(category) }))}">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+
                     <button class="delete-btn" type="button" data-id="${escapeAdminHTML(category.id)}"
-                        aria-label="${escapeAdminHTML(t("admin.deleteItem", { name: category.name }))}">
+                        aria-label="${escapeAdminHTML(t("admin.deleteItem", { name: getItemName(category) }))}">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </td>
@@ -134,7 +139,7 @@ function renderCategoriesTable() {
 
 
 /* ==============================
-   5. ADD A CATEGORY
+   5. ADD OR EDIT A CATEGORY
 ============================== */
 
 const CATEGORY_ICONS = {
@@ -155,24 +160,33 @@ const CATEGORY_ICONS = {
     "fa-box": "categoryIcon.other"
 };
 
-function openCategoryForm() {
+// The same field in both languages, next to each other
+function createCategoryField(id, labels, placeholder, maxLength, required = "") {
+    return Object.entries({ en: "ltr", ar: "rtl" }).map(([language, direction]) => `
+        <div class="input-group">
+            <label for="${id}-${language}">${t(labels[language])}</label>
+            <input type="text" id="${id}-${language}" lang="${language}" dir="${direction}" maxlength="${maxLength}"
+                placeholder="${language === pageLanguage ? t(placeholder) : ""}" ${required}>
+        </div>
+    `).join("");
+}
+
+// category: the one to edit, or nothing for a new one
+function openCategoryForm(category) {
 
     const icons = Object.entries(CATEGORY_ICONS)
         .map(([icon, name]) => `<option value="${icon}">${t(name)}</option>`)
         .join("");
 
-    const modal = openAdminModal(t("adminCategories.addCategory"), `
+    const modal = openAdminModal(t(category ? "adminCategories.edit" : "adminCategories.addCategory"), `
         <form class="modal-form" id="category-form" novalidate>
 
-            <div class="input-group">
-                <label for="category-name">${t("admin.name")}</label>
-                <input type="text" id="category-name" maxlength="50" placeholder="${t("adminCategories.nameExample")}" required>
-            </div>
-
-            <div class="input-group">
-                <label for="category-description">${t("adminAddProduct.description")}</label>
-                <input type="text" id="category-description" maxlength="200" placeholder="${t("adminCategories.descriptionHint")}">
-            </div>
+            ${createCategoryField("category-name",
+                { en: "adminCategories.nameEnglish", ar: "adminCategories.nameArabic" },
+                "adminCategories.nameExample", 50, "required")}
+            ${createCategoryField("category-description",
+                { en: "adminAddProduct.descriptionEnglish", ar: "adminAddProduct.descriptionArabic" },
+                "adminCategories.descriptionHint", 200)}
 
             <div class="input-group">
                 <label for="category-icon">${t("adminCategories.icon")}</label>
@@ -182,7 +196,7 @@ function openCategoryForm() {
             <div class="input-group">
                 <label for="category-image">${t("admin.picture")}</label>
                 <div class="file-picker">
-                    <input type="file" id="category-image" accept="image/*" required>
+                    <input type="file" id="category-image" accept="image/*" ${category ? "" : "required"}>
                     <span class="file-picker-button">${t("admin.chooseFile")}</span>
                     <span class="file-picker-name">${t("admin.noFile")}</span>
                 </div>
@@ -196,44 +210,78 @@ function openCategoryForm() {
         </form>
     `, [{ text: t("common.cancel"), onClick: closeAdminModal }]);
 
-    modal.querySelector("form").addEventListener("submit", submitCategoryForm);
-    modal.querySelector("#category-name").focus();
+    if (category) {
+        const arabic = category.translations?.ar ?? {};
+
+        modal.querySelector("#category-name-en").value = category.name;
+        modal.querySelector("#category-name-ar").value = arabic.name || "";
+        modal.querySelector("#category-description-en").value = category.description || "";
+        modal.querySelector("#category-description-ar").value = arabic.description || "";
+        modal.querySelector("#category-icon").value = category.icon;
+    }
+
+    modal.querySelector("form").addEventListener("submit", event => submitCategoryForm(event, category));
+    modal.querySelector("#category-name-en").focus();
 }
 
-async function saveCategory({ name, description, icon, file }) {
+// The browser makes the picture smaller before it is sent
+async function readCategoryImage(file) {
 
-    // The browser makes the picture smaller before it is sent
     const imageData = await resizeImage(file).catch(function () {
         throw new Error(t("account.imageNotRead"));
     });
 
-    if (SERVER_DATA) {
-        const { image } = await sendToServer("POST", "admin/images", createImageFile(imageData));
-        const { category } = await sendToServer("POST", "admin/categories", { name, description, icon, image });
+    if (!SERVER_DATA) {
+        return imageData;
+    }
 
-        saveStoreCategories([...getStoreCategories(), category]);
-        return;
+    return (await sendToServer("POST", "admin/images", createImageFile(imageData))).image;
+}
+
+// The same rule as the server: a different name in every language
+function isCategoryNameUsed({ name, translations }, oldCategory) {
+    return getStoreCategories().some(category => category.id !== oldCategory?.id && (
+        category.name.toLowerCase() === name.toLowerCase()
+        || category.translations?.ar?.name === translations.ar.name
+    ));
+}
+
+async function saveCategory({ file, ...form }, oldCategory) {
+
+    if (!SERVER_DATA && isCategoryNameUsed(form, oldCategory)) {
+        throw new Error(t("adminCategories.usedName"));
+    }
+
+    const data = { ...form, image: file ? await readCategoryImage(file) : oldCategory.image };
+    let category = { id: oldCategory?.id ?? "category-" + Date.now(), ...data };
+
+    if (SERVER_DATA) {
+        const path = "admin/categories" + (oldCategory ? "/" + encodeURIComponent(oldCategory.id) : "");
+
+        ({ category } = await sendToServer(oldCategory ? "PUT" : "POST", path, data));
     }
 
     const categories = getStoreCategories();
 
-    if (categories.some(category => category.name.toLowerCase() === name.toLowerCase())) {
-        throw new Error(t("adminCategories.usedName"));
-    }
-
-    const id = "category-" + Date.now();
-
     try {
-        saveStoreCategories([...categories, { id, name, description, icon, image: imageData }]);
+        saveStoreCategories(oldCategory
+            ? categories.map(item => item.id === category.id ? category : item)
+            : [...categories, category]);
     } catch (error) {
         throw new Error(t("account.storageFull"), { cause: error });
     }
+
+    return category;
 }
 
-function submitCategoryForm(event) {
+
+function submitCategoryForm(event, oldCategory) {
 
     const form = event.target;
-    const name = form.querySelector("#category-name").value.trim();
+    const getValue = id => form.querySelector("#" + id).value.trim();
+    const name = getValue("category-name-en");
+    const description = getValue("category-description-en");
+    const arabic = { name: getValue("category-name-ar"), description: getValue("category-description-ar") };
 
     event.preventDefault();
 
@@ -242,24 +290,36 @@ function submitCategoryForm(event) {
         return;
     }
 
-    if (!name) {
+    if (!name || !arabic.name) {
         showNotification(t("adminCategories.enterName"), t("contact.missing"), "error");
         return;
     }
 
-    runFormTask(form, t("adminCategories.notAdded"), async function () {
+    if (!description !== !arabic.description) {
+        showNotification(t("adminCategories.bothDescriptions"), t("contact.missing"), "error");
+        return;
+    }
 
-        await saveCategory({
+    runFormTask(form, t(oldCategory ? "notice.notSaved" : "adminCategories.notAdded"), async function () {
+
+        const category = await saveCategory({
             name,
-            description: form.querySelector("#category-description").value.trim(),
+            description,
+            translations: { ar: arabic },
             icon: form.querySelector("#category-icon").value,
             file: form.querySelector("#category-image").files[0]
-        });
+        }, oldCategory);
 
         closeAdminModal();
         renderCategoriesStats();
         renderCategoriesTable();
-        showNotification(t("adminCategories.added", { name }), t("adminCategories.addedTitle"));
+        const values = { name: getItemName(category) };
+
+        if (oldCategory) {
+            showNotification(t("adminCategories.edited", values), t("adminCategories.editedTitle"));
+        } else {
+            showNotification(t("adminCategories.added", values), t("adminCategories.addedTitle"));
+        }
     });
 }
 
@@ -281,13 +341,13 @@ async function deleteCategory(category) {
     saveStoreCategories(getStoreCategories().filter(item => item.id !== category.id));
     renderCategoriesStats();
     renderCategoriesTable();
-    showNotification(t("admin.itemDeleted", { name: category.name }), t("adminCategories.deletedTitle"));
+    showNotification(t("admin.itemDeleted", { name: getItemName(category) }), t("adminCategories.deletedTitle"));
 }
 
 function confirmDeleteCategory(categoryId) {
 
     const category = getCategoriesData().find(item => item.id === categoryId);
-    const name = `<strong>${escapeAdminHTML(category.name)}</strong>`;
+    const name = `<strong>${escapeAdminHTML(getItemName(category))}</strong>`;
 
     // The products would have no category
     if (category.productsCount > 0) {
@@ -308,14 +368,16 @@ function confirmDeleteCategory(categoryId) {
    7. INITIALIZE CATEGORIES PAGE
 ============================== */
 
-document.getElementById("add-category-btn").addEventListener("click", openCategoryForm);
+document.getElementById("add-category-btn").addEventListener("click", () => openCategoryForm());
 
 categoriesBody.addEventListener("click", function (event) {
 
-    const button = event.target.closest(".delete-btn");
+    const button = event.target.closest("button[data-id]");
 
-    if (button) {
+    if (button?.matches(".delete-btn")) {
         confirmDeleteCategory(button.dataset.id);
+    } else if (button) {
+        openCategoryForm(getStoreCategories().find(category => category.id === button.dataset.id));
     }
 });
 
