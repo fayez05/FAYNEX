@@ -17,17 +17,17 @@ import { getProductSummary, OPTION_SEPARATOR } from "./variants.js";
 /* ==================== Data Rules ==================== */
 
 // A file of the images folder, or an uploaded image
-export const imageRule = z.string("Please choose an image.")
-    .regex(/^([\w-][\w. -]*|\/uploads\/[\w-]+)$/, "Please choose an image.").max(200);
+export const imageRule = z.string("errors.imageRequired")
+    .regex(/^([\w-][\w. -]*|\/uploads\/[\w-]+)$/, "errors.imageRequired").max(200);
 
 const requiredText = (message, maxLength) => z.string(message).trim().min(1, message).max(maxLength);
 
 // The product and every variant have these
 const saleFields = {
     // The price before the discount
-    originalPrice: z.number("Please enter a valid price.").min(0.01, "Please enter a valid price.").max(1000000),
-    cost: z.number("Please enter a valid cost price.").min(0).max(1000000).nullable().default(null),
-    stock: z.int("Please enter a valid stock.").min(0).max(1000000),
+    originalPrice: z.number("errors.wrongPrice").min(0.01, "errors.wrongPrice").max(1000000),
+    cost: z.number("errors.wrongCost").min(0).max(1000000).nullable().default(null),
+    stock: z.int("errors.wrongStock").min(0).max(1000000),
     // The stock the admin saw in the form
     previousStock: z.int().min(0).optional()
 };
@@ -62,30 +62,30 @@ function hasRightVariants({ colors, optionNames, variants }) {
 }
 
 export const productSchema = z.object({
-    name: requiredText("Please enter the product name.", 200),
-    category: requiredText("Please choose a category.", 100),
+    name: requiredText("errors.productNameRequired", 200),
+    category: requiredText("errors.categoryRequired", 100),
     brand: z.string().trim().max(100).default(""),
-    discount: z.int().min(0).max(90, "The discount cannot be more than 90%.").default(0),
+    discount: z.int().min(0).max(90, "errors.discountTooBig").default(0),
     // Not used when there are variants
     ...saleFields,
     sku: z.string().trim().max(100).default(""),
     status: z.enum(["Active", "Hidden"]),
-    description: requiredText("Please enter the product description.", 5000),
+    description: requiredText("errors.descriptionRequired", 5000),
     image: imageRule,
     colors: z.array(z.object({
-        name: requiredText("Please choose a color.", 50),
+        name: requiredText("errors.colorRequired", 50),
         image: imageRule
     })).max(20).default([])
-        .refine(colors => isUnique(colors.map(color => color.name)), "Every color needs a different name."),
+        .refine(colors => isUnique(colors.map(color => color.name)), "errors.sameColor"),
     specifications: z.array(z.object({
-        name: requiredText("Please enter the name of the specification.", 50),
-        value: requiredText("Please enter the value of the specification.", 200)
+        name: requiredText("errors.specificationNameRequired", 50),
+        value: requiredText("errors.specificationValueRequired", 200)
     })).max(30).default([])
-        .refine(list => isUnique(list.map(item => item.name)), "Every specification needs a different name."),
-    optionNames: z.array(requiredText("Please enter the name of the option.", 50)).max(3).default([])
-        .refine(isUnique, "Every option needs a different name."),
-    variants: z.array(variantSchema).max(100, "A product can have up to 100 combinations.").default([])
-}).refine(hasRightVariants, "Please check the options of the product.");
+        .refine(list => isUnique(list.map(item => item.name)), "errors.sameSpecification"),
+    optionNames: z.array(requiredText("errors.optionNameRequired", 50)).max(3).default([])
+        .refine(isUnique, "errors.sameOption"),
+    variants: z.array(variantSchema).max(100, "errors.tooManyVariants").default([])
+}).refine(hasRightVariants, "errors.wrongOptions");
 
 
 /* ==================== Helpers ==================== */
@@ -138,11 +138,11 @@ async function saveProduct(save) {
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError) {
             if (error.code === "P2002") {
-                throw new ApiError(409, "PRODUCT_USED", "Another product already has this SKU.");
+                throw new ApiError(409, "PRODUCT_USED", "errors.usedSku");
             }
 
             if (error.code === "P2003") {
-                throw new ApiError(400, "INVALID_CATEGORY", "Please choose a category.");
+                throw new ApiError(400, "INVALID_CATEGORY", "errors.categoryRequired");
             }
         }
 
@@ -157,7 +157,7 @@ async function lockProduct(transaction, id) {
     const product = await transaction.product.findUnique({ where: { id }, include: productDetails });
 
     if (!product) {
-        throw new ApiError(404, "NOT_FOUND", "This product does not exist.");
+        throw new ApiError(404, "NOT_FOUND", "errors.productNotFound");
     }
 
     return product;
@@ -231,9 +231,9 @@ export async function deleteProduct(adminId, id) {
 
 // discount: 0 ends the offer and returns the original prices
 export const offerSchema = z.object({
-    productIds: z.array(z.string().max(200)).min(1, "Please choose at least one product.").max(500),
-    discount: z.int("Enter a discount from 1% to 90%.")
-        .min(0, "Enter a discount from 1% to 90%.").max(90, "Enter a discount from 1% to 90%.")
+    productIds: z.array(z.string().max(200)).min(1, "errors.productsRequired").max(500),
+    discount: z.int("errors.wrongDiscount")
+        .min(0, "errors.wrongDiscount").max(90, "errors.wrongDiscount")
 });
 
 // All the products change together, or nothing changes

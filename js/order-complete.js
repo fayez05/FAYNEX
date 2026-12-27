@@ -33,8 +33,8 @@ if (lastOrder) {
 
         orderNumberElement.textContent =
             order.orderNumber
-                ? "#" + order.orderNumber
-                : "Not available";
+                ? t("orders.number", { number: order.orderNumber })
+                : t("common.notAvailable");
 
     }
 
@@ -45,7 +45,7 @@ if (lastOrder) {
 
         const date = new Date(order.orderDate);
 
-        orderDateElement.textContent = date.toLocaleString("en-GB", {
+        orderDateElement.textContent = formatDate(date, {
             day: "2-digit",
             month: "short",
             year: "numeric",
@@ -56,7 +56,7 @@ if (lastOrder) {
 
     } else if (orderDateElement) {
 
-        orderDateElement.textContent = "Not available";
+        orderDateElement.textContent = t("common.notAvailable");
 
     }
 
@@ -65,7 +65,7 @@ if (lastOrder) {
 
     if (orderStatusElement) {
 
-        orderStatusElement.textContent = order.status || "Pending";
+        orderStatusElement.textContent = getStatusText(order.status);
 
     }
 
@@ -75,19 +75,19 @@ if (lastOrder) {
 
     if (orderNumberElement) {
 
-        orderNumberElement.textContent = "Order not found";
+        orderNumberElement.textContent = t("orderComplete.notFound");
 
     }
 
     if (orderDateElement) {
 
-        orderDateElement.textContent = "Not available";
+        orderDateElement.textContent = t("common.notAvailable");
 
     }
 
     if (orderStatusElement) {
 
-        orderStatusElement.textContent = "Not available";
+        orderStatusElement.textContent = t("common.notAvailable");
 
     }
 

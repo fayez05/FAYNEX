@@ -60,7 +60,7 @@ function saveDemoAccount(changes) {
     const user = users.find(item => item.id === getCurrentUser().id);
 
     if (!user) {
-        throw new Error("Your account was not found. Please log in again.");
+        throw new Error(t("account.notFound"));
     }
 
     Object.assign(user, changes);
@@ -68,7 +68,7 @@ function saveDemoAccount(changes) {
     try {
         saveUsers(users);
     } catch (error) {
-        throw new Error("The browser storage is full. Try a smaller image.", { cause: error });
+        throw new Error(t("account.storageFull"), { cause: error });
     }
 
     return user;
@@ -79,7 +79,7 @@ async function checkDemoPassword(password) {
     const user = getUsers().find(item => item.id === getCurrentUser().id);
 
     if (!user || user.passwordHash !== await hashPassword(password)) {
-        throw new Error("The current password is incorrect.");
+        throw new Error(t("account.wrongPassword"));
     }
 }
 
@@ -142,14 +142,14 @@ function connectConfirmField(form, name, confirmName, message) {
    4. NAME AND PHONE
 ============================== */
 
-connectAccountForm(accountForm, "Profile Not Updated", async function (values) {
+connectAccountForm(accountForm, t("account.profileNotUpdated"), async function (values) {
 
     const firstName = values.firstName.trim();
     const lastName = values.lastName.trim();
     const phone = values.phone.trim();
 
     if (!firstName || !lastName) {
-        throw new Error("Please enter your first and last name.");
+        throw new Error(t("register.enterNames"));
     }
 
     const changes = { firstName, lastName, phone };
@@ -157,7 +157,7 @@ connectAccountForm(accountForm, "Profile Not Updated", async function (values) {
         ? (await sendToServer("PUT", "account", changes)).user
         : saveDemoAccount(changes);
 
-    showAccount(account, "Your profile has been updated.", "Profile Updated");
+    showAccount(account, t("account.profileUpdated"), t("account.profileUpdatedTitle"));
 });
 
 
@@ -178,7 +178,7 @@ async function savePicture(task, message, title) {
     try {
         showAccount(await task(), message, title);
     } catch (error) {
-        showNotification(error.message, "Picture Not Saved", "error");
+        showNotification(error.message, t("account.pictureNotSaved"), "error");
     } finally {
         changePictureButton.disabled = false;
         removePictureButton.disabled = false;
@@ -200,14 +200,14 @@ pictureInput.addEventListener("change", function () {
 
         // The browser makes the picture smaller before it is sent
         const imageData = await resizeImage(file, 300).catch(function () {
-            throw new Error("This image could not be read. Try another one.");
+            throw new Error(t("account.imageNotRead"));
         });
 
         return SERVER_DATA
             ? (await sendToServer("PUT", "account/image", createImageFile(imageData))).user
             : saveDemoAccount({ image: imageData });
 
-    }, "Your new picture has been saved.", "Picture Saved");
+    }, t("account.pictureSaved"), t("account.pictureSavedTitle"));
 });
 
 removePictureButton.addEventListener("click", function () {
@@ -215,7 +215,7 @@ removePictureButton.addEventListener("click", function () {
         return SERVER_DATA
             ? (await sendToServer("DELETE", "account/image")).user
             : saveDemoAccount({ image: "" });
-    }, "Your picture has been removed.", "Picture Removed");
+    }, t("account.pictureRemoved"), t("account.pictureRemovedTitle"));
 });
 
 
@@ -251,10 +251,10 @@ if (languageForm && getAccount()) {
    the account from an open computer.
 ============================== */
 
-connectConfirmField(emailForm, "email", "confirmEmail", "Emails do not match.");
-connectConfirmField(passwordForm, "newPassword", "confirmPassword", "Passwords do not match.");
+connectConfirmField(emailForm, "email", "confirmEmail", t("account.emailsDoNotMatch"));
+connectConfirmField(passwordForm, "newPassword", "confirmPassword", t("register.passwordsDoNotMatch"));
 
-connectAccountForm(emailForm, "Email Not Changed", async function (values) {
+connectAccountForm(emailForm, t("account.emailNotChanged"), async function (values) {
 
     const { currentPassword } = values;
     const email = values.email.trim().toLowerCase();
@@ -270,17 +270,17 @@ connectAccountForm(emailForm, "Email Not Changed", async function (values) {
         const emailOwner = findUserByEmail(email);
 
         if (emailOwner && emailOwner.id !== getCurrentUser().id) {
-            throw new Error("This email is already used by another account.");
+            throw new Error(t("account.usedEmail"));
         }
 
         account = saveDemoAccount({ email });
     }
 
     emailForm.reset();
-    showAccount(account, "Use the new email the next time you log in.", "Email Changed");
+    showAccount(account, t("account.emailChanged"), t("account.emailChangedTitle"));
 });
 
-connectAccountForm(passwordForm, "Password Not Changed", async function ({ currentPassword, newPassword }) {
+connectAccountForm(passwordForm, t("account.passwordNotChanged"), async function ({ currentPassword, newPassword }) {
 
     if (SERVER_DATA) {
         await sendToServer("PUT", "account/password", { currentPassword, newPassword });
@@ -290,7 +290,7 @@ connectAccountForm(passwordForm, "Password Not Changed", async function ({ curre
     }
 
     passwordForm.reset();
-    showNotification("Your password has been changed.", "Password Changed");
+    showNotification(t("account.passwordChanged"), t("account.passwordChangedTitle"));
 });
 
 
@@ -313,7 +313,7 @@ async function deleteDemoAccount(password) {
     const orders = getAllOrders();
 
     if (orders.some(order => isMine(order) && !FINISHED_STATUSES.includes(order.status))) {
-        throw new Error("You have an order that has not arrived yet. Cancel it or wait until it is delivered.");
+        throw new Error(t("account.hasOpenOrder"));
     }
 
     localStorage.setItem("faynexOrders", JSON.stringify(orders.map(function (order) {
@@ -338,12 +338,12 @@ async function deleteDemoAccount(password) {
 }
 
 if (deleteAccountForm) {
-    connectAccountForm(deleteAccountForm, "Account Not Deleted", async function ({ password }) {
+    connectAccountForm(deleteAccountForm, t("account.notDeleted"), async function ({ password }) {
 
         const isSure = await askToConfirm(
-            "Delete Account",
-            "Your account, reviews, cart, and wishlist will be deleted. This cannot be undone.",
-            "Delete"
+            t("profile.deleteAccount"),
+            t("account.deleteQuestion"),
+            t("common.delete")
         );
 
         if (!isSure) {

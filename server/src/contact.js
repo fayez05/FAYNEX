@@ -10,9 +10,9 @@ import { emailRule } from "./users.js";
 
 /* ==================== Data Rules ==================== */
 
-const requiredText = maxLength => z.string("Please fill in all fields.").trim()
-    .min(1, "Please fill in all fields.")
-    .max(maxLength, `Please write less than ${maxLength} characters.`);
+const requiredText = maxLength => z.string("errors.fieldsRequired").trim()
+    .min(1, "errors.fieldsRequired")
+    .max(maxLength, "errors.textTooLong");
 
 export const messageSchema = z.object({
     name: requiredText(200),
@@ -55,7 +55,7 @@ export async function saveSubscriber(email) {
     const { count } = await db.subscriber.createMany({ data: { email }, skipDuplicates: true });
 
     if (count === 0) {
-        throw new ApiError(409, "ALREADY_SUBSCRIBED", "This email is already subscribed to our newsletter.");
+        throw new ApiError(409, "ALREADY_SUBSCRIBED", "errors.alreadySubscribed");
     }
 }
 

@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Website Title -->
-    <title>FAYNEX | Page Not Found</title>
+    <title data-i18n="notFoundPage.title">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" data-root-link="images/favicon.png">
@@ -208,7 +208,7 @@
     <header class="error-header">
 
         <a href="index.html" data-root-link="index.html">
-            <img src="images/FAYNEX-logo.png" data-root-src="images/FAYNEX-logo.png" alt="FAYNEX Logo">
+            <img src="images/FAYNEX-logo.png" data-root-src="images/FAYNEX-logo.png" data-i18n-alt="nav.logo">
         </a>
 
     </header>
@@ -226,23 +226,20 @@
 
             <div class="error-code">404</div>
 
-            <h1>Page Not Found</h1>
+            <h1 data-i18n="notFoundPage.heading"></h1>
 
-            <p>
-                Sorry, the page you are looking for doesn't exist or has been moved.
-                Let's get you back to shopping.
-            </p>
+            <p data-i18n="notFoundPage.text"></p>
 
             <div class="error-actions">
 
                 <a href="index.html" class="home-btn" data-root-link="index.html">
                     <i class="fa-solid fa-house"></i>
-                    Back to Home
+                                        <span data-i18n="notFoundPage.home"></span>
                 </a>
 
                 <a href="pages/shop.html" class="shop-btn" data-root-link="pages/shop.html">
                     <i class="fa-solid fa-bag-shopping"></i>
-                    Go to Shop
+                                        <span data-i18n="notFoundPage.shop"></span>
                 </a>
 
             </div>
@@ -254,11 +251,7 @@
 
     <!-- ==================== Footer ==================== -->
 
-    <footer class="error-footer">
-
-        © 2026 FAYNEX. All Rights Reserved.
-
-    </footer>
+    <footer class="error-footer" data-i18n="footer.rights"></footer>
 
 
     <!-- ==================== JavaScript ==================== -->
@@ -294,6 +287,20 @@
 
         document.querySelectorAll("[data-root-src]").forEach(function (image) {
             image.src = projectRoot + image.dataset.rootSrc;
+        });
+
+
+        /* ==============================
+           3. THE LANGUAGE
+           These files fill the texts of the page
+        ============================== */
+
+        ["locales/en", "locales/ar", "i18n"].forEach(function (name) {
+            const script = document.createElement("script");
+            script.src = `${projectRoot}js/${name}.js`;
+            // In this order
+            script.async = false;
+            document.body.append(script);
         });
 
     </script>

@@ -25,12 +25,12 @@ export const orderSchema = z.object({
     customer: profileSchema.extend({ email: emailRule }),
     shippingAddress: z.object({
         country: z.literal("Jordan"),
-        governorate: z.enum(GOVERNORATES, "Please choose a governorate."),
-        streetAddress: z.string().trim().min(1, "Please enter your street address.").max(200),
+        governorate: z.enum(GOVERNORATES, "errors.governorateRequired"),
+        streetAddress: z.string().trim().min(1, "errors.streetRequired").max(200),
         apartment: optionalText,
         zipCode: optionalText
     }),
-    paymentMethod: z.enum(["Card", "CashOnDelivery"], "Please choose a payment method."),
+    paymentMethod: z.enum(["Card", "CashOnDelivery"], "errors.paymentRequired"),
     coupon: z.string().trim().toUpperCase().default(""),
     // What the customer saw, to stop if a price changed since then
     expectedTotal: z.number()
@@ -102,7 +102,7 @@ function getOrderId(orderNumber) {
     const id = Number(/^FYN-(\d{1,9})$/.exec(orderNumber)?.[1]);
 
     if (!id) {
-        throw new ApiError(404, "NOT_FOUND", "This order does not exist.");
+        throw new ApiError(404, "NOT_FOUND", "errors.orderNotFound");
     }
 
     return id;
@@ -145,8 +145,8 @@ export async function changeStock(transaction, items, direction) {
             const name = getVariantName(product, item);
 
             throw new ApiError(409, "NOT_ENOUGH_STOCK", variant.stock === 0
-                ? `${name} is out of stock.`
-                : `Only ${variant.stock} of ${name} left in stock.`);
+                ? "errors.outOfStock"
+                : "errors.onlyLeft", { name, stock: variant.stock });
         }
 
         const data = { stock: { increment: change } };
@@ -170,7 +170,7 @@ function getOrderItems(cart) {
 
         if (product.status !== "Active" || !variant) {
             throw new ApiError(409, "PRODUCT_NOT_AVAILABLE",
-                `${product.name} is no longer available. Please remove it from your cart.`);
+                "errors.notAvailable", { name: product.name });
         }
 
         return {
@@ -197,7 +197,7 @@ export async function placeOrder(userId, { customer, shippingAddress, paymentMet
         const cartProducts = await transaction.cartItem.findMany({ where: { userId } });
 
         if (cartProducts.length === 0) {
-            throw new ApiError(400, "EMPTY_CART", "Your cart is empty.");
+            throw new ApiError(400, "EMPTY_CART", "errors.emptyCart");
         }
 
         await changeStock(transaction, cartProducts, -1);
@@ -215,7 +215,7 @@ export async function placeOrder(userId, { customer, shippingAddress, paymentMet
 
         if (toCents(totals.total) !== toCents(expectedTotal)) {
             throw new ApiError(409, "CART_CHANGED",
-                "Your cart or a price has changed. Please check your cart again.");
+                "errors.cartChanged");
         }
 
         const newOrder = await transaction.order.create({
@@ -272,7 +272,7 @@ export async function changeOrderStatus(orderNumber, status, beforeChange) {
         const oldOrder = await transaction.order.findUnique({ where: { id }, include: orderDetails });
 
         if (!oldOrder) {
-            throw new ApiError(404, "NOT_FOUND", "This order does not exist.");
+            throw new ApiError(404, "NOT_FOUND", "errors.orderNotFound");
         }
 
         await beforeChange(oldOrder, transaction);
@@ -310,11 +310,11 @@ export function cancelMyOrder(userId, orderNumber) {
 
         // The same answer for the order of another customer
         if (order.userId !== userId) {
-            throw new ApiError(404, "NOT_FOUND", "This order does not exist.");
+            throw new ApiError(404, "NOT_FOUND", "errors.orderNotFound");
         }
 
         if (order.status !== "Pending") {
-            throw new ApiError(409, "CANNOT_CANCEL", "This order can no longer be cancelled.");
+            throw new ApiError(409, "CANNOT_CANCEL", "errors.cannotCancel");
         }
     });
 }

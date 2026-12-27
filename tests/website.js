@@ -47,7 +47,10 @@ const test = base.extend({
             // The API answers 4xx when it refuses wrong data
             const firstProblem = response.url().includes("/api/") ? 500 : 400;
 
-            if (response.url().startsWith(baseURL) && response.status() >= firstProblem) {
+            // The server always answers 404 with this page
+            const isNotFoundPage = response.url().endsWith("/404.html");
+
+            if (response.url().startsWith(baseURL) && response.status() >= firstProblem && !isNotFoundPage) {
                 problems.push(`Missing file: ${response.url()}`);
             }
         });

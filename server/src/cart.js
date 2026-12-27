@@ -13,23 +13,23 @@ import { findVariant, getItemImage, withVariants } from "./variants.js";
 const MAX_QUANTITY = 1000;
 
 const cartItemSchema = z.object({
-    id: z.string("Please choose a product."),
+    id: z.string("errors.productRequired"),
     color: z.string().default(""),
     option: z.string().default(""),
     // 0 removes the product
-    quantity: z.int("The quantity is not valid.").min(0).max(MAX_QUANTITY)
+    quantity: z.int("errors.wrongQuantity").min(0).max(MAX_QUANTITY)
 });
 
 export const cartSchema = z.object({
-    items: z.array(cartItemSchema, "The cart is not valid.").max(100)
+    items: z.array(cartItemSchema, "errors.wrongCart").max(100)
 });
 
 export const wishlistSchema = z.object({
     products: z.array(z.object({
-        id: z.string("Please choose a product."),
+        id: z.string("errors.productRequired"),
         // 0 removes the product
         quantity: z.int().min(0).max(1)
-    }), "The wishlist is not valid.").max(500)
+    }), "errors.wrongWishlist").max(500)
 });
 
 
@@ -123,7 +123,7 @@ export async function changeCart(userId, items) {
         const newItems = items.filter(item => item.quantity > 0);
 
         if ((await getValidItems(transaction, newItems)).length !== newItems.length) {
-            throw new ApiError(400, "INVALID_CART", "This product is not available anymore.");
+            throw new ApiError(400, "INVALID_CART", "errors.productGone");
         }
 
         for (const item of newItems) {

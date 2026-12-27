@@ -14,25 +14,25 @@ import { hashPassword, isCorrectPassword } from "./passwords.js";
 
 const requiredText = message => z.string(message).trim().min(1, message).max(100);
 
-export const emailRule = z.string("Please enter your email.").trim().toLowerCase()
-    .pipe(z.email("Please enter a valid email address.").max(200));
+export const emailRule = z.string("errors.emailRequired").trim().toLowerCase()
+    .pipe(z.email("errors.wrongEmail").max(200));
 
 // The same rule as the forms, e.g. 0791234567 or +962791234567
-export const phoneRule = z.string("Please enter your phone number.").trim()
-    .regex(/^(07[789]\d{7}|\+9627[789]\d{7})$/, "Please enter a valid Jordanian phone number.");
+export const phoneRule = z.string("errors.phoneRequired").trim()
+    .regex(/^(07[789]\d{7}|\+9627[789]\d{7})$/, "errors.wrongPhone");
 
 // Spaces around a password are usually a copy mistake
-export const passwordRule = z.string("Please enter a password.").trim()
-    .min(8, "The password must have at least 8 characters.")
-    .max(200, "The password is too long.");
+export const passwordRule = z.string("errors.passwordRequired").trim()
+    .min(8, "errors.passwordTooShort")
+    .max(200, "errors.passwordTooLong");
 
 export const profileSchema = z.object({
-    firstName: requiredText("Please enter your first name."),
-    lastName: requiredText("Please enter your last name."),
+    firstName: requiredText("errors.firstNameRequired"),
+    lastName: requiredText("errors.lastNameRequired"),
     phone: phoneRule
 });
 
-const languageRule = z.enum(["en", "ar"], "Please choose a language.");
+const languageRule = z.enum(["en", "ar"], "errors.languageRequired");
 
 export const languageSchema = z.object({ language: languageRule });
 
@@ -43,13 +43,13 @@ export const registerSchema = profileSchema.extend({
 });
 
 export const loginSchema = z.object({
-    email: z.string("Please enter your email.").trim().toLowerCase(),
-    password: z.string("Please enter your password.").max(200),
+    email: z.string("errors.emailRequired").trim().toLowerCase(),
+    password: z.string("errors.yourPasswordRequired").max(200),
     // Keep the login after the browser closes
     remember: z.boolean().default(false)
 });
 
-const currentPasswordRule = z.string("Please enter your current password.").max(200);
+const currentPasswordRule = z.string("errors.currentPasswordRequired").max(200);
 
 export const changePasswordSchema = z.object({
     currentPassword: currentPasswordRule,
@@ -90,7 +90,7 @@ async function saveUser(save) {
         return await save();
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-            throw new ApiError(409, "EMAIL_USED", "This email is already used by another account.");
+            throw new ApiError(409, "EMAIL_USED", "errors.usedEmail");
         }
 
         throw error;
@@ -115,7 +115,7 @@ function deleteResetLink(userId) {
 
 async function checkCurrentPassword(user, password) {
     if (!await isCorrectPassword(password, user.passwordHash)) {
-        throw new ApiError(400, "WRONG_PASSWORD", "The current password is incorrect.");
+        throw new ApiError(400, "WRONG_PASSWORD", "errors.wrongPassword");
     }
 }
 
@@ -162,7 +162,7 @@ export function changePicture(userId, data) {
 /* ==================== Delete an Account ==================== */
 
 const hasOpenOrders = () => new ApiError(409, "OPEN_ORDERS",
-    "You have an order that has not arrived yet. Cancel it or wait until it is delivered.");
+    "errors.openOrder");
 
 // Old orders stay for the sales numbers, without the customer.
 // The database deletes the sessions, cart, wishlist, and reviews.
@@ -240,7 +240,7 @@ export async function checkLogin({ email, password }) {
     const isCorrect = await isCorrectPassword(password, user?.passwordHash ?? unusedHash);
 
     if (!user || !isCorrect) {
-        throw new ApiError(401, "LOGIN_FAILED", "The email or password is incorrect.");
+        throw new ApiError(401, "LOGIN_FAILED", "errors.loginFailed");
     }
 
     return user;

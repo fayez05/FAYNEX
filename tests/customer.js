@@ -60,7 +60,7 @@ export async function addToCart(page, productId = "apple-watch-ultra") {
 
 export async function fillAddress(page) {
     await page.locator("#checkout-form select").nth(1).selectOption("Amman");
-    await page.getByPlaceholder("Street Address").fill("Street 1");
+    await page.locator("#checkout-form [name=streetAddress]").fill("Street 1");
 }
 
 // Starts from the Checkout page, and pays on delivery
@@ -70,7 +70,7 @@ export async function placeOrder(page) {
     await page.locator("input[name=payment][value=cod]").check();
     await page.locator(".place-order").click();
 
-    await expect(page.locator("#order-number")).toHaveText("#FYN-1");
+    await expect(page.locator("#order-number")).toHaveText(/^#?FYN-1$/);
 }
 
 

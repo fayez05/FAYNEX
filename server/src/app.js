@@ -59,7 +59,7 @@ app.use("/api", contactRouter);
 app.use("/api/admin", adminRouter);
 
 app.use("/api", function () {
-    throw new ApiError(404, "NOT_FOUND", "This API route does not exist.");
+    throw new ApiError(404, "NOT_FOUND", "errors.routeNotFound");
 });
 
 

@@ -18,7 +18,7 @@ export async function saveImage(data, transaction = db) {
 
     // Check the file itself, because the sender can lie about its type
     if (!isJpeg(data)) {
-        throw new ApiError(400, "INVALID_IMAGE", "This image could not be read. Try another one.");
+        throw new ApiError(400, "INVALID_IMAGE", "errors.imageNotRead");
     }
 
     const { id } = await transaction.image.create({ data: { data } });

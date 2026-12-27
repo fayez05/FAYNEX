@@ -4,6 +4,7 @@
 
    {{name}}: a value from the code
    _one, _two, _few, _many, _other: the forms for a count
+   \u200E: keeps the minus on the left of the number
 ================================================== */
 
 const TEXTS_AR = {
@@ -28,6 +29,46 @@ const TEXTS_AR = {
     "common.enterYourPassword": "أدخل كلمة المرور",
     "common.enterAValidJordanianPhone": "أدخل رقم هاتف أردني صحيح، مثل 0791234567",
     "common.mainLanguage": "اللغة الأساسية",
+    "common.cart": "السلة",
+    "common.checkout": "الدفع",
+    "common.complete": "اكتمال الطلب",
+    "common.product": "المنتج",
+    "common.quantity": "الكمية",
+    "common.total": "المجموع",
+    "common.remove": "إزالة",
+    "common.orderSummary": "ملخص الطلب",
+    "common.subtotal": "المجموع الفرعي",
+    "common.discount": "الخصم",
+    "common.shipping": "التوصيل",
+    "common.free": "مجاني",
+    "common.includes16Tax": "يشمل ضريبة 16%",
+    "common.continueShopping": "متابعة التسوق",
+    "common.emailAddress": "البريد الإلكتروني",
+    "common.specifications": "المواصفات",
+    "common.customer": "العميل",
+    "common.logout": "تسجيل الخروج",
+    "common.yourPicture": "صورتك",
+    "common.chooseAPicture": "اختر صورة",
+    "common.orders": "الطلبات",
+    "common.settings": "الإعدادات",
+    "common.myProfile": "ملفي الشخصي",
+    "common.saveChanges": "حفظ التغييرات",
+    "common.changeEmail": "تغيير البريد الإلكتروني",
+    "common.newEmail": "البريد الإلكتروني الجديد",
+    "common.confirmNewEmail": "تأكيد البريد الإلكتروني الجديد",
+    "common.currentPassword": "كلمة المرور الحالية",
+    "common.yourEmailNowIs": "بريدك الإلكتروني الحالي هو",
+    "common.changePassword": "تغيير كلمة المرور",
+    "common.newPassword": "كلمة المرور الجديدة",
+    "common.confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+    "common.recentOrders": "آخر الطلبات",
+    "common.orderId": "رقم الطلب",
+    "common.date": "التاريخ",
+    "common.status": "الحالة",
+    "common.priceJod": "السعر (د.أ)",
+    "common.notAvailable": "غير متوفر",
+    "common.comma": "، ",
+    "common.delete": "حذف",
 
 
     /* ==================== Navbar and Footer ==================== */
@@ -65,12 +106,40 @@ const TEXTS_AR = {
     "notice.loginForWishlist": "يرجى تسجيل الدخول لحفظ المنتجات في المفضلة.",
     "notice.removedFromFavorites": "تمت إزالة {{name}} من المفضلة.",
     "notice.removedFromFavoritesTitle": "أزيل من المفضلة",
+    "notice.demoHasNoEmails": "النسخة التجريبية لا ترسل رسائل بريد. هذا يعمل في المتجر الحقيقي.",
 
     "coupon.notValid": "رمز الكوبون غير صالح.",
     "coupon.used_one": "لقد استخدمت هذا الكوبون من قبل.",
     "coupon.used_two": "لقد استخدمت هذا الكوبون مرتين من قبل.",
     "coupon.used_few": "لقد استخدمت هذا الكوبون {{count}} مرات من قبل.",
     "coupon.used_other": "لقد استخدمت هذا الكوبون {{count}} مرة من قبل.",
+    "coupon.applied": "تم تطبيق الكوبون! وفرت {{percent}}%.",
+    "coupon.enterCode": "يرجى إدخال رمز الكوبون.",
+    "coupon.notValidAnymore": "لم يعد الكوبون صالحًا.",
+
+
+    /* ==================== Names of the Saved Data ==================== */
+
+    "status.Pending": "قيد الانتظار",
+    "status.Processing": "قيد التجهيز",
+    "status.Shipped": "تم الشحن",
+    "status.Delivered": "تم التوصيل",
+    "status.Cancelled": "ملغي",
+
+    "governorate.Amman": "عمّان",
+    "governorate.Irbid": "إربد",
+    "governorate.Zarqa": "الزرقاء",
+    "governorate.Aqaba": "العقبة",
+    "governorate.Madaba": "مادبا",
+    "governorate.Karak": "الكرك",
+    "governorate.Mafraq": "المفرق",
+    "governorate.Jerash": "جرش",
+    "governorate.Ajloun": "عجلون",
+    "governorate.Tafilah": "الطفيلة",
+    "governorate.Ma'an": "معان",
+    "governorate.Balqa": "البلقاء",
+
+    "country.Jordan": "الأردن",
 
 
     /* ==================== Products ==================== */
@@ -80,7 +149,6 @@ const TEXTS_AR = {
     "product.addToCart": "أضف إلى السلة",
     "product.outOfStock": "نفد من المخزون",
     "product.itemsLeft": "بقي {{count}} فقط",
-    // A mark before the number keeps the minus on its left
     "product.discountBadge": "\u200E-{{percent}}%",
     "product.addToFavorites": "أضف إلى المفضلة",
     "product.removeFromFavorites": "أزل من المفضلة",
@@ -91,6 +159,61 @@ const TEXTS_AR = {
     "product.reviewsCount_many": "{{count}} تقييمًا",
     "product.reviewsCount_other": "{{count}} تقييم",
     "product.aProduct": "منتج",
+    "product.pageTitle": "فاينكس | تفاصيل المنتج",
+    "product.decreaseQuantity": "تقليل الكمية",
+    "product.increaseQuantity": "زيادة الكمية",
+    "product.buyNow": "اشترِ الآن",
+    "product.addToCartButton": "أضف إلى السلة",
+    "product.customerReviews": "تقييمات العملاء",
+    "product.writeAReview": "اكتب تقييمًا",
+    "product.yourReviewOptional": "تعليقك (اختياري)",
+    "product.deleteMyReview": "حذف تقييمي",
+    "product.submitReview": "إرسال التقييم",
+    "product.yourRating": "تقييمك",
+    "product.1Star": "نجمة واحدة",
+    "product.2Stars": "نجمتان",
+    "product.3Stars": "3 نجوم",
+    "product.4Stars": "4 نجوم",
+    "product.5Stars": "5 نجوم",
+    "product.whatDidYouLikeOr": "ما الذي أعجبك أو لم يعجبك في هذا المنتج؟",
+    "product.please": "يرجى",
+    "product.logIn": "تسجيل الدخول",
+    "product.toWriteAReview": "لكتابة تقييم.",
+    "product.onlyCustomersWhoBoughtThis": "يمكن فقط للعملاء الذين اشتروا هذا المنتج تقييمه.",
+    "product.relatedProducts": "منتجات ذات صلة",
+    "product.pageTitleWithName": "فاينكس | {{name}}",
+    "product.selectColor": "اختر اللون {{color}}",
+    "product.notFoundPageTitle": "فاينكس | المنتج غير موجود",
+    "product.notFoundShort": "غير موجود",
+    "product.notFound": "المنتج غير موجود",
+    "product.notFoundHint": "المنتج الذي تبحث عنه غير موجود.",
+    "product.backToShop": "العودة إلى المتجر",
+    "product.save": "وفّر {{price}}",
+    "product.checkQuantity": "يرجى التحقق من الكمية.",
+    "product.invalidQuantity": "كمية غير صحيحة",
+
+
+    /* ==================== Reviews ==================== */
+
+    "review.basedOn_one": "بناءً على تقييم واحد",
+    "review.basedOn_two": "بناءً على تقييمين",
+    "review.basedOn_few": "بناءً على {{count}} تقييمات",
+    "review.basedOn_many": "بناءً على {{count}} تقييمًا",
+    "review.basedOn_other": "بناءً على {{count}} تقييم",
+    "review.beTheFirst": "لا توجد تقييمات بعد. كن أول من يقيّم هذا المنتج.",
+    "review.verified": "عملية شراء مؤكدة",
+    "review.edit": "تعديل تقييمك",
+    "review.update": "تحديث التقييم",
+    "review.chooseRating": "يرجى اختيار تقييم من نجمة إلى 5 نجوم.",
+    "review.ratingRequired": "التقييم مطلوب",
+    "review.notSaved": "لم يتم حفظ التقييم",
+    "review.updated": "تم تحديث تقييمك.",
+    "review.thankYou": "شكرًا على تقييمك!",
+    "review.updatedTitle": "تم تحديث التقييم",
+    "review.addedTitle": "تمت إضافة التقييم",
+    "review.notDeleted": "لم يتم حذف التقييم",
+    "review.deleted": "تم حذف تقييمك.",
+    "review.deletedTitle": "تم حذف التقييم",
 
 
     /* ==================== Home Page ==================== */
@@ -131,9 +254,213 @@ const TEXTS_AR = {
     "newsletter.alreadySubscribed": "مشترك من قبل",
 
 
+    /* ==================== Shop Page ==================== */
+
+    "shop.pageTitle": "فاينكس | المتجر",
+    "shop.ourShop": "متجرنا",
+    "shop.exploreOurLatestElectronicsAnd": "تصفح أحدث الإلكترونيات لدينا واكتشف الجهاز المثالي لأسلوب حياتك.",
+    "shop.allCategories": "كل الأقسام",
+    "shop.filterByCategory": "التصفية حسب القسم",
+    "shop.sortBy": "الترتيب",
+    "shop.newest": "الأحدث",
+    "shop.priceLowToHigh": "السعر: من الأقل إلى الأعلى",
+    "shop.priceHighToLow": "السعر: من الأعلى إلى الأقل",
+    "shop.bestRating": "الأعلى تقييمًا",
+    "shop.sortProducts": "ترتيب المنتجات",
+    "shop.to": "إلى",
+    "shop.chooseACategoryToFilter": "اختر قسمًا لتصفية المنتجات حسب خياراتها ومواصفاتها.",
+    "shop.filters": "الفلاتر",
+    "shop.clearAll": "مسح الكل",
+    "shop.lowestPrice": "أقل سعر",
+    "shop.highestPrice": "أعلى سعر",
+    "shop.noProductsFound": "لا توجد منتجات",
+    "shop.sorryWeCouldntFindAny": "عذرًا، لم نجد أي منتجات تطابق بحثك. جرّب كلمة أخرى أو عدّل الفلاتر.",
+    "shop.clearFilters": "مسح الفلاتر",
+    "shop.previous": "السابق",
+    "shop.next": "التالي",
+    "shop.show": "عرض:",
+    "shop.productsPerPage": "منتجات في الصفحة",
+    "shop.productsPerPage2": "عدد المنتجات في الصفحة",
+    "shop.noProducts": "لا توجد منتجات",
+    "shop.showingAll_one": "<span>عرض</span> <strong>منتج واحد</strong>",
+    "shop.showingAll_two": "<span>عرض</span> <strong>منتجين</strong>",
+    "shop.showingAll_few": "<span>عرض</span> <strong>{{count}}</strong> <span>منتجات</span>",
+    "shop.showingAll_many": "<span>عرض</span> <strong>{{count}}</strong> <span>منتجًا</span>",
+    "shop.showingAll_other": "<span>عرض</span> <strong>{{count}}</strong> <span>منتج</span>",
+    "shop.showingSome": "<span>عرض</span> <strong>{{first}}–{{last}}</strong> <span>من أصل</span> <strong>{{count}}</strong> <span>منتج</span>",
+
+
     /* ==================== Categories Page ==================== */
 
     "categoriesPage.explore": "تصفح القسم",
+    "categoriesPage.pageTitle": "فاينكس | الأقسام",
+    "categoriesPage.exploreCategories": "تصفح الأقسام",
+    "categoriesPage.findExactlyWhatYouNeed": "جد ما تحتاجه بالضبط. تصفح أهم أقسامنا واكتشف أحدث الإلكترونيات والأجهزة الذكية.",
+    "categoriesPage.latestElectronics": "أحدث الإلكترونيات",
+
+
+    /* ==================== About Page ==================== */
+
+    "about.pageTitle": "فاينكس | من نحن",
+    "about.getToKnowUs": "تعرّف علينا",
+    "about.technologyMade": "نجعل التقنية",
+    "about.simple": "أبسط.",
+    "about.welcomeToFaynexYourDestination": "أهلًا بك في فاينكس، وجهتك لأحدث الإلكترونيات والأجهزة الذكية. نجعل اكتشاف جهازك المفضل القادم سهلًا وممتعًا.",
+    "about.exploreOurShop": "تصفح متجرنا",
+    "about.modernElectronicsAtFaynex": "إلكترونيات حديثة في فاينكس",
+    "about.whoWeAre": "من نحن",
+    "about.yourTrustedDestinationForModern": "وجهتك الموثوقة للتقنية الحديثة",
+    "about.atFaynexWeBelieveTechnology": "في فاينكس، نؤمن أن التقنية يجب أن تجعل الحياة اليومية أسهل وأكثر إنتاجية وتواصلًا.",
+    "about.ourStoreBringsTogetherA": "يجمع متجرنا مجموعة من الإلكترونيات الحديثة والأجهزة الذكية، ليساعد العملاء على اكتشاف منتجات تناسب احتياجاتهم وذوقهم وأسلوب حياتهم.",
+    "about.weArePassionateAboutTechnology": "نحن شغوفون بالتقنية وملتزمون بتقديم منتجات عالية الجودة وأسعار منافسة وتجربة تسوق ممتعة.",
+    "about.faynexElectronicsStore": "متجر فاينكس للإلكترونيات",
+
+
+    /* ==================== Contact Page ==================== */
+
+    "contact.pageTitle": "فاينكس | تواصل معنا",
+    "contact.getInTouch": "تواصل معنا",
+    "contact.wereHereTo": "نحن هنا",
+    "contact.help": "لمساعدتك.",
+    "contact.haveAQuestionAboutA": "لديك سؤال عن منتج أو عن طلبك؟ تواصل معنا وسنسعد بمساعدتك.",
+    "contact.contactUs": "راسلنا",
+    "contact.wedLoveToHearFrom": "يسعدنا أن نسمع منك",
+    "contact.whetherYouHaveAQuestion": "سواء كان لديك سؤال أو احتجت إلى مساعدة أو أردت مشاركة رأيك، لا تتردد في التواصل معنا.",
+    "contact.emailUs": "راسلنا بالبريد",
+    "contact.callUs": "اتصل بنا",
+    "contact.ourLocation": "موقعنا",
+    "contact.sendUsAMessage": "أرسل لنا رسالة",
+    "contact.fillOutTheFormBelow": "املأ النموذج أدناه وأخبرنا كيف يمكننا مساعدتك.",
+    "contact.fullName": "الاسم الكامل",
+    "contact.subject": "الموضوع",
+    "contact.yourMessage": "رسالتك",
+    "contact.sendMessage": "إرسال الرسالة",
+    "contact.enterYourFullName": "أدخل اسمك الكامل",
+    "contact.enterYourEmailAddress": "أدخل بريدك الإلكتروني",
+    "contact.whatIsYourMessageAbout": "ما موضوع رسالتك؟",
+    "contact.writeYourMessageHere": "اكتب رسالتك هنا...",
+    "contact.thankYou": "شكرًا لك! وصلتنا رسالتك وسنرد عليك قريبًا.",
+    "contact.sentTitle": "تم إرسال الرسالة",
+    "contact.fillAll": "يرجى تعبئة كل الحقول.",
+    "contact.missing": "معلومات ناقصة",
+    "contact.notSent": "لم يتم إرسال الرسالة",
+
+
+    /* ==================== Cart Page ==================== */
+
+    "cart.pageTitle": "فاينكس | السلة",
+    "cart.price": "السعر",
+    "cart.couponCode": "رمز الكوبون",
+    "cart.applyCoupon": "تطبيق الكوبون",
+    "cart.clearCoupon": "إزالة الكوبون",
+    "cart.proceedToCheckout": "متابعة إلى الدفع",
+    "cart.enterCouponCode": "أدخل رمز الكوبون",
+    "cart.isEmpty": "سلتك فارغة",
+    "cart.isEmptyHint": "يبدو أنك لم تضف أي منتج إلى سلتك بعد.",
+    "cart.removeProduct": "إزالة المنتج",
+    "cart.onlyAvailable": "المتوفر من {{name}} هو {{stock}} فقط.",
+    "cart.limitedStock": "الكمية محدودة",
+    "cart.productRemoved": "تمت إزالة المنتج من سلتك.",
+    "cart.productQuantity": "كمية المنتج",
+
+
+    /* ==================== Checkout Page ==================== */
+
+    "checkout.pageTitle": "فاينكس | الدفع",
+    "checkout.billingInformation": "معلومات الفاتورة",
+    "checkout.phoneNumberEG0791234567": "رقم الهاتف (مثل 0791234567)",
+    "checkout.shippingAddress": "عنوان التوصيل",
+    "checkout.selectGovernorate": "اختر المحافظة",
+    "checkout.governorate": "المحافظة",
+    "checkout.country": "الدولة",
+    "checkout.streetAddress": "اسم الشارع",
+    "checkout.apartmentSuiteBuildingOptional": "الشقة أو الطابق أو البناية (اختياري)",
+    "checkout.zipCode": "الرمز البريدي",
+    "checkout.paymentMethod": "طريقة الدفع",
+    "checkout.creditDebitCard": "بطاقة ائتمان أو خصم",
+    "checkout.cashOnDelivery": "الدفع عند الاستلام",
+    "checkout.cardholderName": "الاسم على البطاقة",
+    "checkout.cardNumber": "رقم البطاقة",
+    "checkout.expiryDateMmYy": "تاريخ الانتهاء (شهر/سنة)",
+    "checkout.cvv": "رمز الأمان",
+    "checkout.placeOrder": "تأكيد الطلب",
+    "checkout.quantity": "الكمية: {{quantity}}",
+    "checkout.notPlaced": "لم يتم إرسال الطلب",
+    "checkout.notAvailable": "لم يعد {{name}} متوفرًا. يرجى إزالته من سلتك.",
+    "checkout.notAvailableTitle": "المنتج غير متوفر",
+    "checkout.outOfStock": "نفد {{name}} من المخزون. يرجى إزالته من سلتك.",
+    "checkout.onlyLeft": "بقي {{stock}} فقط من {{name}} في المخزون. يرجى تقليل الكمية.",
+    "checkout.notEnoughStock": "الكمية غير كافية",
+    "checkout.enterCardName": "يرجى إدخال الاسم المكتوب على البطاقة.",
+    "checkout.enterCardNumber": "يرجى إدخال رقم بطاقة صحيح.",
+    "checkout.enterExpiryDate": "يرجى إدخال تاريخ انتهاء صحيح (شهر/سنة) لم يمضِ بعد.",
+    "checkout.enterCvv": "رمز الأمان هو الأرقام الثلاثة أو الأربعة خلف البطاقة.",
+
+
+    /* ==================== Order Complete Page ==================== */
+
+    "orderComplete.pageTitle": "فاينكس | اكتمل الطلب",
+    "orderComplete.orderPlacedSuccessfully": "تم إرسال طلبك بنجاح!",
+    "orderComplete.thankYouForShoppingWith": "شكرًا لتسوقك من فاينكس. استلمنا طلبك ونعمل على تجهيزه الآن.",
+    "orderComplete.orderNumber": "رقم الطلب",
+    "orderComplete.loading": "جارٍ التحميل...",
+    "orderComplete.orderDate": "تاريخ الطلب",
+    "orderComplete.orderStatus": "حالة الطلب",
+    "orderComplete.viewMyOrders": "عرض طلباتي",
+    "orderComplete.notFound": "لم يتم العثور على الطلب",
+
+
+    /* ==================== Orders of the Customer ==================== */
+
+    "orders.orderNumber": "طلب رقم {{number}}",
+    "orders.items": "القطع",
+    "orders.itemsCount_one": "منتج واحد",
+    "orders.itemsCount_two": "منتجان",
+    "orders.itemsCount_few": "{{count}} منتجات",
+    "orders.itemsCount_many": "{{count}} منتجًا",
+    "orders.itemsCount_other": "{{count}} منتج",
+    "orders.viewDetails": "عرض التفاصيل",
+    "orders.cancelOrder": "إلغاء الطلب",
+    "orders.details": "تفاصيل الطلب",
+    "orders.detailsHint": "راجع معلومات طلبك",
+    "orders.closeDetails": "إغلاق تفاصيل الطلب",
+    "orders.noProducts": "لا توجد تفاصيل للمنتجات.",
+    "orders.products": "المنتجات المطلوبة",
+    "orders.shippingInformation": "معلومات التوصيل",
+    "orders.deliveryAddress": "عنوان التوصيل",
+    "orders.includesTax": "منه ضريبة",
+    "orders.empty": "لم تطلب أي شيء بعد. ستظهر طلباتك هنا بعد إتمام الدفع.",
+    "orders.emptyShort": "لم تطلب أي شيء بعد.",
+    "orders.cancelTitle": "إلغاء الطلب؟",
+    "orders.keepOrder": "الإبقاء على الطلب",
+    "orders.yesCancel": "نعم، ألغِه",
+    "orders.cancelQuestion": "هل أنت متأكد من إلغاء الطلب رقم {{number}}؟ لا يمكن التراجع عن ذلك.",
+    "orders.cancelled": "تم إلغاء الطلب رقم {{number}}.",
+    "orders.cancelledTitle": "تم إلغاء الطلب",
+    "orders.cannotCancel": "لا يمكن الإلغاء",
+    "orders.tooLate": "لم يعد بالإمكان إلغاء هذا الطلب.",
+    "orders.number": "{{number}}",
+
+
+    /* ==================== Login Page ==================== */
+
+    "login.pageTitle": "فاينكس | تسجيل الدخول",
+    "login.welcomeBack": "أهلًا بعودتك",
+    "login.loginToYourFaynexAccount": "سجّل الدخول إلى حسابك في فاينكس",
+    "login.forgotPassword": "نسيت كلمة المرور؟",
+    "login.register": "إنشاء حساب",
+    "login.rememberMeOnThisDevice": "تذكرني على هذا الجهاز",
+    "login.dontHaveAnAccount": "ليس لديك حساب؟",
+    "login.loggedOut": "تم تسجيل خروجك.",
+    "login.loggedOutTitle": "تم تسجيل الخروج",
+    "login.accountDeleted": "تم حذف حسابك.",
+    "login.accountDeletedTitle": "تم حذف الحساب",
+    "login.passwordChanged": "تم تغيير كلمة المرور. يرجى تسجيل الدخول.",
+    "login.toCompleteOrder": "يرجى تسجيل الدخول أو إنشاء حساب لإكمال طلبك.",
+    "login.accountCreated": "تم إنشاء حسابك. يرجى تسجيل الدخول.",
+    "login.accountCreatedTitle": "تم إنشاء الحساب",
+    "login.failed": "تعذر تسجيل الدخول",
+    "login.incorrect": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
 
 
     /* ==================== Register Page ==================== */
@@ -154,9 +481,83 @@ const TEXTS_AR = {
     "register.usedEmailTitle": "البريد مسجل من قبل",
 
 
-    /* ==================== Account ==================== */
+    /* ==================== Forgotten Password Pages ==================== */
+
+    "forgotPassword.pageTitle": "فاينكس | نسيت كلمة المرور",
+    "forgotPassword.forgotYourPassword": "نسيت كلمة المرور؟",
+    "forgotPassword.enterYourEmailAndWe": "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة",
+    "forgotPassword.sendTheLink": "إرسال الرابط",
+    "forgotPassword.ifThisEmailHasAn": "إذا كان لهذا البريد حساب، فالرابط في طريقه إليه. يعمل الرابط لمدة 30 دقيقة. تفقد أيضًا مجلد الرسائل غير المرغوب فيها.",
+    "forgotPassword.backToLogin": "العودة إلى تسجيل الدخول",
+    "forgotPassword.notSent": "لم يتم إرسال الرابط",
+
+    "resetPassword.pageTitle": "فاينكس | كلمة مرور جديدة",
+    "resetPassword.chooseANewPassword": "اختر كلمة مرور جديدة",
+    "resetPassword.itMustHaveAtLeast": "يجب أن تتكون من 8 أحرف على الأقل",
+    "resetPassword.saveThePassword": "حفظ كلمة المرور",
+    "resetPassword.getANewLink": "احصل على رابط جديد",
+    "resetPassword.theLinkDoesNotWork": "الرابط لا يعمل؟",
+    "resetPassword.enterYourNewPassword": "أدخل كلمة المرور الجديدة",
+    "resetPassword.enterItAgain": "أدخلها مرة أخرى",
+
+
+    /* ==================== Profile Page ==================== */
+
+    "profile.pageTitle": "فاينكس | الملف الشخصي",
+    "profile.change": "تغيير",
+    "profile.editProfile": "تعديل الملف الشخصي",
+    "profile.myOrders": "طلباتي",
+    "profile.wishlist": "المفضلة",
+    "profile.profile": "الملف الشخصي",
+    "profile.myAccount": "حسابي",
+    "profile.reviews": "التقييمات",
+    "profile.myWishlist": "مفضلتي",
+    "profile.browseProducts": "تصفح المنتجات",
+    "profile.yourWishlistIsEmpty": "مفضلتك فارغة.",
+    "profile.accountSettings": "إعدادات الحساب",
+    "profile.deleteAccount": "حذف الحساب",
+    "profile.thisDeletesYourAccountReviews": "هذا يحذف حسابك وتقييماتك وسلتك ومفضلتك. يحتفظ المتجر بطلباتك القديمة من دون اسمك أو بريدك أو هاتفك أو عنوانك.",
+    "profile.loadingOrders": "جارٍ تحميل الطلبات...",
+
+
+    /* ==================== Account Forms ==================== */
 
     "account.languageHint": "يفتح المتجر بها على كل أجهزتك. الزر في أعلى الصفحة يغيّر هذه الزيارة فقط.",
     "account.saveLanguage": "حفظ اللغة",
-    "account.languageNotSaved": "لم يتم حفظ اللغة"
+    "account.languageNotSaved": "لم يتم حفظ اللغة",
+    "account.logOut": "تسجيل الخروج",
+    "account.logOutQuestion": "هل أنت متأكد من تسجيل الخروج؟",
+    "account.notLoggedOut": "لم يتم تسجيل الخروج",
+    "account.notFound": "لم يتم العثور على حسابك. يرجى تسجيل الدخول مرة أخرى.",
+    "account.storageFull": "مساحة تخزين المتصفح ممتلئة. جرّب صورة أصغر.",
+    "account.wrongPassword": "كلمة المرور الحالية غير صحيحة.",
+    "account.profileNotUpdated": "لم يتم تحديث الملف الشخصي",
+    "account.profileUpdated": "تم تحديث ملفك الشخصي.",
+    "account.profileUpdatedTitle": "تم تحديث الملف الشخصي",
+    "account.pictureNotSaved": "لم يتم حفظ الصورة",
+    "account.imageNotRead": "تعذرت قراءة هذه الصورة. جرّب صورة أخرى.",
+    "account.pictureSaved": "تم حفظ صورتك الجديدة.",
+    "account.pictureSavedTitle": "تم حفظ الصورة",
+    "account.pictureRemoved": "تمت إزالة صورتك.",
+    "account.pictureRemovedTitle": "تمت إزالة الصورة",
+    "account.emailsDoNotMatch": "البريدان الإلكترونيان غير متطابقين.",
+    "account.emailNotChanged": "لم يتم تغيير البريد",
+    "account.usedEmail": "هذا البريد مستخدم في حساب آخر.",
+    "account.emailChanged": "استخدم البريد الجديد عند تسجيل الدخول في المرة القادمة.",
+    "account.emailChangedTitle": "تم تغيير البريد",
+    "account.passwordNotChanged": "لم يتم تغيير كلمة المرور",
+    "account.passwordChanged": "تم تغيير كلمة المرور.",
+    "account.passwordChangedTitle": "تم تغيير كلمة المرور",
+    "account.hasOpenOrder": "لديك طلب لم يصل بعد. ألغِه أو انتظر حتى يصلك.",
+    "account.notDeleted": "لم يتم حذف الحساب",
+    "account.deleteQuestion": "سيتم حذف حسابك وتقييماتك وسلتك ومفضلتك. لا يمكن التراجع عن ذلك.",
+
+
+    /* ==================== Page Not Found ==================== */
+
+    "notFoundPage.title": "فاينكس | الصفحة غير موجودة",
+    "notFoundPage.heading": "الصفحة غير موجودة",
+    "notFoundPage.text": "عذرًا، الصفحة التي تبحث عنها غير موجودة أو تم نقلها. دعنا نعيدك إلى التسوق.",
+    "notFoundPage.home": "العودة إلى الرئيسية",
+    "notFoundPage.shop": "الذهاب إلى المتجر"
 };

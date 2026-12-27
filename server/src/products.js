@@ -81,7 +81,7 @@ export async function getProduct(id) {
     });
 
     if (!product) {
-        throw new ApiError(404, "NOT_FOUND", "This product does not exist.");
+        throw new ApiError(404, "NOT_FOUND", "errors.productNotFound");
     }
 
     return formatProduct(product);

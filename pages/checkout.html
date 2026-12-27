@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Enter your shipping and payment details to complete your FAYNEX order.">
 
-    <title>FAYNEX | Checkout</title>
+    <title data-i18n="checkout.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -50,7 +50,7 @@
 
 <section class="checkout-section">
 
-    <h1>Checkout</h1>
+    <h1 data-i18n="common.checkout"></h1>
 
     <!-- ==================== Checkout Progress ==================== -->
 
@@ -58,21 +58,21 @@
 
         <a href="cart.html" class="step">
             <i class="fa-solid fa-cart-shopping"></i>
-            <span>Cart</span>
+            <span data-i18n="common.cart"></span>
         </a>
 
         <div class="line"></div>
 
         <div class="step active">
             <i class="fa-solid fa-credit-card"></i>
-            <span>Checkout</span>
+            <span data-i18n="common.checkout"></span>
         </div>
 
         <div class="line"></div>
 
         <div class="step">
             <i class="fa-solid fa-circle-check"></i>
-            <span>Complete</span>
+            <span data-i18n="common.complete"></span>
         </div>
 
     </div>
@@ -90,25 +90,25 @@
 
                 <div class="billing-card">
 
-                    <h2>Billing Information</h2>
+                    <h2 data-i18n="checkout.billingInformation"></h2>
 
                     <div class="form-grid">
 
-                        <input type="text" placeholder="First Name" required>
+                        <input type="text" name="firstName" data-i18n-placeholder="common.firstName" required>
 
-                        <input type="text" placeholder="Last Name" required>
+                        <input type="text" name="lastName" data-i18n-placeholder="common.lastName" required>
 
-                        <input type="email" placeholder="Email Address" required>
+                        <input type="email" data-i18n-placeholder="common.emailAddress" required>
 
                         <input
                             type="tel"
                             id="phone"
                             name="phone"
-                            placeholder="Phone Number (e.g. 0791234567)"
+                            data-i18n-placeholder="checkout.phoneNumberEG0791234567"
                             pattern="(07[789])[0-9]{7}|\+9627[789][0-9]{7}"
                             minlength="10"
                             maxlength="13"
-                            title="Enter a valid Jordanian phone number, e.g. 079******* or +96279*******"
+                            data-i18n-title="common.enterAValidJordanianPhone"
                             required
                         >
 
@@ -122,60 +122,60 @@
 
                 <div class="billing-card">
 
-                    <h2>Shipping Address</h2>
+                    <h2 data-i18n="checkout.shippingAddress"></h2>
 
                     <div class="form-grid">
 
-                        <select id="country" name="country" required>
-                            <option value="Jordan" selected>Jordan</option>
+                        <select id="country" name="country" data-i18n-aria-label="checkout.country" required>
+                            <option value="Jordan" selected data-i18n="country.Jordan"></option>
                         </select>
 
 
 
-                        <select required>
+                        <select name="governorate" data-i18n-aria-label="checkout.governorate" required>
 
-                            <option value="" selected disabled>Select Governorate</option>
+                            <option value="" selected disabled data-i18n="checkout.selectGovernorate"></option>
 
-                            <option>Amman</option>
+                            <option value="Amman" data-i18n="governorate.Amman"></option>
 
-                            <option>Irbid</option>
+                            <option value="Irbid" data-i18n="governorate.Irbid"></option>
 
-                            <option>Zarqa</option>
+                            <option value="Zarqa" data-i18n="governorate.Zarqa"></option>
 
-                            <option>Aqaba</option>
+                            <option value="Aqaba" data-i18n="governorate.Aqaba"></option>
 
-                            <option>Madaba</option>
+                            <option value="Madaba" data-i18n="governorate.Madaba"></option>
 
-                            <option>Karak</option>
+                            <option value="Karak" data-i18n="governorate.Karak"></option>
 
-                            <option>Mafraq</option>
+                            <option value="Mafraq" data-i18n="governorate.Mafraq"></option>
 
-                            <option>Jerash</option>
+                            <option value="Jerash" data-i18n="governorate.Jerash"></option>
 
-                            <option>Ajloun</option>
+                            <option value="Ajloun" data-i18n="governorate.Ajloun"></option>
 
-                            <option>Tafilah</option>
+                            <option value="Tafilah" data-i18n="governorate.Tafilah"></option>
 
-                            <option>Ma'an</option>
+                            <option value="Ma'an" data-i18n="governorate.Ma'an"></option>
 
-                            <option>Balqa</option>
+                            <option value="Balqa" data-i18n="governorate.Balqa"></option>
 
                         </select>
 
 
 
                         <input class="full-width" type="text"
-                            placeholder="Street Address" required>
+                            name="streetAddress" data-i18n-placeholder="checkout.streetAddress" required>
 
 
 
                         <input class="full-width" type="text"
-                            placeholder="Apartment, Suite, Building (Optional)">
+                            name="apartment" data-i18n-placeholder="checkout.apartmentSuiteBuildingOptional">
 
 
 
                         <input class="full-width" type="text"
-                            placeholder="ZIP Code">
+                            name="zipCode" data-i18n-placeholder="checkout.zipCode">
 
                     </div>
 
@@ -189,7 +189,7 @@
 
                 <div class="billing-card">
 
-                    <h2>Payment Method</h2>
+                    <h2 data-i18n="checkout.paymentMethod"></h2>
 
                     <div class="payment-options">
 
@@ -200,7 +200,7 @@
                                 value="card"
                                 checked
                             >
-                            Credit / Debit Card
+                            <span data-i18n="checkout.creditDebitCard"></span>
                         </label>
 
                         <label>
@@ -209,7 +209,7 @@
                                 name="payment"
                                 value="cod"
                             >
-                            Cash on Delivery
+                            <span data-i18n="checkout.cashOnDelivery"></span>
                         </label>
 
                     </div>
@@ -224,7 +224,7 @@
                             <input
                                 type="text"
                                 id="cardholder-name"
-                                placeholder="Cardholder Name"
+                                data-i18n-placeholder="checkout.cardholderName"
                                 autocomplete="cc-name"
                                 required
                             >
@@ -232,7 +232,7 @@
                             <input
                                 type="text"
                                 id="card-number"
-                                placeholder="Card Number"
+                                data-i18n-placeholder="checkout.cardNumber"
                                 inputmode="numeric"
                                 autocomplete="cc-number"
                                 maxlength="19"
@@ -242,7 +242,7 @@
                             <input
                                 type="text"
                                 id="card-expiry"
-                                placeholder="Expiry Date (MM/YY)"
+                                data-i18n-placeholder="checkout.expiryDateMmYy"
                                 inputmode="numeric"
                                 autocomplete="cc-exp"
                                 maxlength="5"
@@ -252,7 +252,7 @@
                             <input
                                 type="password"
                                 id="card-cvv"
-                                placeholder="CVV"
+                                data-i18n-placeholder="checkout.cvv"
                                 inputmode="numeric"
                                 autocomplete="cc-csc"
                                 maxlength="4"
@@ -279,7 +279,7 @@
 
             <div class="checkout-summary">
 
-                <h2>Order Summary</h2>
+                <h2 data-i18n="common.orderSummary"></h2>
 
                 <!-- Products -->
                 <div id="checkout-items">
@@ -292,39 +292,37 @@
 
                 <!-- Subtotal -->
                 <div class="summary-item">
-                    <span>Subtotal</span>
-                    <span id="checkout-subtotal">0.00 JOD</span>
+                    <span data-i18n="common.subtotal"></span>
+                    <span id="checkout-subtotal" ></span>
                 </div>
 
                 <!-- Discount -->
                 <div class="summary-item" id="checkout-discount-row" hidden>
-                    <span>Discount</span>
-                    <span id="checkout-discount">-0.00 JOD</span>
+                    <span data-i18n="common.discount"></span>
+                    <span id="checkout-discount" ></span>
                 </div>
 
                 <!-- Shipping -->
                 <div class="summary-item">
-                    <span>Shipping</span>
-                    <span id="checkout-shipping">Free</span>
+                    <span data-i18n="common.shipping"></span>
+                    <span id="checkout-shipping" data-i18n="common.free"></span>
                 </div>
 
                 <hr>
 
                 <!-- Total -->
                 <div class="summary-item total">
-                    <span>Total</span>
-                    <span id="checkout-total">0.00 JOD</span>
+                    <span data-i18n="common.total"></span>
+                    <span id="checkout-total" ></span>
                 </div>
 
                 <!-- Tax -->
                 <div class="summary-item included-tax">
-                    <span>Includes 16% Tax</span>
-                    <span id="checkout-tax">0.00 JOD</span>
+                    <span data-i18n="common.includes16Tax"></span>
+                    <span id="checkout-tax" ></span>
                 </div>
 
-                <button type="submit" class="place-order">
-                    Place Order
-                </button>
+                <button type="submit" class="place-order" data-i18n="checkout.placeOrder"></button>
 
             </div>
 

@@ -29,7 +29,7 @@ let selectedVariant = currentProduct && getFirstVariant(currentProduct);
 
 function renderProductDetails(product) {
 
-    document.title = "FAYNEX | " + product.name;
+    document.title = t("product.pageTitleWithName", { name: product.name });
 
     // Breadcrumb
     document.getElementById("breadcrumb-product").textContent = product.name;
@@ -100,7 +100,7 @@ function renderColorOptions(product) {
         colorImage.dataset.image = color.image;
         colorImage.tabIndex = 0;
         colorImage.setAttribute("role", "button");
-        colorImage.setAttribute("aria-label", "Select " + color.name + " color");
+        colorImage.setAttribute("aria-label", t("product.selectColor", { color: color.name }));
         colorContainer.appendChild(colorImage);
     });
 }
@@ -158,18 +158,18 @@ function renderOtherOptions(product) {
 // Product not found
 function renderProductNotFound() {
 
-    document.title = "FAYNEX | Product Not Found";
+    document.title = t("product.notFoundPageTitle");
 
-    document.getElementById("breadcrumb-product").textContent = "Not Found";
+    document.getElementById("breadcrumb-product").textContent = t("product.notFoundShort");
 
     const detailsSection = document.querySelector(".product-details");
 
     detailsSection.innerHTML = `
         <div class="product-not-found">
             <i class="fa-solid fa-box-open"></i>
-            <h1>Product Not Found</h1>
-            <p>The product you are looking for does not exist.</p>
-            <a href="shop.html">Back to Shop</a>
+            <h1>${t("product.notFound")}</h1>
+            <p>${t("product.notFoundHint")}</p>
+            <a href="shop.html">${t("product.backToShop")}</a>
         </div>
     `;
 
@@ -303,7 +303,7 @@ function showSelectedVariant() {
     if (!offer.hidden) {
         offer.querySelector(".old-price").textContent = formatCurrency(addTax(originalPrice));
         document.getElementById("offer-saving").textContent =
-            "Save " + formatCurrency(addTax(originalPrice) - addTax(price));
+            t("product.save", { price: formatCurrency(addTax(originalPrice) - addTax(price)) });
     }
 
 
@@ -320,7 +320,7 @@ function showSelectedVariant() {
     buyNowButton.disabled = isOutOfStock;
 
     if (isOutOfStock) {
-        addCartButton.textContent = "Out of Stock";
+        addCartButton.textContent = t("product.outOfStock");
     } else {
         addCartButton.innerHTML = addCartContent;
     }
@@ -393,8 +393,8 @@ function addCurrentProductToCart(isBuyNow = false) {
     if (!Number.isInteger(quantity) || quantity < 1) {
 
         showNotification(
-            "Please check the quantity.",
-            "Invalid Quantity",
+            t("product.checkQuantity"),
+            t("product.invalidQuantity"),
             "error"
         );
 
@@ -463,8 +463,8 @@ function renderReviews() {
     document.getElementById("reviews-average").textContent = summary.average.toFixed(1);
     document.getElementById("reviews-stars").textContent = getStarsText(summary.average);
     document.getElementById("reviews-count").textContent = summary.count
-        ? `Based on ${summary.count} ${summary.count === 1 ? "review" : "reviews"}`
-        : "No reviews yet. Be the first to review this product.";
+        ? t("review.basedOn", { count: summary.count })
+        : t("review.beTheFirst");
 
     // Stars next to the product name
     renderRatingSummary(document.querySelector(".product-right .product-rating"), currentProduct.id);
@@ -493,12 +493,12 @@ function renderReviews() {
         if (review.verified) {
             const badge = document.createElement("span");
             badge.className = "verified-badge";
-            badge.textContent = "Verified Purchase";
+            badge.textContent = t("review.verified");
             header.appendChild(badge);
         }
 
         const date = document.createElement("small");
-        date.textContent = new Date(review.date).toLocaleDateString("en-GB", {
+        date.textContent = formatDate(review.date, {
             day: "2-digit", month: "short", year: "numeric"
         });
 
@@ -544,8 +544,8 @@ function renderReviewForm() {
         return;
     }
 
-    document.getElementById("review-form-title").textContent = myReview ? "Edit Your Review" : "Write a Review";
-    document.getElementById("review-submit-btn").textContent = myReview ? "Update Review" : "Submit Review";
+    document.getElementById("review-form-title").textContent = t(myReview ? "review.edit" : "product.writeAReview");
+    document.getElementById("review-submit-btn").textContent = t(myReview ? "review.update" : "product.submitReview");
     document.getElementById("review-delete-btn").hidden = !myReview;
 
     const commentInput = document.getElementById("review-comment");
@@ -624,12 +624,12 @@ function initializeReviews() {
         }
 
         if (!selectedReviewRating) {
-            showNotification("Please choose a rating from 1 to 5 stars.", "Rating Required", "error");
+            showNotification(t("review.chooseRating"), t("review.ratingRequired"), "error");
             return;
         }
 
         if (!hasCustomerBoughtProduct(currentUser)) {
-            showNotification("Only customers who bought this product can review it.", "Review Not Saved", "error");
+            showNotification(t("product.onlyCustomersWhoBoughtThis"), t("review.notSaved"), "error");
             return;
         }
 
@@ -650,13 +650,13 @@ function initializeReviews() {
             date: new Date().toISOString()
         });
 
-        runFormTask(reviewForm, "Review Not Saved", async function () {
+        runFormTask(reviewForm, t("review.notSaved"), async function () {
 
             await saveReviews(reviews, "PUT", { rating: selectedReviewRating, comment });
 
             showNotification(
-                isUpdate ? "Your review has been updated." : "Thank you for your review!",
-                isUpdate ? "Review Updated" : "Review Added"
+                t(isUpdate ? "review.updated" : "review.thankYou"),
+                t(isUpdate ? "review.updatedTitle" : "review.addedTitle")
             );
         });
     });
@@ -674,9 +674,9 @@ function initializeReviews() {
             return !(review.productId === currentProduct.id && review.userId === currentUser.id);
         });
 
-        runFormTask(reviewForm, "Review Not Deleted", async function () {
+        runFormTask(reviewForm, t("review.notDeleted"), async function () {
             await saveReviews(reviews, "DELETE");
-            showNotification("Your review has been deleted.", "Review Deleted");
+            showNotification(t("review.deleted"), t("review.deletedTitle"));
         });
     });
 }

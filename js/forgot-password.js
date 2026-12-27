@@ -11,10 +11,10 @@ forgotForm.addEventListener("submit", function (event) {
 
     event.preventDefault();
 
-    runFormTask(forgotForm, "Link Not Sent", async function () {
+    runFormTask(forgotForm, t("forgotPassword.notSent"), async function () {
 
         if (!SERVER_DATA) {
-            throw new Error("The demo cannot send emails. This works in the live store.");
+            throw new Error(t("notice.demoHasNoEmails"));
         }
 
         await sendToServer("POST", "auth/forgot-password", { email: forgotForm.elements.email.value });

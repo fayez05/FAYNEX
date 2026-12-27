@@ -130,20 +130,22 @@ function translateInside(container) {
 
 // Fills every part while the browser reads the page,
 // so the visitor never sees it without texts
-const pageReader = new MutationObserver(function (changes) {
+function translateNewParts(changes) {
     changes
         .flatMap(change => [...change.addedNodes])
         .filter(node => node.nodeType === Node.ELEMENT_NODE)
         .forEach(translateInside);
-});
+}
+
+const pageReader = new MutationObserver(translateNewParts);
 
 pageReader.observe(document, { childList: true, subtree: true });
 translateInside(document);
 
 // The scripts of the page add their own parts later, with t()
 document.addEventListener("DOMContentLoaded", function () {
+    translateNewParts(pageReader.takeRecords());
     pageReader.disconnect();
-    translateInside(document);
 });
 
 

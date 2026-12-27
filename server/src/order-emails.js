@@ -6,53 +6,42 @@
 import { config } from "./config.js";
 import { db } from "./db.js";
 import { sendEmail } from "./emails.js";
-
-const formatPrice = price => price.toLocaleString("en-US", {
-    minimumFractionDigits: 2, maximumFractionDigits: 2
-}) + " JOD";
+import { formatPrice, t } from "./i18n.js";
 
 
 /* ==================== Texts ==================== */
 
 // An order is Pending when it is new, or after the admin undoes a change
-const STATUS_TEXTS = {
-    Pending: "Your order is waiting to be prepared.",
-    Processing: "We are preparing your order.",
-    Shipped: "Your order is on its way to you.",
-    Delivered: "Your order has been delivered. We hope you enjoy it.",
-    Cancelled: "Your order has been cancelled."
-};
-
-function getTexts({ orderNumber, status }, isNew) {
+function getTexts(language, { orderNumber: number, status }, isNew) {
     return isNew ? {
-        subject: `We received your order ${orderNumber}`,
-        title: "Thank you for your order",
-        line: `We received your order ${orderNumber}, and we will write to you when it moves.`
+        subject: t(language, "emails.newOrderSubject", { number }),
+        title: t(language, "emails.newOrderTitle"),
+        line: t(language, "emails.newOrderLine", { number })
     } : {
-        subject: `Order ${orderNumber}: ${status}`,
-        title: `Order ${orderNumber}`,
-        line: STATUS_TEXTS[status]
+        subject: t(language, "emails.statusSubject", { number, status: t(language, `status.${status}`) }),
+        title: t(language, "emails.statusTitle", { number }),
+        line: t(language, `statusLine.${status}`)
     };
 }
 
 
 /* ==================== Products and Total ==================== */
 
-function getRows(order) {
+function getRows(language, order) {
 
     const products = order.products.map(function ({ name, color, option, quantity, price }) {
         const choice = [color, option].filter(Boolean).join(", ");
 
         return {
             name: `${quantity} × ${name}${choice ? ` (${choice})` : ""}`,
-            value: formatPrice(price * quantity)
+            value: formatPrice(language, price * quantity)
         };
     });
 
     return [
         ...products,
-        ...(order.discount > 0 ? [{ name: "Discount", value: "-" + formatPrice(order.discount) }] : []),
-        { name: "Total, with tax", value: formatPrice(order.total), isBold: true }
+        ...(order.discount > 0 ? [{ name: t(language, "emails.discount"), value: formatPrice(language, -order.discount) }] : []),
+        { name: t(language, "emails.total"), value: formatPrice(language, order.total), isBold: true }
     ];
 }
 
@@ -69,16 +58,18 @@ async function sendOrderEmail(order, isNew) {
         return;
     }
 
-    const { subject, title, line } = getTexts(order, isNew);
+    const { language } = user;
+    const { subject, title, line } = getTexts(language, order, isNew);
 
     await sendEmail({
         to: user.email,
         name: user.firstName,
+        language,
         subject,
         title,
-        lines: [`Hello ${user.firstName},`, line],
-        rows: getRows(order),
-        button: { text: "See my orders", link: `${config.WEBSITE_URL}/pages/profile.html#orders` }
+        lines: [t(language, "emails.hello", { name: user.firstName }), line],
+        rows: getRows(language, order),
+        button: { text: t(language, "emails.ordersButton"), link: `${config.WEBSITE_URL}/pages/profile.html#orders` }
     });
 }
 

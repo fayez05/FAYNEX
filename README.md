@@ -34,6 +34,7 @@ The store works in two ways:
 - Order details, and cancelling an order while it is pending
 - Emails after an order and for every new status
 - Contact form and newsletter
+- Arabic and English on every page, with the direction of the language. A button changes the language, and every account has a main language for the store and its emails
 
 ### Dashboard
 
@@ -218,7 +219,7 @@ FAYNEX/
 ├── images/            Product and site images
 ├── server/            API and database
 │   ├── prisma/        Tables, migrations, and default data
-│   ├── src/           Express app
+│   ├── src/           Express app, and locales/ with the texts of the errors and emails
 │   └── tests/         API tests
 ├── tests/             Browser tests
 └── docs/              Screenshots
