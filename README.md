@@ -21,7 +21,7 @@ The store works in two ways:
 
 ### Store
 
-- Search, category filter, sorting, and pagination
+- Search, sorting, pagination, and filters by category, price, options, and specifications
 - Product pages with colors and options, where every combination has its own price and stock, a table of specifications, and related products
 - Stars and reviews from customers who bought the product
 - Every price includes the 16% tax, and the order shows how much of it is tax
