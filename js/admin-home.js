@@ -49,19 +49,19 @@ function renderHomeStats() {
 
     document.getElementById("stat-products").textContent = products.length;
     document.getElementById("stat-products-note").textContent =
-        outOfStock ? `${outOfStock} out of stock` : "All in stock";
+        outOfStock ? t("adminDashboard.outOfStock", { number: outOfStock }) : t("adminDashboard.allInStock");
 
     document.getElementById("stat-orders").textContent = orders.length;
     document.getElementById("stat-orders-note").textContent =
-        `${ordersThisMonth.length} this month`;
+        t("adminDashboard.thisMonth", { value: ordersThisMonth.length });
 
     document.getElementById("stat-customers").textContent = customers.length;
     document.getElementById("stat-customers-note").textContent =
-        `${customersThisMonth.length} new this month`;
+        t("adminDashboard.newThisMonth", { number: customersThisMonth.length });
 
     document.getElementById("stat-revenue").textContent = formatAdminPrice(getOrdersRevenue(orders));
     document.getElementById("stat-revenue-note").textContent =
-        `${formatAdminPrice(getOrdersRevenue(ordersThisMonth))} this month`;
+        t("adminDashboard.thisMonth", { value: formatAdminPrice(getOrdersRevenue(ordersThisMonth)) });
 }
 
 
@@ -80,7 +80,7 @@ function renderRecentOrders() {
     const orders = getAdminOrders().slice(0, 5);
 
     if (orders.length === 0) {
-        renderEmptyRow(tableBody, 5, "No orders yet.");
+        renderEmptyRow(tableBody, 5, t("admin.noOrders"));
         return;
     }
 
@@ -90,11 +90,11 @@ function renderRecentOrders() {
 
         return `
             <tr>
-                <td>#${escapeAdminHTML(order.orderNumber)}</td>
+                <td>${escapeAdminHTML(t("orders.number", { number: order.orderNumber }))}</td>
                 <td>${escapeAdminHTML(getOrderCustomerName(order))}</td>
                 <td>${formatAdminDate(order.orderDate)}</td>
                 <td>${formatAdminPrice(order.total)}</td>
-                <td><span class="${getHomeStatusClass(status)}">${status}</span></td>
+                <td><span class="${getHomeStatusClass(status)}">${getStatusText(status)}</span></td>
             </tr>
         `;
 
@@ -126,7 +126,7 @@ function renderTopProducts() {
     const topProducts = getTopProducts(getAllOrders(), 3);
 
     if (topProducts.length === 0) {
-        list.innerHTML = '<p class="empty-row">No sales yet.</p>';
+        list.innerHTML = `<p class="empty-row">${t("adminDashboard.noSales")}</p>`;
         return;
     }
 
@@ -138,7 +138,7 @@ function renderTopProducts() {
                 <img src="${escapeAdminHTML(getSavedImageSrc(product.image))}" alt="${escapeAdminHTML(product.name)}">
                 <div class="product-info">
                     <h4>${escapeAdminHTML(product.name)}</h4>
-                    <span>${product.quantity} Sales</span>
+                    <span>${t("adminReports.salesCount", { count: product.quantity })}</span>
                 </div>
                 <strong>${formatAdminPrice(product.revenue)}</strong>
             </div>
@@ -163,10 +163,10 @@ function renderCustomersOverview() {
 
     container.innerHTML = `
         <ul class="details-list">
-            <li><span>Registered Customers</span><strong>${registered}</strong></li>
-            <li><span>Guest Customers</span><strong>${guests}</strong></li>
-            <li><span>Customers With Orders</span><strong>${withOrders}</strong></li>
-            <li class="total-line"><span>Total Customers</span><span>${customers.length}</span></li>
+            <li><span>${t("adminDashboard.registeredCustomers")}</span><strong>${registered}</strong></li>
+            <li><span>${t("adminDashboard.guestCustomers")}</span><strong>${guests}</strong></li>
+            <li><span>${t("adminDashboard.customersWithOrders")}</span><strong>${withOrders}</strong></li>
+            <li class="total-line"><span>${t("common.totalCustomers")}</span><span>${customers.length}</span></li>
         </ul>
     `;
 }
@@ -218,13 +218,13 @@ function createLowStockHTML() {
                     <a href="${escapeAdminHTML(link)}">${escapeAdminHTML(product.name)}</a>
                     ${choice ? `<small>(${escapeAdminHTML(choice)})</small>` : ""}
                 </span>
-                <strong>${variant.stock > 0 ? `${variant.stock} left` : "Out of stock"}</strong>
+                <strong>${variant.stock > 0 ? t("admin.itemsLeft", { number: variant.stock }) : t("admin.outOfStock")}</strong>
             </li>
         `;
     }).join("");
 
     return `
-        <h3 class="details-title">Low Stock</h3>
+        <h3 class="details-title">${t("admin.lowStock")}</h3>
         <ul class="details-list" id="low-stock-list">${items}</ul>
     `;
 }
@@ -238,20 +238,20 @@ function openNotifications() {
         ? messages.map(function (message) {
             return `
                 <div class="details-grid">
-                    <div><span>From</span><strong>${escapeAdminHTML(message.name)}</strong></div>
-                    <div><span>Email</span><strong>${escapeAdminHTML(message.email)}</strong></div>
-                    <div><span>Subject</span><strong>${escapeAdminHTML(message.subject)}</strong></div>
-                    <div><span>Date</span><strong>${formatAdminDate(message.date)}</strong></div>
+                    <div><span>${t("adminDashboard.from")}</span><strong>${escapeAdminHTML(message.name)}</strong></div>
+                    <div><span>${t("common.email")}</span><strong>${escapeAdminHTML(message.email)}</strong></div>
+                    <div><span>${t("contact.subject")}</span><strong>${escapeAdminHTML(message.subject)}</strong></div>
+                    <div><span>${t("common.date")}</span><strong>${formatAdminDate(message.date)}</strong></div>
                 </div>
                 <p>${escapeAdminHTML(message.message)}</p>
                 <hr class="details-separator">
             `;
         }).join("")
-        : '<p class="empty-row">No messages yet.</p>';
+        : `<p class="empty-row">${t("adminDashboard.noMessages")}</p>`;
 
-    openAdminModal("Notifications", `
+    openAdminModal(t("adminDashboard.notifications"), `
         ${createLowStockHTML()}
-        <h3 class="details-title">Customer Messages</h3>
+        <h3 class="details-title">${t("adminDashboard.customerMessages")}</h3>
         ${messagesHTML}
     `);
 
@@ -262,7 +262,7 @@ function openNotifications() {
 
     if (SERVER_DATA) {
         SERVER_DATA.messages = readMessages;
-        runAdminTask("Not Saved", function () {
+        runAdminTask(t("notice.notSaved"), function () {
             return sendToServer("POST", "admin/messages/read", { ids: messages.map(message => message.id) });
         });
     } else {

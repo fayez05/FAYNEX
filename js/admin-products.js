@@ -21,7 +21,7 @@ document.querySelector(".categories-grid").innerHTML = getStoreCategories().map(
         <div class="category-card" data-filter="${id}">
             <i class="fa-solid ${escapeAdminHTML(category.icon)}"></i>
             <h3>${escapeAdminHTML(category.name)}</h3>
-            <span id="count-${id}">0 Products</span>
+            <span id="count-${id}"></span>
         </div>
     `;
 }).join("");
@@ -54,7 +54,7 @@ function renderProductCounts() {
             : products.filter(product => product.category === category).length;
 
         document.getElementById("count-" + category).textContent =
-            count + (count === 1 ? " Product" : " Products");
+            t("admin.productsCount", { count });
 
         card.classList.toggle("active", productsCategory === category);
     });
@@ -69,18 +69,18 @@ function renderProductCounts() {
 function getProductStatus(product) {
 
     if (product.status === "Hidden") {
-        return { text: "Hidden", className: "status pending-status" };
+        return { text: t("admin.hidden"), className: "status pending-status" };
     }
 
     if (Number(product.stock) <= 0) {
-        return { text: "Out of Stock", className: "status out-stock" };
+        return { text: t("product.outOfStock"), className: "status out-stock" };
     }
 
     if (getVariants(product).some(isLowStock)) {
-        return { text: "Low Stock", className: "status pending-status" };
+        return { text: t("admin.lowStock"), className: "status pending-status" };
     }
 
-    return { text: "Active", className: "status active-status" };
+    return { text: t("admin.active"), className: "status active-status" };
 }
 
 
@@ -107,7 +107,7 @@ function renderProductsTable() {
     productsPage = Math.min(productsPage, totalPages);
 
     if (products.length === 0) {
-        renderEmptyRow(productsBody, 7, "No products found.");
+        renderEmptyRow(productsBody, 7, t("admin.noProducts"));
         renderAdminPagination(productsPagination, 0, PRODUCTS_PER_PAGE, 1, function () {});
         return;
     }
@@ -132,13 +132,13 @@ function renderProductsTable() {
                 <td>${Number(product.stock) || 0}</td>
                 <td><span class="${status.className}">${status.text}</span></td>
                 <td class="actions">
-                    <button class="view-btn" type="button" data-id="${id}" aria-label="View ${name} in the store">
+                    <button class="view-btn" type="button" data-id="${id}" aria-label="${t("adminProducts.viewInStore", { name })}">
                         <i class="fa-solid fa-eye"></i>
                     </button>
-                    <button class="edit-btn" type="button" data-id="${id}" aria-label="Edit ${name}">
+                    <button class="edit-btn" type="button" data-id="${id}" aria-label="${t("admin.editItem", { name })}">
                         <i class="fa-solid fa-pen"></i>
                     </button>
-                    <button class="delete-btn" type="button" data-id="${id}" aria-label="Delete ${name}">
+                    <button class="delete-btn" type="button" data-id="${id}" aria-label="${t("admin.deleteItem", { name })}">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </td>
@@ -167,19 +167,18 @@ function confirmDeleteProduct(productId) {
     }
 
     openAdminModal(
-        "Delete Product",
-        `<p>Are you sure you want to delete <strong>${escapeAdminHTML(product.name)}</strong>?
-         It will be removed from the store. This cannot be undone.</p>`,
+        t("adminProducts.delete"),
+        `<p>${t("adminProducts.deleteQuestion", { name: `<strong>${escapeAdminHTML(product.name)}</strong>` })}</p>`,
         [
-            { text: "Cancel", onClick: closeAdminModal },
+            { text: t("common.cancel"), onClick: closeAdminModal },
             {
-                text: "Delete",
+                text: t("admin.delete"),
                 className: "modal-delete-btn",
                 onClick: async function () {
 
                     closeAdminModal();
 
-                    if (SERVER_DATA && !await runAdminTask("Not Deleted", function () {
+                    if (SERVER_DATA && !await runAdminTask(t("admin.notDeleted"), function () {
                         return sendToServer("DELETE", "admin/products/" + productId);
                     })) {
                         return;
@@ -191,7 +190,7 @@ function confirmDeleteProduct(productId) {
                     renderProductCounts();
                     renderProductsTable();
 
-                    showNotification(product.name + " was deleted.", "Product Deleted");
+                    showNotification(t("admin.itemDeleted", { name: product.name }), t("adminProducts.deletedTitle"));
                 }
             }
         ]
@@ -254,5 +253,5 @@ const savedProductName = sessionStorage.getItem("faynexSavedProduct");
 
 if (savedProductName) {
     sessionStorage.removeItem("faynexSavedProduct");
-    showNotification(savedProductName + " was saved.", "Product Saved");
+    showNotification(t("adminProducts.saved", { name: savedProductName }), t("adminProducts.savedTitle"));
 }

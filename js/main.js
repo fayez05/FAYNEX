@@ -983,6 +983,18 @@ function setCurrentUser(user) {
 }
 
 // Log the user out
+// The server gives these names to the first admin, and to the orders of a deleted account
+const NAMES_FROM_SERVER = {
+    "Store Admin": "admin.storeAdmin",
+    "Deleted Customer": "admin.deletedCustomer"
+};
+
+function getFullName({ firstName = "", lastName = "" }) {
+    const name = `${firstName} ${lastName}`.trim();
+
+    return Object.hasOwn(NAMES_FROM_SERVER, name) ? t(NAMES_FROM_SERVER[name]) : name;
+}
+
 // The picture of an account, or the default one.
 // From the pages and dashboard folders.
 function getAccountImageSrc(user) {

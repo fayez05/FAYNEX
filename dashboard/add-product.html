@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>FAYNEX | Add Product</title>
+    <title data-i18n="adminAddProduct.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -40,7 +40,7 @@
 
             <a href="dashboard.html">
 
-                <img src="../images/FAYNEX-logo.png" alt="FAYNEX Logo">
+                <img src="../images/FAYNEX-logo.png" data-i18n-alt="nav.logo">
 
             </a>
 
@@ -51,63 +51,63 @@
             <li>
                 <a href="dashboard.html">
                     <i class="fa-solid fa-gauge-high"></i>
-                    Dashboard
+                    <span data-i18n="common.dashboard"></span>
                 </a>
             </li>
 
             <li>
                 <a href="products.html">
                     <i class="fa-solid fa-box"></i>
-                    Products
+                    <span data-i18n="common.products"></span>
                 </a>
             </li>
 
             <li>
                 <a href="categories.html">
                     <i class="fa-solid fa-layer-group"></i>
-                    <span>Categories</span>
+                    <span data-i18n="nav.categories"></span>
                 </a>
             </li>
 
             <li class="active">
                 <a href="add-product.html">
                     <i class="fa-solid fa-square-plus"></i>
-                    Add Product
+                    <span data-i18n="common.addProduct"></span>
                 </a>
             </li>
 
             <li>
                 <a href="offers.html">
                     <i class="fa-solid fa-tags"></i>
-                    Offers
+                    <span data-i18n="common.offers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="orders.html">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    Orders
+                    <span data-i18n="common.orders"></span>
                 </a>
             </li>
 
             <li>
                 <a href="customers.html">
                     <i class="fa-solid fa-users"></i>
-                    Customers
+                    <span data-i18n="common.customers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="reports.html">
                     <i class="fa-solid fa-chart-line"></i>
-                    Reports
+                    <span data-i18n="common.reports"></span>
                 </a>
             </li>
 
             <li>
                 <a href="settings.html">
                     <i class="fa-solid fa-gear"></i>
-                    Settings
+                    <span data-i18n="common.settings"></span>
                 </a>
             </li>
 
@@ -119,7 +119,7 @@
 
                 <i class="fa-solid fa-right-from-bracket"></i>
 
-                Logout
+                <span data-i18n="common.logout"></span>
 
             </a>
 
@@ -137,9 +137,9 @@
 
         <div>
 
-            <h1 id="product-form-title">Add Product</h1>
+            <h1 id="product-form-title" data-i18n="common.addProduct"></h1>
 
-            <p id="product-form-subtitle">Add a new product to your store</p>
+            <p id="product-form-subtitle" data-i18n="adminAddProduct.subtitle"></p>
 
         </div>
 
@@ -149,21 +149,21 @@
 
     <section class="settings-card">
 
-        <h2>Product Information</h2>
+        <h2 data-i18n="adminAddProduct.productInformation"></h2>
 
         <form class="product-form" id="product-form" novalidate>
 
             <div class="input-group">
 
-                <label for="product-name">Product Name</label>
+                <label for="product-name" data-i18n="adminAddProduct.productName"></label>
 
-                <input type="text" id="product-name" name="name" placeholder="Enter product name" required>
+                <input type="text" id="product-name" name="name" data-i18n-placeholder="adminAddProduct.enterProductName" required>
 
             </div>
 
             <div class="input-group">
 
-                <label for="product-category">Category</label>
+                <label for="product-category" data-i18n="common.category"></label>
 
                     <!-- The categories are added by products.js -->
                     <select id="product-category" name="category" required data-category-options></select>
@@ -172,15 +172,15 @@
 
             <div class="input-group">
 
-                <label for="product-brand">Brand</label>
+                <label for="product-brand" data-i18n="adminAddProduct.brand"></label>
 
-                <input type="text" id="product-brand" name="brand" placeholder="Apple, Samsung...">
+                <input type="text" id="product-brand" name="brand" data-i18n-placeholder="adminAddProduct.brandExample">
 
             </div>
 
             <div class="input-group" data-single-item>
 
-                <label for="product-price">Price Before Tax (JOD)</label>
+                <label for="product-price" data-i18n="adminAddProduct.priceBeforeTaxJod"></label>
 
                 <input type="number" id="product-price" name="price" placeholder="0.00" min="1" step="0.01" required>
 
@@ -192,7 +192,7 @@
 
             <div class="input-group">
 
-                <label for="product-discount">Discount (%)</label>
+                <label for="product-discount" data-i18n="common.discountPercent"></label>
 
                 <input type="number" id="product-discount" name="discount" placeholder="0" min="0" max="90" step="1">
 
@@ -200,17 +200,17 @@
 
             <div class="input-group" data-single-item>
 
-                <label for="product-cost">Cost Price (JOD)</label>
+                <label for="product-cost" data-i18n="adminAddProduct.costPriceJod"></label>
 
-                <input type="number" id="product-cost" name="cost" placeholder="Optional" min="0" step="0.01">
+                <input type="number" id="product-cost" name="cost" data-i18n-placeholder="adminAddProduct.optional" min="0" step="0.01">
 
-                <small class="input-note">What you pay for one piece, before tax. Customers never see it.</small>
+                <small class="input-note" data-i18n="adminAddProduct.costHint"></small>
 
             </div>
 
             <div class="input-group" data-single-item>
 
-                <label for="product-stock">Stock Quantity</label>
+                <label for="product-stock" data-i18n="adminAddProduct.stockQuantity"></label>
 
                 <input type="number" id="product-stock" name="stock" placeholder="0" min="0" step="1" required>
 
@@ -218,7 +218,7 @@
 
             <div class="input-group">
 
-                <label for="product-sku">Product SKU</label>
+                <label for="product-sku" data-i18n="adminAddProduct.productSku"></label>
 
                 <input type="text" id="product-sku" name="sku" placeholder="SKU-1001">
 
@@ -226,29 +226,33 @@
 
             <div class="input-group">
 
-                <label for="product-status">Status</label>
+                <label for="product-status" data-i18n="common.status"></label>
 
                     <select id="product-status" name="status">
-                        <option value="Active">Active</option>
-                        <option value="Hidden">Hidden</option>
+                        <option value="Active" data-i18n="admin.active"></option>
+                        <option value="Hidden" data-i18n="admin.hidden"></option>
                     </select>
 
             </div>
 
             <div class="input-group full-width">
 
-                <label for="product-description">Description</label>
+                <label for="product-description" data-i18n="adminAddProduct.description"></label>
 
-                <textarea id="product-description" name="description" rows="6" placeholder="Write product description..." required></textarea>
+                <textarea id="product-description" name="description" rows="6" data-i18n-placeholder="adminAddProduct.writeProductDescription" required></textarea>
 
             </div>
 
             <div class="input-group full-width">
 
-                <label for="product-image">Product Image</label>
-                <input type="file" id="product-image" name="image" accept="image/*">
+                <label for="product-image" data-i18n="adminAddProduct.productImage"></label>
+                <div class="file-picker">
+                    <input type="file" id="product-image" name="image" accept="image/*">
+                    <span class="file-picker-button" data-i18n="admin.chooseFile"></span>
+                    <span class="file-picker-name" data-i18n="admin.noFile"></span>
+                </div>
 
-                    <img id="product-image-preview" class="image-preview" alt="Product image preview" hidden>
+                    <img id="product-image-preview" class="image-preview" data-i18n-alt="adminAddProduct.productImagePreview" hidden>
 
             </div>
 
@@ -257,9 +261,9 @@
             <!-- The rows are added by admin-product-options.js -->
             <fieldset class="choices full-width">
 
-                <legend>Colors</legend>
+                <legend data-i18n="adminAddProduct.colors"></legend>
 
-                <p class="input-note">Add a picture for each color. Without one, customers see the product image.</p>
+                <p class="input-note" data-i18n="adminAddProduct.colorsHint"></p>
 
                 <div id="color-rows"></div>
 
@@ -278,22 +282,22 @@
 
                 <button type="button" class="add-row-btn" id="add-color-btn">
                     <i class="fa-solid fa-plus"></i>
-                    Add Color
+                    <span data-i18n="adminAddProduct.addColor"></span>
                 </button>
 
             </fieldset>
 
             <fieldset class="choices full-width">
 
-                <legend>Options</legend>
+                <legend data-i18n="product.options"></legend>
 
-                <p class="input-note">What customers choose, like the memory or the size. Write a comma between the values, or leave them empty if there is no choice.</p>
+                <p class="input-note" data-i18n="adminAddProduct.optionsHint"></p>
 
                 <div id="option-rows"></div>
 
                 <button type="button" class="add-row-btn" id="add-option-btn">
                     <i class="fa-solid fa-plus"></i>
-                    Add Option
+                    <span data-i18n="adminAddProduct.addOption"></span>
                 </button>
 
             </fieldset>
@@ -302,15 +306,15 @@
 
             <fieldset class="choices full-width">
 
-                <legend>Specifications</legend>
+                <legend data-i18n="common.specifications"></legend>
 
-                <p class="input-note">What is the same in all the options. Customers see them in a table on the product page. The empty ones are not saved.</p>
+                <p class="input-note" data-i18n="adminAddProduct.specificationsHint"></p>
 
                 <div id="specification-rows"></div>
 
                 <button type="button" class="add-row-btn" id="add-specification-btn">
                     <i class="fa-solid fa-plus"></i>
-                    Add Specification
+                    <span data-i18n="adminAddProduct.addSpecification"></span>
                 </button>
 
             </fieldset>
@@ -319,9 +323,9 @@
 
             <div class="choices full-width" id="variants-box" hidden>
 
-                <h3>Price and Stock</h3>
+                <h3 data-i18n="adminAddProduct.priceAndStock"></h3>
 
-                <p class="input-note">Remove the combinations that you do not sell. The price and cost are for one piece, before tax. Customers never see the cost.</p>
+                <p class="input-note" data-i18n="adminAddProduct.variantsHint"></p>
 
                 <div class="table-container">
 
@@ -330,11 +334,11 @@
                         <thead>
                             <tr>
                                 <th id="variants-head"></th>
-                                <th>Price (JOD)</th>
-                                <th>Cost (JOD)</th>
-                                <th>Stock</th>
-                                <th>Customers Pay</th>
-                                <th>Your Profit</th>
+                                <th data-i18n="common.priceJod"></th>
+                                <th data-i18n="adminAddProduct.costJod"></th>
+                                <th data-i18n="common.stock"></th>
+                                <th data-i18n="common.customersPay"></th>
+                                <th data-i18n="adminAddProduct.yourProfit"></th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -357,15 +361,11 @@
 
                     <i class="fa-solid fa-floppy-disk"></i>
 
-                    Save Product
+                    <span data-i18n="adminAddProduct.saveProduct"></span>
 
                 </button>
 
-                <button type="button" class="cancel-btn" id="product-cancel-btn">
-
-                    Cancel
-
-                </button>
+                <button type="button" class="cancel-btn" id="product-cancel-btn" data-i18n="common.cancel"></button>
 
             </div>
 

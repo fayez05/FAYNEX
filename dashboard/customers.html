@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>FAYNEX | Customers</title>
+    <title data-i18n="adminCustomers.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -39,7 +39,7 @@
 
             <a href="dashboard.html">
 
-                <img src="../images/FAYNEX-logo.png" alt="FAYNEX Logo">
+                <img src="../images/FAYNEX-logo.png" data-i18n-alt="nav.logo">
 
             </a>
 
@@ -50,63 +50,63 @@
             <li>
                 <a href="dashboard.html">
                     <i class="fa-solid fa-gauge-high"></i>
-                    Dashboard
+                    <span data-i18n="common.dashboard"></span>
                 </a>
             </li>
 
             <li>
                 <a href="products.html">
                     <i class="fa-solid fa-box"></i>
-                    Products
+                    <span data-i18n="common.products"></span>
                 </a>
             </li>
 
             <li>
                 <a href="categories.html">
                     <i class="fa-solid fa-layer-group"></i>
-                    <span>Categories</span>
+                    <span data-i18n="nav.categories"></span>
                 </a>
             </li>
 
             <li>
                 <a href="add-product.html">
                     <i class="fa-solid fa-square-plus"></i>
-                    Add Product
+                    <span data-i18n="common.addProduct"></span>
                 </a>
             </li>
 
             <li>
                 <a href="offers.html">
                     <i class="fa-solid fa-tags"></i>
-                    Offers
+                    <span data-i18n="common.offers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="orders.html">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    Orders
+                    <span data-i18n="common.orders"></span>
                 </a>
             </li>
 
             <li class="active">
                 <a href="customers.html">
                     <i class="fa-solid fa-users"></i>
-                    Customers
+                    <span data-i18n="common.customers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="reports.html">
                     <i class="fa-solid fa-chart-line"></i>
-                    Reports
+                    <span data-i18n="common.reports"></span>
                 </a>
             </li>
 
             <li>
                 <a href="settings.html">
                     <i class="fa-solid fa-gear"></i>
-                    Settings
+                    <span data-i18n="common.settings"></span>
                 </a>
             </li>
 
@@ -118,7 +118,7 @@
 
                 <i class="fa-solid fa-right-from-bracket"></i>
 
-                Logout
+                <span data-i18n="common.logout"></span>
 
             </a>
 
@@ -136,9 +136,9 @@
 
         <div>
 
-            <h1>Customers</h1>
+            <h1 data-i18n="common.customers"></h1>
 
-            <p>Manage your customers</p>
+            <p data-i18n="adminCustomers.manageYourCustomers"></p>
 
         </div>
 
@@ -148,7 +148,7 @@
 
                 <i class="fa-solid fa-magnifying-glass"></i>
 
-                <input type="text" id="customers-search" placeholder="Search customers..." aria-label="Search customers">
+                <input type="text" id="customers-search" data-i18n-placeholder="adminCustomers.searchHint" data-i18n-aria-label="adminCustomers.search">
 
             </div>
 
@@ -164,9 +164,9 @@
 
             <i class="fa-solid fa-users"></i>
 
-            <h3>Total Customers</h3>
+            <h3 data-i18n="common.totalCustomers"></h3>
 
-            <span id="total-customers">0 Customers</span>
+            <span id="total-customers"></span>
 
         </div>
 
@@ -174,9 +174,9 @@
 
             <i class="fa-solid fa-user-check"></i>
 
-            <h3>Active Customers</h3>
+            <h3 data-i18n="adminCustomers.activeCustomers"></h3>
 
-            <span id="active-customers">0 Active</span>
+            <span id="active-customers"></span>
 
         </div>
 
@@ -184,9 +184,9 @@
 
             <i class="fa-solid fa-user-plus"></i>
 
-            <h3>New This Month</h3>
+            <h3 data-i18n="adminCustomers.newThisMonth"></h3>
 
-            <span id="new-customers">0 Customers</span>
+            <span id="new-customers"></span>
 
         </div>
 
@@ -202,13 +202,13 @@
 
                 <tr>
 
-                    <th>Customer</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Orders</th>
-                    <th>Status</th>
-                    <th>Joined</th>
-                    <th>Actions</th>
+                    <th data-i18n="common.customer"></th>
+                    <th data-i18n="common.email"></th>
+                    <th data-i18n="common.phone"></th>
+                    <th data-i18n="common.orders"></th>
+                    <th data-i18n="common.status"></th>
+                    <th data-i18n="adminCustomers.joined"></th>
+                    <th data-i18n="common.actions"></th>
 
                 </tr>
 
@@ -230,7 +230,7 @@
     <!-- ================= Newsletter Subscribers ================= -->
 
     <h2 class="admin-section-title">
-        Newsletter Subscribers
+        <span data-i18n="adminCustomers.newsletterSubscribers"></span>
         <span id="subscribers-count">0</span>
     </h2>
 
@@ -242,9 +242,9 @@
 
                 <tr>
                     <th>#</th>
-                    <th>Email</th>
-                    <th>Subscribed On</th>
-                    <th>Account</th>
+                    <th data-i18n="common.email"></th>
+                    <th data-i18n="adminCustomers.subscribedOn"></th>
+                    <th data-i18n="adminCustomers.account"></th>
                 </tr>
 
             </thead>

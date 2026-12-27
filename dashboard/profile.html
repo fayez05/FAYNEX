@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>FAYNEX | My Profile</title>
+    <title data-i18n="adminProfile.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -40,7 +40,7 @@
 
             <a href="dashboard.html">
 
-                <img src="../images/FAYNEX-logo.png" alt="FAYNEX Logo">
+                <img src="../images/FAYNEX-logo.png" data-i18n-alt="nav.logo">
 
             </a>
 
@@ -51,63 +51,63 @@
             <li>
                 <a href="dashboard.html">
                     <i class="fa-solid fa-gauge-high"></i>
-                    Dashboard
+                    <span data-i18n="common.dashboard"></span>
                 </a>
             </li>
 
             <li>
                 <a href="products.html">
                     <i class="fa-solid fa-box"></i>
-                    Products
+                    <span data-i18n="common.products"></span>
                 </a>
             </li>
 
             <li>
                 <a href="categories.html">
                     <i class="fa-solid fa-layer-group"></i>
-                    <span>Categories</span>
+                    <span data-i18n="nav.categories"></span>
                 </a>
             </li>
 
             <li>
                 <a href="add-product.html">
                     <i class="fa-solid fa-square-plus"></i>
-                    Add Product
+                    <span data-i18n="common.addProduct"></span>
                 </a>
             </li>
 
             <li>
                 <a href="offers.html">
                     <i class="fa-solid fa-tags"></i>
-                    Offers
+                    <span data-i18n="common.offers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="orders.html">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    Orders
+                    <span data-i18n="common.orders"></span>
                 </a>
             </li>
 
             <li>
                 <a href="customers.html">
                     <i class="fa-solid fa-users"></i>
-                    Customers
+                    <span data-i18n="common.customers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="reports.html">
                     <i class="fa-solid fa-chart-line"></i>
-                    Reports
+                    <span data-i18n="common.reports"></span>
                 </a>
             </li>
 
             <li>
                 <a href="settings.html">
                     <i class="fa-solid fa-gear"></i>
-                    Settings
+                    <span data-i18n="common.settings"></span>
                 </a>
             </li>
 
@@ -119,7 +119,7 @@
 
                 <i class="fa-solid fa-right-from-bracket"></i>
 
-                Logout
+                <span data-i18n="common.logout"></span>
 
             </a>
 
@@ -137,9 +137,9 @@
 
         <div>
 
-            <h1>My Profile</h1>
+            <h1 data-i18n="common.myProfile"></h1>
 
-            <p>Manage your admin account</p>
+            <p data-i18n="adminProfile.manageYourAdminAccount"></p>
 
         </div>
 
@@ -149,17 +149,17 @@
 
     <section class="settings-card">
 
-        <h2>Personal Information</h2>
+        <h2 data-i18n="adminProfile.personalInformation"></h2>
 
         <div class="account-picture">
 
-            <img src="../images/profile.png" alt="Your picture" id="account-picture">
+            <img src="../images/profile.png" data-i18n-alt="common.yourPicture" id="account-picture">
 
-            <button type="button" id="change-picture-btn">Change Picture</button>
+            <button type="button" id="change-picture-btn" data-i18n="adminProfile.changePicture"></button>
 
-            <button type="button" id="remove-picture-btn" hidden>Remove</button>
+            <button type="button" id="remove-picture-btn" hidden data-i18n="common.remove"></button>
 
-            <input type="file" id="picture-input" accept="image/*" aria-label="Choose a picture" hidden>
+            <input type="file" id="picture-input" accept="image/*" data-i18n-aria-label="common.chooseAPicture" hidden>
 
         </div>
 
@@ -167,7 +167,7 @@
 
             <div class="input-group">
 
-                <label for="edit-first-name">First Name</label>
+                <label for="edit-first-name" data-i18n="common.firstName"></label>
 
                 <input id="edit-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="100" required>
 
@@ -175,7 +175,7 @@
 
             <div class="input-group">
 
-                <label for="edit-last-name">Last Name</label>
+                <label for="edit-last-name" data-i18n="common.lastName"></label>
 
                 <input id="edit-last-name" name="lastName" type="text" autocomplete="family-name" maxlength="100" required>
 
@@ -183,11 +183,11 @@
 
             <div class="input-group">
 
-                <label for="edit-phone">Phone</label>
+                <label for="edit-phone" data-i18n="common.phone"></label>
 
                 <input id="edit-phone" name="phone" type="tel" autocomplete="tel"
                     pattern="(07[789])[0-9]{7}|\+9627[789][0-9]{7}"
-                    title="Enter a valid Jordanian phone number, e.g. 079******* or +96279*******" required>
+                    data-i18n-title="common.enterAValidJordanianPhone" required>
 
             </div>
 
@@ -195,7 +195,7 @@
 
                 <i class="fa-solid fa-floppy-disk"></i>
 
-                Save Changes
+                <span data-i18n="common.saveChanges"></span>
 
             </button>
 
@@ -205,23 +205,54 @@
 
     <!-- The demo has no admin login -->
 
-    <p class="demo-note" id="demo-note" hidden>
-        The demo has no admin login, so the email and password can be changed only on the live store.
-    </p>
+    <p class="demo-note" id="demo-note" hidden data-i18n="adminProfile.demoNote"></p>
+
+    <!-- ================= Main Language ================= -->
+
+    <section class="settings-card" data-needs-login>
+
+        <h2 data-i18n="common.mainLanguage"></h2>
+
+        <p class="account-note" data-i18n="adminProfile.languageHint"></p>
+
+        <form class="settings-form" id="language-form">
+
+            <div class="input-group">
+
+                <!-- Filled by account.js -->
+                <select name="language" data-i18n-aria-label="common.mainLanguage"></select>
+
+            </div>
+
+            <button type="submit" class="save-btn">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                <span data-i18n="account.saveLanguage"></span>
+
+            </button>
+
+        </form>
+
+    </section>
+
+
+
+
 
     <!-- ================= Change Email ================= -->
 
     <section class="settings-card" data-needs-login>
 
-        <h2>Change Email</h2>
+        <h2 data-i18n="common.changeEmail"></h2>
 
-        <p class="account-note">Your email now is <strong id="current-email"></strong></p>
+        <p class="account-note"><span data-i18n="common.yourEmailNowIs"></span> <strong id="current-email"></strong></p>
 
         <form class="settings-form" id="email-form">
 
             <div class="input-group">
 
-                <label for="new-email">New Email</label>
+                <label for="new-email" data-i18n="common.newEmail"></label>
 
                 <input id="new-email" name="email" type="email" autocomplete="email" maxlength="200" required>
 
@@ -229,7 +260,7 @@
 
             <div class="input-group">
 
-                <label for="confirm-email">Confirm New Email</label>
+                <label for="confirm-email" data-i18n="common.confirmNewEmail"></label>
 
                 <input id="confirm-email" name="confirmEmail" type="email" autocomplete="off" required>
 
@@ -237,7 +268,7 @@
 
             <div class="input-group">
 
-                <label for="email-password">Current Password</label>
+                <label for="email-password" data-i18n="common.currentPassword"></label>
 
                 <input id="email-password" name="currentPassword" type="password" autocomplete="current-password" required>
 
@@ -247,7 +278,7 @@
 
                 <i class="fa-solid fa-envelope"></i>
 
-                Change Email
+                <span data-i18n="common.changeEmail"></span>
 
             </button>
 
@@ -259,13 +290,13 @@
 
     <section class="settings-card" data-needs-login>
 
-        <h2>Change Password</h2>
+        <h2 data-i18n="common.changePassword"></h2>
 
         <form class="settings-form" id="password-form">
 
             <div class="input-group">
 
-                <label for="current-password">Current Password</label>
+                <label for="current-password" data-i18n="common.currentPassword"></label>
 
                 <input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required>
 
@@ -273,7 +304,7 @@
 
             <div class="input-group">
 
-                <label for="new-password">New Password</label>
+                <label for="new-password" data-i18n="common.newPassword"></label>
 
                 <input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
 
@@ -281,7 +312,7 @@
 
             <div class="input-group">
 
-                <label for="confirm-new-password">Confirm New Password</label>
+                <label for="confirm-new-password" data-i18n="common.confirmNewPassword"></label>
 
                 <input id="confirm-new-password" name="confirmPassword" type="password" autocomplete="new-password" required>
 
@@ -291,7 +322,7 @@
 
                 <i class="fa-solid fa-key"></i>
 
-                Change Password
+                <span data-i18n="common.changePassword"></span>
 
             </button>
 

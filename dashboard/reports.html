@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>FAYNEX | Reports</title>
+    <title data-i18n="adminReports.pageTitle">FAYNEX</title>
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="../images/favicon.png">
@@ -39,7 +39,7 @@
 
             <a href="dashboard.html">
 
-                <img src="../images/FAYNEX-logo.png" alt="FAYNEX Logo">
+                <img src="../images/FAYNEX-logo.png" data-i18n-alt="nav.logo">
 
             </a>
 
@@ -50,63 +50,63 @@
             <li>
                 <a href="dashboard.html">
                     <i class="fa-solid fa-gauge-high"></i>
-                    Dashboard
+                    <span data-i18n="common.dashboard"></span>
                 </a>
             </li>
 
             <li>
                 <a href="products.html">
                     <i class="fa-solid fa-box"></i>
-                    Products
+                    <span data-i18n="common.products"></span>
                 </a>
             </li>
 
             <li>
                 <a href="categories.html">
                     <i class="fa-solid fa-layer-group"></i>
-                    <span>Categories</span>
+                    <span data-i18n="nav.categories"></span>
                 </a>
             </li>
 
             <li>
                 <a href="add-product.html">
                     <i class="fa-solid fa-square-plus"></i>
-                    Add Product
+                    <span data-i18n="common.addProduct"></span>
                 </a>
             </li>
 
             <li>
                 <a href="offers.html">
                     <i class="fa-solid fa-tags"></i>
-                    Offers
+                    <span data-i18n="common.offers"></span>
                 </a>
             </li>
 
             <li>
                 <a href="orders.html">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    Orders
+                    <span data-i18n="common.orders"></span>
                 </a>
             </li>
 
             <li>
                 <a href="customers.html">
                     <i class="fa-solid fa-users"></i>
-                    Customers
+                    <span data-i18n="common.customers"></span>
                 </a>
             </li>
 
             <li class="active">
                 <a href="reports.html">
                     <i class="fa-solid fa-chart-line"></i>
-                    Reports
+                    <span data-i18n="common.reports"></span>
                 </a>
             </li>
 
             <li>
                 <a href="settings.html">
                     <i class="fa-solid fa-gear"></i>
-                    Settings
+                    <span data-i18n="common.settings"></span>
                 </a>
             </li>
 
@@ -118,7 +118,7 @@
 
                 <i class="fa-solid fa-right-from-bracket"></i>
 
-                Logout
+                <span data-i18n="common.logout"></span>
 
             </a>
 
@@ -136,9 +136,9 @@
 
         <div>
 
-            <h1>Reports</h1>
+            <h1 data-i18n="common.reports"></h1>
 
-            <p>Monitor your store performance</p>
+            <p data-i18n="adminReports.monitorYourStorePerformance"></p>
 
         </div>
 
@@ -148,7 +148,7 @@
 
                 <i class="fa-solid fa-magnifying-glass"></i>
 
-                <input type="text" id="reports-search" placeholder="Search products..." aria-label="Search top products">
+                <input type="text" id="reports-search" data-i18n-placeholder="nav.searchHint" data-i18n-aria-label="adminReports.searchTopProducts">
 
             </div>
 
@@ -164,9 +164,9 @@
 
             <i class="fa-solid fa-dollar-sign"></i>
 
-            <h3>Total Revenue</h3>
+            <h3 data-i18n="adminReports.totalRevenue"></h3>
 
-            <span id="report-revenue">0 JOD</span>
+            <span id="report-revenue"></span>
 
         </div>
 
@@ -174,9 +174,9 @@
 
             <i class="fa-solid fa-cart-shopping"></i>
 
-            <h3>Total Orders</h3>
+            <h3 data-i18n="common.totalOrders"></h3>
 
-            <span id="report-orders">0 Orders</span>
+            <span id="report-orders"></span>
 
         </div>
 
@@ -184,9 +184,9 @@
 
             <i class="fa-solid fa-users"></i>
 
-            <h3>Total Customers</h3>
+            <h3 data-i18n="common.totalCustomers"></h3>
 
-            <span id="report-customers">0 Customers</span>
+            <span id="report-customers"></span>
 
         </div>
 
@@ -200,41 +200,41 @@
 
             <div>
 
-                <h2>Sales Overview</h2>
+                <h2 data-i18n="common.salesOverview"></h2>
 
-                <p>Net profit = sales - tax - cost of the products</p>
+                <p data-i18n="adminReports.profitHint"></p>
 
             </div>
 
-            <select class="period-select" id="report-period" aria-label="Sales period"></select>
+            <select class="period-select" id="report-period" data-i18n-aria-label="common.salesPeriod"></select>
 
         </div>
 
         <dl class="sales-numbers">
 
             <div>
-                <dt>Orders</dt>
+                <dt data-i18n="common.orders"></dt>
                 <dd id="report-period-orders">0</dd>
             </div>
 
             <div>
-                <dt>Sales</dt>
-                <dd id="report-period-sales">0 JOD</dd>
+                <dt data-i18n="adminReports.sales"></dt>
+                <dd id="report-period-sales"></dd>
             </div>
 
             <div>
-                <dt>Tax</dt>
-                <dd id="report-period-tax">0 JOD</dd>
+                <dt data-i18n="adminReports.tax"></dt>
+                <dd id="report-period-tax"></dd>
             </div>
 
             <div>
-                <dt>Cost</dt>
-                <dd id="report-period-cost">0 JOD</dd>
+                <dt data-i18n="adminReports.cost"></dt>
+                <dd id="report-period-cost"></dd>
             </div>
 
             <div class="profit">
-                <dt>Net Profit</dt>
-                <dd id="report-period-profit">0 JOD</dd>
+                <dt data-i18n="common.netProfit"></dt>
+                <dd id="report-period-profit"></dd>
             </div>
 
         </dl>
@@ -245,7 +245,7 @@
 
             <i class="fa-solid fa-chart-column"></i>
 
-            <h3>Sales Chart</h3>
+            <h3 data-i18n="adminReports.salesChart"></h3>
 
         </div>
 
@@ -257,9 +257,9 @@
 
         <div class="section-title">
 
-            <h2>Top Selling Products</h2>
+            <h2 data-i18n="common.topSellingProducts"></h2>
 
-            <p>Best-selling products by units sold</p>
+            <p data-i18n="adminReports.topProductsHint"></p>
 
         </div>
 

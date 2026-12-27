@@ -35,12 +35,12 @@ function renderCustomersStats() {
     });
 
     document.getElementById("total-customers").textContent =
-        customers.length + (customers.length === 1 ? " Customer" : " Customers");
+        t("admin.customersCount", { count: customers.length });
 
-    document.getElementById("active-customers").textContent = activeCustomers.length + " Active";
+    document.getElementById("active-customers").textContent = t("adminCustomers.activeCount", { number: activeCustomers.length });
 
     document.getElementById("new-customers").textContent =
-        newCustomers.length + (newCustomers.length === 1 ? " Customer" : " Customers");
+        t("admin.customersCount", { count: newCustomers.length });
 }
 
 
@@ -71,7 +71,7 @@ function renderCustomersTable() {
     customersPage = Math.min(customersPage, totalPages);
 
     if (customers.length === 0) {
-        renderEmptyRow(customersBody, 7, "No customers found.");
+        renderEmptyRow(customersBody, 7, t("adminCustomers.noneFound"));
         renderAdminPagination(customersPagination, 0, CUSTOMERS_PER_PAGE, 1, function () {});
         return;
     }
@@ -94,21 +94,21 @@ function renderCustomersTable() {
                         ${createAvatarHTML(customer.name, customer.image)}
                         <div>
                             <h4>${name}</h4>
-                            <span>${isRegistered ? "ID: #" + escapeAdminHTML(customer.id) : "Guest"}</span>
+                            <span>${isRegistered ? `${t("adminCustomers.id")}: <bdi>#${escapeAdminHTML(customer.id)}</bdi>` : t("admin.guest")}</span>
                         </div>
                     </div>
                 </td>
                 <td>${email}</td>
-                <td>${escapeAdminHTML(customer.phone)}</td>
+                <td><bdi dir="ltr">${escapeAdminHTML(customer.phone)}</bdi></td>
                 <td>${customer.orders.length}</td>
                 <td>
                     <span class="${isRegistered ? "active-status" : "pending-status"}">
-                        ${isRegistered ? "Registered" : "Guest"}
+                        ${t(isRegistered ? "admin.registered" : "admin.guest")}
                     </span>
                 </td>
                 <td>${formatAdminDate(customer.joined)}</td>
                 <td class="actions">
-                    <button class="view-btn" type="button" data-email="${email}" aria-label="View ${name}">
+                    <button class="view-btn" type="button" data-email="${email}" aria-label="${t("admin.viewItem", { name })}">
                         <i class="fa-solid fa-eye"></i>
                     </button>
                 </td>
@@ -144,24 +144,24 @@ function openCustomerDetails(email) {
         ? orders.map(function (order) {
             return `
                 <li>
-                    <span>#${escapeAdminHTML(order.orderNumber)} · ${formatAdminDate(order.orderDate)} · ${getOrderStatus(order)}</span>
+                    <span><bdi>${escapeAdminHTML(t("orders.number", { number: order.orderNumber }))}</bdi> · ${formatAdminDate(order.orderDate)} · ${getStatusText(getOrderStatus(order))}</span>
                     <strong>${formatAdminPrice(order.total)}</strong>
                 </li>
             `;
         }).join("")
-        : "<li><span>No orders yet.</span></li>";
+        : "<li><span>" + t("admin.noOrders") + "</span></li>";
 
     const body = `
         <div class="details-grid">
-            <div><span>Name</span><strong>${escapeAdminHTML(customer.name)}</strong></div>
-            <div><span>Type</span><strong>${customer.type}</strong></div>
-            <div><span>Email</span><strong>${escapeAdminHTML(customer.email)}</strong></div>
-            <div><span>Phone</span><strong>${escapeAdminHTML(customer.phone)}</strong></div>
-            <div><span>Joined</span><strong>${formatAdminDate(customer.joined)}</strong></div>
-            <div><span>Total Spent</span><strong>${formatAdminPrice(getOrdersRevenue(orders))}</strong></div>
+            <div><span>${t("admin.name")}</span><strong>${escapeAdminHTML(customer.name)}</strong></div>
+            <div><span>${t("admin.type")}</span><strong>${t(customer.type === "Registered" ? "admin.registered" : "admin.guest")}</strong></div>
+            <div><span>${t("common.email")}</span><strong>${escapeAdminHTML(customer.email)}</strong></div>
+            <div><span>${t("common.phone")}</span><strong><bdi dir="ltr">${escapeAdminHTML(customer.phone)}</bdi></strong></div>
+            <div><span>${t("adminCustomers.joined")}</span><strong>${formatAdminDate(customer.joined)}</strong></div>
+            <div><span>${t("adminCustomers.totalSpent")}</span><strong>${formatAdminPrice(getOrdersRevenue(orders))}</strong></div>
         </div>
 
-        <h3 class="details-title">Orders (${orders.length})</h3>
+        <h3 class="details-title">${t("common.orders")} (${orders.length})</h3>
         <ul class="details-list">${ordersHTML}</ul>
     `;
 
@@ -204,7 +204,7 @@ function renderSubscribers() {
     document.getElementById("subscribers-count").textContent = subscribers.length;
 
     if (subscribers.length === 0) {
-        renderEmptyRow(tableBody, 4, "No subscribers yet.");
+        renderEmptyRow(tableBody, 4, t("adminCustomers.noSubscribers"));
         return;
     }
 
@@ -223,7 +223,7 @@ function renderSubscribers() {
                     <td>${formatAdminDate(subscriber.date)}</td>
                     <td>
                         <span class="${hasAccount ? "active-status" : "pending-status"}">
-                            ${hasAccount ? "Registered" : "Guest"}
+                            ${t(hasAccount ? "admin.registered" : "admin.guest")}
                         </span>
                     </td>
                 </tr>
