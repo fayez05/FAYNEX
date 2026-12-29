@@ -232,6 +232,23 @@ site-footer {
 
 /* ---------- Navbar Responsive ---------- */
 
+/* A tablet, or a phone on its side: the links do not touch the logo */
+@media (min-width:769px) and (max-width:991px){
+
+    .navbar{
+
+        padding: 0 4%;
+
+    }
+
+    .nav-links{
+
+        gap: 18px;
+
+    }
+
+}
+
 @media (max-width:768px){
 
     .navbar{

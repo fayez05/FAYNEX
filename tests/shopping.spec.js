@@ -857,6 +857,24 @@ test("the numbers of the profile stay inside their card", async function ({ page
 });
 
 
+test("the links of the navbar do not touch the logo or the icons", async function ({ page }) {
+
+    // A tablet, and a phone on its side
+    for (const width of [769, 844, 992]) {
+        await page.setViewportSize({ width, height: 390 });
+        await page.goto("/");
+
+        const logo = await page.locator(".logo img").boundingBox();
+        const firstLink = await page.locator(".nav-links a").first().boundingBox();
+        const lastLink = await page.locator(".nav-links a").last().boundingBox();
+        const icons = await page.locator(".nav-icons").boundingBox();
+
+        expect(firstLink.x - logo.x - logo.width).toBeGreaterThan(10);
+        expect(icons.x - lastLink.x - lastLink.width).toBeGreaterThan(10);
+    }
+});
+
+
 /* ==================== Keyboard Only ==================== */
 
 async function tabTo(page, locator) {
