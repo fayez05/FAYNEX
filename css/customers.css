@@ -347,3 +347,46 @@
     }
 
 }
+
+/*================ Change the Points ================*/
+
+.change-points-form{
+    display:grid;
+    grid-template-columns:1fr 1fr auto;
+    gap:10px;
+}
+
+.change-points-form input{
+    min-width:0;
+    padding:12px;
+    border:1px solid #CBD5E1;
+    border-radius:10px;
+    font-size:15px;
+}
+
+.change-points-form button{
+    padding:12px 22px;
+    border:none;
+    border-radius:10px;
+    background:var(--primary);
+    color:#fff;
+    font-size:15px;
+    cursor:pointer;
+}
+
+.change-points-form button:hover{
+    background:var(--primary-dark);
+}
+
+.change-points-form p{
+    grid-column:1 / -1;
+    font-size:14px;
+}
+
+@media (max-width:576px){
+
+    .change-points-form{
+        grid-template-columns:1fr;
+    }
+
+}

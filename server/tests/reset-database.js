@@ -15,7 +15,7 @@ export async function resetDatabase() {
         throw new Error(`"${name}" is not a test database.`);
     }
 
-    await db.$executeRaw`TRUNCATE "Coupon", "Category", "Order", "User", "AuditLog", "Image", "StoreSettings", "ContactMessage", "Subscriber" RESTART IDENTITY CASCADE`;
+    await db.$executeRaw`TRUNCATE "Coupon", "Category", "Order", "User", "AuditLog", "Image", "StoreSettings", "PointsSettings", "ContactMessage", "Subscriber" RESTART IDENTITY CASCADE`;
     await db.category.createMany({ data: defaultCategories });
     await db.coupon.create({ data: { code: "FAYNEX10", percent: 10 } });
     await db.product.createMany({ data: defaultProducts });

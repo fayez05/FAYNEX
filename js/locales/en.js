@@ -526,6 +526,36 @@ const TEXTS_EN = {
     "checkout.enterCvv": "The CVV is the 3 or 4 digits on the back of the card.",
 
 
+    /* ==================== Points ==================== */
+
+    "points.points": "Points",
+    "points.myPoints": "My Points",
+    "points.count_one": "{{count}} point",
+    "points.count_other": "{{count}} points",
+    "points.used": "Points ({{points}})",
+    "points.earned": "Points earned",
+    "points.whenDelivered": "Points when delivered",
+    "points.coming_one": "You will get {{count}} point when your order is delivered.",
+    "points.coming_other": "You will get {{count}} points when your order is delivered.",
+    "points.use": "Use Your Points",
+    "points.useAll": "Use the Most",
+    "points.canUse_one": "You have {{count}} point. You can use up to {{most}} in this order.",
+    "points.canUse_other": "You have {{count}} points. You can use up to {{most}} in this order.",
+    "points.cannotUse_one": "You have {{count}} point. Points are used in hundreds, and pay for half of the order at most.",
+    "points.cannotUse_other": "You have {{count}} points. Points are used in hundreds, and pay for half of the order at most.",
+    "points.worth": "Worth {{value}}",
+    "points.belowZero": "The points of your next orders will fill it.",
+    "points.rules": "You get points after the delivery. Points for every 1 JOD paid: {{perDinar}} · Points for 1 JOD off: {{forDinar}} · You use them in hundreds on the checkout page, for half of the order at most.",
+    "points.history": "History",
+    "points.noHistory": "Your points will appear here after your first order is delivered.",
+
+    "pointsChange.Earned": "From an order",
+    "pointsChange.TakenBack": "Taken back, the order changed",
+    "pointsChange.Used": "Used in an order",
+    "pointsChange.Returned": "Returned, the order was cancelled",
+    "pointsChange.Admin": "From the store",
+
+
     /* ==================== Order Complete Page ==================== */
 
     "orderComplete.pageTitle": "FAYNEX | Order Complete",
@@ -1027,6 +1057,24 @@ const TEXTS_EN = {
     "adminSettings.storeEmail": "Store Email",
     "adminSettings.storeAddress": "Store Address",
     "adminSettings.website": "Website",
+
+
+    /* ==================== Dashboard, Points ==================== */
+
+    "adminPoints.title": "Points of the Customers",
+    "adminPoints.isActive": "Customers collect and use points",
+    "adminPoints.perDinar": "Points for every 1 JOD paid",
+    "adminPoints.forDinar": "Points for a discount of 1 JOD",
+    "adminPoints.hint": "Customers get back {{percent}}% of what they pay. New numbers do not change old orders, but they change the value of the points that customers already have.",
+    "adminPoints.saved": "The points settings have been saved.",
+    "adminPoints.change": "Change the Points",
+    "adminPoints.amount": "Points, e.g. 100 or -100",
+    "adminPoints.reason": "Reason",
+    "adminPoints.changeHint": "A number below zero removes points. The customer sees the reason.",
+    "adminPoints.fillBoth": "Please enter the points and the reason.",
+    "adminPoints.notChanged": "Points Not Changed",
+    "adminPoints.changed": "The points of the customer have been changed.",
+    "adminPoints.changedTitle": "Points Changed",
 
 
     /* ==================== Dashboard, Profile Page ==================== */

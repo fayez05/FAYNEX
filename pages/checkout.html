@@ -290,6 +290,20 @@
 
                 <hr>
 
+                <!-- Use Points -->
+                <div class="points-box" id="points-box" hidden>
+
+                    <label for="points-input" data-i18n="points.use"></label>
+
+                    <p id="points-balance"></p>
+
+                    <div class="points-choice" id="points-choice">
+                        <input type="number" id="points-input" min="0" step="100" value="0" inputmode="numeric">
+                        <button type="button" id="use-all-points" data-i18n="points.useAll"></button>
+                    </div>
+
+                </div>
+
                 <!-- Subtotal -->
                 <div class="summary-item">
                     <span data-i18n="common.subtotal"></span>
@@ -300,6 +314,12 @@
                 <div class="summary-item" id="checkout-discount-row" hidden>
                     <span data-i18n="common.discount"></span>
                     <span id="checkout-discount" ></span>
+                </div>
+
+                <!-- Points -->
+                <div class="summary-item" id="checkout-points-row" hidden>
+                    <span id="checkout-points-name"></span>
+                    <span id="checkout-points-discount"></span>
                 </div>
 
                 <!-- Shipping -->
@@ -322,6 +342,12 @@
                     <span id="checkout-tax" ></span>
                 </div>
 
+                <!-- Points of This Order -->
+                <p class="coming-points" id="checkout-coming-points" hidden>
+                    <i class="fa-solid fa-coins"></i>
+                    <span></span>
+                </p>
+
                 <button type="submit" class="place-order" data-i18n="checkout.placeOrder"></button>
 
             </div>
@@ -342,6 +368,7 @@
     <script src="../js/main.js"></script>
     <script src="../js/default-products.js"></script>
     <script src="../js/products.js"></script>
+    <script src="../js/points.js"></script>
     <script src="../js/checkout.js"></script>
 
 

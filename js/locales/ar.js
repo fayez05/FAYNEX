@@ -538,6 +538,40 @@ const TEXTS_AR = {
     "checkout.enterCvv": "رمز الأمان هو الأرقام الثلاثة أو الأربعة خلف البطاقة.",
 
 
+    /* ==================== Points ==================== */
+
+    "points.points": "النقاط",
+    "points.myPoints": "نقاطي",
+    "points.count_one": "نقطة واحدة",
+    "points.count_two": "{{count}} نقطة",
+    "points.count_few": "{{count}} نقاط",
+    "points.count_other": "{{count}} نقطة",
+    "points.used": "النقاط ({{points}})",
+    "points.earned": "النقاط المكتسبة",
+    "points.whenDelivered": "النقاط عند التوصيل",
+    "points.coming_one": "ستحصل على نقطة واحدة عند توصيل طلبك.",
+    "points.coming_two": "ستحصل على {{count}} نقطة عند توصيل طلبك.",
+    "points.coming_few": "ستحصل على {{count}} نقاط عند توصيل طلبك.",
+    "points.coming_other": "ستحصل على {{count}} نقطة عند توصيل طلبك.",
+    "points.use": "استخدم نقاطك",
+    "points.useAll": "استخدم الحد الأقصى",
+    "points.canUse_few": "لديك {{count}} نقاط. يمكنك استخدام {{most}} كحد أقصى في هذا الطلب.",
+    "points.canUse_other": "لديك {{count}} نقطة. يمكنك استخدام {{most}} كحد أقصى في هذا الطلب.",
+    "points.cannotUse_few": "لديك {{count}} نقاط. تُستخدم النقاط بالمئات، وتغطي نصف الطلب كحد أقصى.",
+    "points.cannotUse_other": "لديك {{count}} نقطة. تُستخدم النقاط بالمئات، وتغطي نصف الطلب كحد أقصى.",
+    "points.worth": "قيمتها {{value}}",
+    "points.belowZero": "ستعوّضه نقاط طلباتك القادمة.",
+    "points.rules": "تحصل على النقاط بعد التوصيل. النقاط لكل دينار مدفوع: {{perDinar}} · النقاط مقابل خصم دينار واحد: {{forDinar}} · تستخدمها بالمئات في صفحة الدفع، لنصف الطلب كحد أقصى.",
+    "points.history": "السجل",
+    "points.noHistory": "ستظهر نقاطك هنا بعد توصيل أول طلب لك.",
+
+    "pointsChange.Earned": "من طلب",
+    "pointsChange.TakenBack": "سُحبت بعد تغيير الطلب",
+    "pointsChange.Used": "استُخدمت في طلب",
+    "pointsChange.Returned": "أُعيدت بعد إلغاء الطلب",
+    "pointsChange.Admin": "من المتجر",
+
+
     /* ==================== Order Complete Page ==================== */
 
     "orderComplete.pageTitle": "فاينكس | اكتمل الطلب",
@@ -1069,6 +1103,24 @@ const TEXTS_AR = {
     "adminSettings.storeEmail": "البريد الإلكتروني للمتجر",
     "adminSettings.storeAddress": "عنوان المتجر",
     "adminSettings.website": "الموقع الإلكتروني",
+
+
+    /* ==================== Dashboard, Points ==================== */
+
+    "adminPoints.title": "نقاط العملاء",
+    "adminPoints.isActive": "يجمع العملاء النقاط ويستخدمونها",
+    "adminPoints.perDinar": "عدد النقاط لكل دينار مدفوع",
+    "adminPoints.forDinar": "عدد النقاط مقابل خصم دينار واحد",
+    "adminPoints.hint": "يسترجع العملاء {{percent}}% مما يدفعونه. لا تغيّر الأرقام الجديدة الطلبات القديمة، لكنها تغيّر قيمة النقاط الموجودة لدى العملاء.",
+    "adminPoints.saved": "تم حفظ إعدادات النقاط.",
+    "adminPoints.change": "تعديل النقاط",
+    "adminPoints.amount": "النقاط، مثل 100 أو \u200e-100",
+    "adminPoints.reason": "السبب",
+    "adminPoints.changeHint": "الرقم الأقل من صفر يخصم نقاطًا. يرى العميل السبب.",
+    "adminPoints.fillBoth": "يرجى إدخال النقاط والسبب.",
+    "adminPoints.notChanged": "لم تتغير النقاط",
+    "adminPoints.changed": "تم تعديل نقاط العميل.",
+    "adminPoints.changedTitle": "تم تعديل النقاط",
 
 
     /* ==================== Dashboard, Profile Page ==================== */

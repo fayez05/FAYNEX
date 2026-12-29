@@ -116,6 +116,7 @@ model User {
   reviews      Review[]
   auditLogs    AuditLog[]
   resetLink    PasswordReset?
+  points       PointsChange[]
 }
 
 // The last link that was sent to choose a new password
@@ -196,9 +197,16 @@ model Order {
   tax           Decimal       @db.Decimal(10, 2)
   total         Decimal       @db.Decimal(10, 2)
 
+  // Counted with the settings of that day. 0 in the orders before the points system.
+  pointsUsed     Int          @default(0)
+  pointsDiscount Decimal      @default(0) @db.Decimal(10, 2)
+  // The customer gets them when the order is Delivered
+  pointsEarned   Int          @default(0)
+
   createdAt     DateTime      @default(now())
   cancelledAt   DateTime?
   items         OrderItem[]
+  pointsChanges PointsChange[]
 
   @@index([userId])
 }
@@ -310,4 +318,40 @@ model AuditLog {
   // { "price": { "from": 1099, "to": 999 } }
   changes   Json     @default("{}")
   createdAt DateTime @default(now())
+}
+
+enum PointsChangeType {
+  Earned
+  TakenBack
+  Used
+  Returned
+  Admin
+}
+
+// The balance of a customer is the sum of these amounts
+model PointsChange {
+  id        Int              @id @default(autoincrement())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  // Below zero when points leave the balance
+  amount    Int
+  type      PointsChangeType
+  // Empty when the admin changed the points
+  order     Order?           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   Int?
+  // What the admin wrote
+  reason    String           @default("")
+  createdAt DateTime         @default(now())
+
+  @@index([userId])
+}
+
+// One row, only after the admin saves it. src/points.js has the first values.
+model PointsSettings {
+  id              Int     @id @default(1)
+  isActive        Boolean
+  // Points for every dinar that is paid
+  pointsPerDinar  Int
+  // How many points give 1 JOD off
+  pointsForDinar  Int
 }

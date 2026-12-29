@@ -1,4 +1,5 @@
 import { test, expect, openNewDevice } from "./database.js";
+import { getEarnedPoints, getMostPoints, getPointsValue } from "../../server/src/points.js";
 import { addTax, calculateTotals } from "../../server/src/prices.js";
 import { fillAddress, placeOrder, registerAndLogIn } from "../customer.js";
 
@@ -53,6 +54,37 @@ test("the page and the server calculate the same totals", async function ({ page
         }, [prices, percent]);
 
         expect(totals).toEqual(prices.map(price => calculateTotals([{ price, quantity: 1 }], percent)));
+    }
+});
+
+test("the page and the server count the same points", async function ({ page }) {
+
+    await page.goto("/pages/cart.html");
+
+    const prices = Array.from({ length: 2000 }, (_, index) => (index * 37 + 1) / 100);
+
+    for (const settings of [
+        { isActive: true, pointsPerDinar: 1, pointsForDinar: 100 },
+        { isActive: true, pointsPerDinar: 3, pointsForDinar: 70 }
+    ]) {
+        const onPage = await page.evaluate(function ([prices, settings]) {
+
+            window.eval("SERVER_DATA").pointsSettings = settings;
+
+            return prices.map(function (price) {
+                const most = window.getMostPoints(5000, price);
+                const value = window.getPointsValue(most);
+
+                return [most, value, window.getEarnedPoints(price), window.getOrderTotals(price, 10, value)];
+            });
+        }, [prices, settings]);
+
+        expect(onPage).toEqual(prices.map(function (price) {
+            const most = getMostPoints(5000, price, settings);
+            const value = getPointsValue(most, settings);
+
+            return [most, value, getEarnedPoints(price, settings), calculateTotals([{ price, quantity: 1 }], 10, value)];
+        }));
     }
 });
 

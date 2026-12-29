@@ -331,6 +331,9 @@ async function deleteDemoAccount(password) {
     localStorage.setItem("faynexReviews",
         JSON.stringify(getAllReviews().filter(review => review.userId !== user.id)));
 
+    localStorage.setItem("faynexPoints",
+        JSON.stringify(getDemoPoints().filter(change => change.userId !== user.id)));
+
     saveUsers(getUsers().filter(item => item.id !== user.id));
 
     ["faynexCurrentUser", "faynexLastOrder", "faynexCart", "faynexFavorites"]

@@ -7,6 +7,10 @@ import { getActiveCoupon } from "./coupons.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
 import { emailCustomer } from "./order-emails.js";
+import {
+    changeOrderPoints, getEarnedPoints, getMostPoints, getPointsBalance, getPointsSettings, getPointsValue,
+    POINTS_STEP, useOrderPoints
+} from "./points.js";
 import { addTax, calculateTotals, toCents } from "./prices.js";
 import { emailRule, profileSchema } from "./users.js";
 import {
@@ -34,6 +38,8 @@ export const orderSchema = z.object({
     }),
     paymentMethod: z.enum(["Card", "CashOnDelivery"], "errors.paymentRequired"),
     coupon: z.string().trim().toUpperCase().default(""),
+    points: z.int("errors.wrongPoints").min(0, "errors.wrongPoints")
+        .multipleOf(POINTS_STEP, "errors.wrongPoints").default(0),
     // What the customer saw, to stop if a price changed since then
     expectedTotal: z.number()
 });
@@ -81,6 +87,9 @@ export function formatOrder(order) {
         shipping: Number(order.shipping),
         tax: Number(order.tax),
         total: Number(order.total),
+        pointsUsed: order.pointsUsed,
+        pointsDiscount: Number(order.pointsDiscount),
+        pointsEarned: order.pointsEarned,
         status: order.status,
         cancelledAt: order.cancelledAt
     };
@@ -190,8 +199,26 @@ function getOrderItems(cart) {
     });
 }
 
+// The user is locked, so two orders can never use the same points
+async function getPointsTotals(transaction, userId, items, percent, points) {
+
+    const settings = await getPointsSettings(transaction);
+    const { total: price } = calculateTotals(items, percent);
+
+    if (points > 0 && points > getMostPoints(await getPointsBalance(userId, transaction), price, settings)) {
+        throw new ApiError(400, "WRONG_POINTS", "errors.notEnoughPoints");
+    }
+
+    const pointsDiscount = getPointsValue(points, settings);
+    const totals = calculateTotals(items, percent, pointsDiscount);
+
+    return { ...totals, pointsUsed: points, pointsDiscount, pointsEarned: getEarnedPoints(totals.total, settings) };
+}
+
 // Everything happens together, or nothing happens
-export async function placeOrder(userId, { customer, shippingAddress, paymentMethod, coupon, expectedTotal }) {
+export async function placeOrder(userId, form) {
+
+    const { customer, shippingAddress, paymentMethod, coupon, points, expectedTotal } = form;
 
     const order = await db.$transaction(async function (transaction) {
 
@@ -215,7 +242,7 @@ export async function placeOrder(userId, { customer, shippingAddress, paymentMet
 
         const items = getOrderItems(cart);
         const { percent } = coupon ? await getActiveCoupon(coupon, userId, transaction) : { percent: 0 };
-        const totals = calculateTotals(items, percent);
+        const totals = await getPointsTotals(transaction, userId, items, percent, points);
 
         if (toCents(totals.total) !== toCents(expectedTotal)) {
             throw new ApiError(409, "CART_CHANGED",
@@ -230,6 +257,7 @@ export async function placeOrder(userId, { customer, shippingAddress, paymentMet
             include: orderDetails
         });
 
+        await useOrderPoints(transaction, newOrder);
         await transaction.cartItem.deleteMany({ where: { userId } });
 
         return formatOrder(newOrder);
@@ -280,6 +308,10 @@ export async function changeOrderStatus(orderNumber, status, beforeChange) {
         }
 
         await beforeChange(oldOrder, transaction);
+
+        // Before the products: a new order also locks the user first, and then
+        // the products, so they can never block each other
+        await changeOrderPoints(transaction, oldOrder, status);
 
         // Cancelling gives the products back, and undoing it takes them again
         if (oldOrder.status !== "Cancelled" && status === "Cancelled") {

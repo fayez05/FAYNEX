@@ -3,6 +3,7 @@ import { couponCodeSchema, getActiveCoupon } from "../coupons.js";
 import { validate } from "../errors.js";
 import { couponLimit, orderLimit } from "../limits.js";
 import { cancelMyOrder, getUserOrders, orderSchema, placeOrder } from "../orders.js";
+import { getUserPoints } from "../points.js";
 import { deleteReview, getReviews, reviewSchema, saveReview } from "../reviews.js";
 import { requireCustomer } from "../sessions.js";
 
@@ -32,7 +33,9 @@ ordersRouter.post("/orders", requireCustomer, orderLimit, async function (req, r
 });
 
 ordersRouter.post("/orders/:orderNumber/cancel", requireCustomer, async function (req, res) {
-    res.json({ order: await cancelMyOrder(req.user.id, req.params.orderNumber) });
+    const order = await cancelMyOrder(req.user.id, req.params.orderNumber);
+
+    res.json({ order, points: await getUserPoints(req.user.id) });
 });
 
 

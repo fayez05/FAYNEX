@@ -9,6 +9,7 @@ const subtotalElement = document.getElementById("cart-subtotal");
 const shippingElement = document.getElementById("cart-shipping");
 const taxElement = document.getElementById("cart-tax");
 const totalElement = document.getElementById("cart-total");
+const pointsElement = document.getElementById("cart-points");
 
 
 /* ==============================
@@ -322,6 +323,11 @@ function updateCartSummary(subtotal) {
 
     if (totalElement) {
         totalElement.textContent = formatPrice(total);
+    }
+
+
+    if (pointsElement) {
+        showComingPoints(pointsElement, total);
     }
 
 

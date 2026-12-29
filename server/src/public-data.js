@@ -7,6 +7,7 @@
 
 import { config } from "./config.js";
 import { getCategories } from "./categories.js";
+import { getPointsSettings } from "./points.js";
 import { getProducts } from "./products.js";
 import { getReviews } from "./reviews.js";
 import { getSettings } from "./settings.js";
@@ -20,11 +21,11 @@ let saved = null;
 
 async function loadPublicData() {
 
-    const [settings, products, categories, reviews] = await Promise.all([
-        getSettings(), getProducts(), getCategories(), getReviews()
+    const [settings, pointsSettings, products, categories, reviews] = await Promise.all([
+        getSettings(), getPointsSettings(), getProducts(), getCategories(), getReviews()
     ]);
 
-    return toScriptJson({ settings, products, categories, reviews });
+    return toScriptJson({ settings, pointsSettings, products, categories, reviews });
 }
 
 // "<" is escaped, so the data can never close a <script> tag
