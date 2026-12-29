@@ -353,13 +353,15 @@ function translateWord(item, word) {
         ?? word;
 }
 
-// "أ" and "ا" are the same for a customer who searches
+// "أ" and "ا" are the same for a customer who searches,
+// and so are "سامسونج" and "سامسونغ"
 function simplifyText(text) {
     return text.trim().toLowerCase()
         .replace(/[\u064B-\u0652]/g, "")
         .replace(/[أإآ]/g, "ا")
         .replace(/ة/g, "ه")
-        .replace(/ى/g, "ي");
+        .replace(/ى/g, "ي")
+        .replace(/غ/g, "ج");
 }
 
 // Finds the name in every language, on every page
@@ -378,12 +380,24 @@ const CATEGORY_WORDS = {
     gaming: "games console جيمنج ألعاب"
 };
 
+// Different words for the same thing, written like simplifyText() gives them
+const SAME_WORDS = [
+    ["headphones", "earphones", "earbuds", "سماعات", "سماعه"]
+];
+
+// "headph" -> ["headph", "headphones", "earphones", ...], while the customer writes
+function getSameWords(word) {
+    const group = SAME_WORDS.find(words => word.length > 3 && words.some(sameWord => sameWord.startsWith(word)));
+
+    return [word, ...group ?? []];
+}
+
 // Searches in the name, brand, and category, in every language. Every word
 // must be there: "apple laptop". The descriptions are used only when
 // nothing else has the words, such as "headphones".
 function searchProducts(products, searchText) {
 
-    const words = simplifyText(searchText).split(/\s+/).filter(Boolean);
+    const words = simplifyText(searchText).split(/\s+/).filter(Boolean).map(getSameWords);
     const categories = new Map(getStoreCategories().map(category => [category.id, category]));
 
     const getTexts = (item, fields) => [item, ...Object.values(item?.translations ?? {})]
@@ -392,7 +406,7 @@ function searchProducts(products, searchText) {
     function findIn(getText) {
         return products.filter(function (product) {
             const text = simplifyText(getText(product).flat().join(" "));
-            return words.every(word => text.includes(word));
+            return words.every(sameWords => sameWords.some(word => text.includes(word)));
         });
     }
 
