@@ -2,6 +2,7 @@ import request from "supertest";
 import { beforeEach, expect, test, vi } from "vitest";
 import { app } from "../src/app.js";
 import { db } from "../src/db.js";
+import { sendResetLink } from "../src/password-reset.js";
 import { createAdmin, createCustomer, customer, logIn } from "./customers.js";
 import { emailService, sentEmails, waitForEmails } from "./outside-services.js";
 import { resetDatabase } from "./reset-database.js";
@@ -142,6 +143,19 @@ test("another person cannot stop the owner, or fill the inbox", async function (
     }
 
     await savePassword(token).expect(204);
+});
+
+test("requests at the same moment send one email, and its link works", async function () {
+
+    const email = "together@example.com";
+    await createCustomer({ email });
+
+    sentEmails.length = 0;
+    await Promise.all(Array.from({ length: 5 }, () => sendResetLink({ email })));
+
+    expect(sentEmails).toHaveLength(1);
+
+    await savePassword(/reset-password\.html#([\w-]+)/.exec(sentEmails[0].textContent)[1]).expect(204);
 });
 
 test("one email can ask 3 times, with or without an account", async function () {

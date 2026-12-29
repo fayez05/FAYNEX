@@ -36,7 +36,7 @@ export const resetPasswordSchema = z.object({
 /* ==================== Send the Link ==================== */
 
 // A new link replaces the old one
-export async function createResetToken(userId) {
+export async function createResetToken(userId, transaction = db) {
 
     const token = createToken();
 
@@ -45,7 +45,7 @@ export async function createResetToken(userId) {
         expiresAt: new Date(Date.now() + LINK_MINUTES * 60 * 1000)
     };
 
-    await db.passwordReset.upsert({ where: { userId }, create: { userId, ...data }, update: data });
+    await transaction.passwordReset.upsert({ where: { userId }, create: { userId, ...data }, update: data });
 
     return token;
 }
@@ -57,17 +57,29 @@ function wasSentNow(resetLink) {
     return minutesLeft > LINK_MINUTES - MINUTES_BETWEEN_LINKS;
 }
 
+// Many requests at the same moment wait here, so only the first one gets a token
+function createNextToken(userId) {
+    return db.$transaction(async function (transaction) {
+
+        await transaction.$queryRaw`SELECT 1 FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
+
+        const resetLink = await transaction.passwordReset.findUnique({ where: { userId } });
+
+        return wasSentNow(resetLink) ? null : createResetToken(userId, transaction);
+    });
+}
+
 export async function sendResetLink({ email }) {
 
-    const user = await db.user.findUnique({ where: { email }, include: { resetLink: true } });
+    const user = await db.user.findUnique({ where: { email } });
+    const token = user && await createNextToken(user.id);
 
-    if (!user || wasSentNow(user.resetLink)) {
+    if (!token) {
         return;
     }
 
     // The address comes from the settings of the server, never from the
     // request. After the "#" it is not sent to any server or saved in a log.
-    const token = await createResetToken(user.id);
     const link = `${config.WEBSITE_URL}/pages/reset-password.html#${token}`;
     const { language } = user;
 
