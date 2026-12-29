@@ -75,6 +75,7 @@ test("an order and a review show at once", async function () {
 
     expect((await getWatch()).stock).toBe(stock - 1);
 
+    await db.order.updateMany({ data: { status: "Delivered" } });
     await browser.put(`/api/products/${watchId}/review`).send({ rating: 5, comment: "Very good" }).expect(200);
 
     expect((await getPageData()).reviews).toHaveLength(1);

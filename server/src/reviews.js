@@ -42,9 +42,10 @@ export async function saveReview(userId, productId, { rating, comment }) {
         throw new ApiError(404, "NOT_FOUND", "errors.productNotFound");
     }
 
-    // The server checks the orders, the customer cannot send this
+    // The server checks the orders, the customer cannot send this.
+    // An order that did not arrive yet can still be cancelled.
     const orderCount = await db.order.count({
-        where: { userId, status: { not: "Cancelled" }, items: { some: { productId } } }
+        where: { userId, status: "Delivered", items: { some: { productId } } }
     });
 
     if (orderCount === 0) {

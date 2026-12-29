@@ -103,7 +103,7 @@ function renderOrdersTable() {
         return `
             <tr>
                 <td>${t("orders.number", { number: orderNumber })}</td>
-                <td>${escapeAdminHTML(getOrderCustomerName(order))}</td>
+                <td class="name-cell">${escapeAdminHTML(getOrderCustomerName(order))}</td>
                 <td>${formatAdminDate(order.orderDate)}</td>
                 <td>${formatAdminPrice(order.total)}</td>
                 <td><span class="${getStatusBadgeClass(status)}">${getStatusText(status)}</span></td>
@@ -277,27 +277,64 @@ function saveDemoOrders(orders, orderNumber, newStatus) {
     }
 }
 
+function askToReopenOrder(orderNumber) {
+    return askToConfirm(
+        t("adminOrders.reopenTitle"), t("adminOrders.reopenQuestion", { number: orderNumber }), t("adminOrders.reopen")
+    );
+}
+
+// The server changes the order, the stock, and the payment together
+async function sendOrderStatus(orderNumber, status, canReopen) {
+
+    const send = data => sendToServer("PUT", `admin/orders/${orderNumber}/status`, { status, ...data });
+
+    try {
+        return (await send({ canReopen })).order;
+    } catch (error) {
+
+        // The customer cancelled it after this page was opened
+        if (error.code !== "ORDER_CANCELLED") {
+            throw error;
+        }
+
+        return await askToReopenOrder(orderNumber) ? (await send({ canReopen: true })).order : null;
+    }
+}
+
 async function saveOrderStatus(orderNumber, newStatus) {
 
     let changes = { status: newStatus };
 
-    // The server changes the order, the stock, and the payment together
-    if (SERVER_DATA && !await runAdminTask(t("adminOrders.statusNotChanged"), async function () {
-        const result = await sendToServer("PUT", `admin/orders/${orderNumber}/status`, changes);
-        changes = { status: newStatus, paymentStatus: result.order.paymentStatus };
-    })) {
+    const oldOrder = findOrder(orderNumber);
+    const oldStatus = oldOrder ? getOrderStatus(oldOrder) : null;
+    const isReopening = oldStatus === "Cancelled" && newStatus !== "Cancelled";
+
+    if (isReopening && !await askToReopenOrder(orderNumber)) {
         return;
     }
 
-    const oldOrder = findOrder(orderNumber);
-    const oldStatus = oldOrder ? getOrderStatus(oldOrder) : null;
+    if (SERVER_DATA) {
+
+        let order;
+
+        if (!await runAdminTask(t("adminOrders.statusNotChanged"), async function () {
+            order = await sendOrderStatus(orderNumber, newStatus, isReopening);
+        })) {
+            return;
+        }
+
+        // The order stays cancelled, so show that
+        changes = order
+            ? { status: newStatus, paymentStatus: order.paymentStatus }
+            : { status: "Cancelled" };
+    }
 
     // Cancelling gives the products back to stock, un-cancelling takes them again
-    if (oldOrder && oldStatus !== "Cancelled" && newStatus === "Cancelled") {
+    if (oldOrder && oldStatus !== "Cancelled" && changes.status === "Cancelled") {
         changeProductsStock(oldOrder.products, +1);
     }
 
-    if (oldOrder && oldStatus === "Cancelled" && newStatus !== "Cancelled") {
+    if (oldOrder && isReopening) {
         changeProductsStock(oldOrder.products, -1);
     }
 
@@ -321,6 +358,10 @@ async function saveOrderStatus(orderNumber, newStatus) {
     closeAdminModal();
     renderStatusCounts();
     renderOrdersTable();
+
+    if (changes.status !== newStatus) {
+        return;
+    }
 
     showNotification(
         t("adminOrders.statusChanged", { number: orderNumber, status: getStatusText(newStatus) }),

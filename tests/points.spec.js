@@ -1,6 +1,6 @@
 import { test, expect } from "./website.js";
 import {
-    addToCart, createCustomerWithOrder, fillAddress, leaveDashboard, logInAsCustomer, openDashboard
+    addToCart, changeOrderStatus, createCustomerWithOrder, fillAddress, leaveDashboard, logInAsCustomer, openDashboard
 } from "./customer.js";
 
 // Every test goes through the store and the dashboard
@@ -8,14 +8,6 @@ test.describe.configure({ timeout: 60000 });
 
 const balance = page => page.locator("#my-points-balance");
 const history = page => page.locator("#points-history li");
-
-async function changeStatus(page, status) {
-    await openDashboard(page, "orders.html");
-    await page.locator("#orders-body .edit-btn").first().click();
-    await page.locator("#order-status-select").selectOption(status);
-    await page.getByRole("button", { name: "Save Status" }).click();
-    await expect(page.locator("#admin-modal")).toHaveCount(0);
-}
 
 async function openPoints(page) {
     await leaveDashboard(page);
@@ -26,7 +18,7 @@ async function openPoints(page) {
 // The watch is 752.84 JOD, so its order brings 752 points
 async function createCustomerWithPoints(page) {
     await createCustomerWithOrder(page);
-    await changeStatus(page, "Delivered");
+    await changeOrderStatus(page, "Delivered");
     await openPoints(page);
 }
 
@@ -49,7 +41,7 @@ test("a customer collects points when the order is delivered", async function ({
     await page.getByRole("button", { name: "View Details" }).click();
     await expect(page.locator(".order-points")).toContainText("Points when delivered");
 
-    await changeStatus(page, "Delivered");
+    await changeOrderStatus(page, "Delivered");
     await openPoints(page);
     await expect(balance(page)).toHaveText("752 points");
     await expect(page.locator("#my-points-value")).toHaveText("Worth 7.52 JOD");
@@ -57,7 +49,7 @@ test("a customer collects points when the order is delivered", async function ({
     await expect(history(page)).toContainText("+752");
 
     // The admin corrects a mistake
-    await changeStatus(page, "Shipped");
+    await changeOrderStatus(page, "Shipped");
     await openPoints(page);
     await expect(balance(page)).toHaveText("0 points");
     await expect(history(page)).toHaveCount(2);

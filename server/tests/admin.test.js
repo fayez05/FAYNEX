@@ -293,20 +293,24 @@ test("refuses files that are not images", async function () {
 test("cancelling returns the stock, and undoing it takes the stock again", async function () {
 
     const admin = await createAdmin();
-    const setStatus = status => admin.put("/api/admin/orders/FYN-1/status").send({ status });
+    const setStatus = (status, canReopen) => admin.put("/api/admin/orders/FYN-1/status").send({ status, canReopen });
 
     await placeOrder();
     await setStatus("Cancelled").expect(200);
     await setStatus("Cancelled").expect(200);
     expect(await getStock()).toBe(20);
 
-    await setStatus("Shipped").expect(200);
+    // The page of the admin can be older than the cancelling
+    expect((await setStatus("Shipped").expect(409)).body.error.code).toBe("ORDER_CANCELLED");
+    expect(await getStock()).toBe(20);
+
+    await setStatus("Shipped", true).expect(200);
     expect(await getStock()).toBe(18);
 
     // Undoing is not possible if somebody else bought the products
     await setStatus("Cancelled").expect(200);
     await db.product.update({ where: { id: watchId }, data: { stock: 1 } });
-    await setStatus("Pending").expect(409);
+    await setStatus("Pending", true).expect(409);
     expect(await getStock()).toBe(1);
 
     await setStatus("Lost").expect(400);

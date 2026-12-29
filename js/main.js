@@ -177,12 +177,34 @@ function getSavedImageSrc(image) {
 }
 
 
+// Of one product in one order, all its colors and options together.
+// server/src/variants.js has the same number.
+const MAX_PIECES = 5;
+
+// How many pieces of this product are in the cart
+function countPieces(cart, productName) {
+    return cart.filter(item => item.name === productName)
+        .reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+}
+
+function showTooManyPieces(item) {
+    showNotification(
+        t("cart.tooManyPieces", { limit: MAX_PIECES, name: getItemName(item) }), t("cart.limitedQuantity"), "error"
+    );
+}
+
 // Add a product to the cart, with the chosen variant (products.js)
 function addToCart(product, variant) {
 
     const cart = getCart();
 
     addItemToCart(cart, product, variant);
+
+    if (countPieces(cart, product.name) > MAX_PIECES) {
+        showTooManyPieces(product);
+        return;
+    }
+
     saveCart(cart);
     openPageAfterAdding(getCart, product.id, "pages/cart.html");
 }

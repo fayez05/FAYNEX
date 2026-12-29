@@ -43,8 +43,8 @@ async function createOrder(browser, points, expectedTotal) {
     return body.order;
 }
 
-function changeStatus(admin, order, status) {
-    return admin.put(`/api/admin/orders/${order.orderNumber}/status`).send({ status }).expect(200);
+function changeStatus(admin, order, status, canReopen) {
+    return admin.put(`/api/admin/orders/${order.orderNumber}/status`).send({ status, canReopen }).expect(200);
 }
 
 
@@ -192,7 +192,7 @@ test("cancelling returns the used points once, and undoing it takes them again",
     await browser.post(`/api/orders/${order.orderNumber}/cancel`).expect(409);
     expect(await getBalance()).toBe(500);
 
-    await changeStatus(admin, order, "Pending");
+    await changeStatus(admin, order, "Pending", true);
     expect(await getBalance()).toBe(0);
 });
 

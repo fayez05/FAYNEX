@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
-import { findVariant, getItemImage, withVariants } from "./variants.js";
+import { findVariant, getItemImage, getItemName, MAX_PIECES, withVariants } from "./variants.js";
 
 
 /* ==================== Data Rules ==================== */
@@ -97,19 +97,42 @@ async function getValidItems(transaction, items) {
     });
 }
 
-// getQuantity: gets the saved quantity, and returns the new one
-async function saveItem(transaction, userId, { id, color, option }, getQuantity) {
+// How many pieces of every product are in the cart: Map { id => quantity }
+async function countPieces(transaction, userId) {
+
+    const products = await transaction.cartItem.groupBy({
+        by: "productId", where: { userId }, _sum: { quantity: true }
+    });
+
+    return new Map(products.map(({ productId, _sum }) => [productId, _sum.quantity]));
+}
+
+async function saveItem(transaction, userId, { id, color, option, quantity }) {
 
     const key = { userId, productId: id, color, option };
-    const where = { userId_productId_color_option: key };
-    const savedItem = await transaction.cartItem.findUnique({ where });
-    const quantity = Math.min(MAX_QUANTITY, getQuantity(savedItem?.quantity ?? 0));
 
     await transaction.cartItem.upsert({
-        where,
+        where: { userId_productId_color_option: key },
         create: { ...key, quantity },
         update: { quantity }
     });
+}
+
+// items: [{ product, quantity }]
+export function checkPieces(items) {
+
+    const pieces = new Map();
+
+    for (const { product, quantity } of items) {
+
+        const count = (pieces.get(product.id) ?? 0) + quantity;
+        pieces.set(product.id, count);
+
+        if (count > MAX_PIECES) {
+            throw new ApiError(409, "TOO_MANY_PIECES", "errors.tooManyPieces",
+                language => ({ name: getItemName(product, language), count: MAX_PIECES }));
+        }
+    }
 }
 
 export async function changeCart(userId, items) {
@@ -127,9 +150,17 @@ export async function changeCart(userId, items) {
             throw new ApiError(400, "INVALID_CART", "errors.productGone");
         }
 
+        const oldPieces = await countPieces(transaction, userId);
+
         for (const item of newItems) {
-            await saveItem(transaction, userId, item, () => item.quantity);
+            await saveItem(transaction, userId, item);
         }
+
+        const savedItems = await transaction.cartItem.findMany({ where: { userId }, include: { product: true } });
+        const pieces = await countPieces(transaction, userId);
+
+        // A cart from before the limit can still get smaller
+        checkPieces(savedItems.filter(({ productId: id }) => pieces.get(id) > (oldPieces.get(id) ?? 0)));
     });
 
     return getCart(userId);
@@ -141,10 +172,22 @@ export async function mergeCart(userId, guestItems) {
     await changeAccount(userId, async function (transaction) {
 
         // A guest cart can be old: skip the products that were deleted or hidden
-        for (const item of await getValidItems(transaction, guestItems)) {
-            if (item.quantity > 0) {
-                await saveItem(transaction, userId, item, saved => saved + item.quantity);
+        for (const { id, color, option, quantity } of await getValidItems(transaction, guestItems)) {
+
+            const pieces = (await countPieces(transaction, userId)).get(id) ?? 0;
+            const newPieces = Math.min(quantity, MAX_PIECES - pieces);
+
+            if (newPieces <= 0) {
+                continue;
             }
+
+            const savedItem = await transaction.cartItem.findUnique({
+                where: { userId_productId_color_option: { userId, productId: id, color, option } }
+            });
+
+            await saveItem(transaction, userId, {
+                id, color, option, quantity: (savedItem?.quantity ?? 0) + newPieces
+            });
         }
     });
 

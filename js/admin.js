@@ -157,10 +157,15 @@ function getAdminOrders() {
     });
 }
 
-// Revenue from orders that were not cancelled
+// A cancelled order is not a sale, and a card order is one only after the payment
+function isSale(order) {
+    return getOrderStatus(order) !== "Cancelled" && (!order.payBefore || order.paymentStatus === "Paid");
+}
+
+// Revenue from all the sales
 function getOrdersRevenue(orders) {
     return orders.reduce(function (sum, order) {
-        if (getOrderStatus(order) === "Cancelled") {
+        if (!isSale(order)) {
             return sum;
         }
 
@@ -237,7 +242,7 @@ function getTopProducts(orders, limit = 5) {
 
     orders.forEach(function (order) {
 
-        if (getOrderStatus(order) === "Cancelled" || !Array.isArray(order.products)) {
+        if (!isSale(order) || !Array.isArray(order.products)) {
             return;
         }
 
@@ -338,7 +343,7 @@ function getOrderCost(order) {
     return products.reduce((sum, product) => sum + Number(product.cost) * (Number(product.quantity) || 1), 0);
 }
 
-// Cancelled orders are not counted. The profit is what stays after the tax
+// Only the sales are counted. The profit is what stays after the tax
 // and the cost, and only for the orders that have a cost.
 function getSalesReport(orders, period) {
 
@@ -350,7 +355,7 @@ function getSalesReport(orders, period) {
         const date = new Date(order.orderDate);
         const part = parts.find(({ start, end }) => date >= start && date < end);
 
-        if (!part || getOrderStatus(order) === "Cancelled") {
+        if (!part || !isSale(order)) {
             return;
         }
 

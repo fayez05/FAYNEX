@@ -371,6 +371,8 @@ function initializeQuantityControls() {
         return;
     }
 
+    quantityInput.max = MAX_PIECES;
+
     decreaseButton.addEventListener("click", function () {
 
         let quantity = parseInt(quantityInput.value, 10);
@@ -391,7 +393,7 @@ function initializeQuantityControls() {
             quantity = 1;
         }
 
-        quantityInput.value = quantity + 1;
+        quantityInput.value = Math.min(MAX_PIECES, quantity + 1);
 
     });
 
@@ -403,7 +405,7 @@ function initializeQuantityControls() {
             quantity = 1;
         }
 
-        quantityInput.value = quantity;
+        quantityInput.value = Math.min(MAX_PIECES, quantity);
 
     });
 }
@@ -437,6 +439,11 @@ function addCurrentProductToCart(isBuyNow = false) {
     addItemToCart(cart, currentProduct, selectedVariant, function (savedQuantity) {
         return isBuyNow ? Math.max(savedQuantity, quantity) : savedQuantity + quantity;
     });
+
+    if (countPieces(cart, currentProduct.name) > MAX_PIECES) {
+        showTooManyPieces(currentProduct);
+        return false;
+    }
 
     // Save using the shared cart function
     saveCart(cart);
@@ -601,10 +608,10 @@ function setReviewRating(rating) {
 }
 
 
-// Did this customer order this product?
+// Did this customer order this product, and did it arrive?
 function hasCustomerBoughtProduct(user) {
     return getUserOrders(user).some(function (order) {
-        return getOrderStatusName(order) !== "cancelled" && (order.products || []).some(function (item) {
+        return getOrderStatusName(order) === "delivered" && (order.products || []).some(function (item) {
             return item.id === currentProduct.id || item.name === currentProduct.name;
         });
     });

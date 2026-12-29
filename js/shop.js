@@ -56,6 +56,9 @@ function getFilterGroups(productsItems) {
    2. SHOP PRODUCT FILTERING
 ============================== */
 
+// Before the name of a specification in the address: "with-Color=Black"
+const FILTER_PREFIX = "with-";
+
 function initializeProductFilters() {
     const searchInput = document.getElementById("product-search");
     const categoryFilter = document.getElementById("category-filter");
@@ -101,6 +104,8 @@ function initializeProductFilters() {
         ? Number(productsPerPageSelect.value)
         : 8;
 
+    const defaultProductsPerPage = productsPerPage;
+
     // Keep the original product order
     productCards.forEach(function (card, index) {
         card.dataset.originalIndex = index;
@@ -125,6 +130,50 @@ function initializeProductFilters() {
     // Fill search input from URL
     if (searchTerm) {
         searchInput.value = searchTerm;
+    }
+
+    // The rest of what saveFilters() wrote in the address
+    [[sortSelect, "sort"], [productsPerPageSelect, "show"]].forEach(function ([select, name]) {
+        if (Array.from(select?.options ?? []).some(option => option.value === urlParams.get(name))) {
+            select.value = urlParams.get(name);
+        }
+    });
+
+    productsPerPage = Number(productsPerPageSelect?.value ?? productsPerPage);
+    priceMin.value = urlParams.get("min") ?? "";
+    priceMax.value = urlParams.get("max") ?? "";
+    currentPage = Math.max(1, Math.floor(Number(urlParams.get("page"))) || 1);
+
+    // The address has all the choices, so they are still there after the
+    // Back button, a refresh, or when the customer sends the link
+    function saveFilters() {
+
+        const params = new URLSearchParams();
+
+        const choices = {
+            search: [searchInput.value.trim(), ""],
+            category: [categoryFilter.value, "all"],
+            sort: [sortSelect.value, "default"],
+            min: [priceMin.value, ""],
+            max: [priceMax.value, ""],
+            show: [String(productsPerPage), String(defaultProductsPerPage)],
+            page: [String(currentPage), "1"]
+        };
+
+        Object.entries(choices).forEach(function ([name, [value, defaultValue]]) {
+            if (value !== defaultValue) {
+                params.set(name, value);
+            }
+        });
+
+        // with-Color=Black
+        getChosenValues().forEach(function ([name, values]) {
+            values.forEach(value => params.append(FILTER_PREFIX + name, value));
+        });
+
+        const query = params.toString();
+
+        history.replaceState(null, "", query ? "?" + query : window.location.pathname);
     }
 
     // Scroll to the products count box
@@ -247,7 +296,7 @@ function initializeProductFilters() {
         filtersCount.textContent = count;
     }
 
-        // Every matching card got its price from showCardPrice()
+    // Every matching card got its price from showCardPrice()
     function getCardPrice(card) {
         return Number(card.dataset.price);
     }
@@ -258,8 +307,10 @@ function initializeProductFilters() {
         const categoryValue = categoryFilter.value;
         const sortValue = sortSelect.value;
 
+        const foundProducts = new Set(searchProducts(getVisibleProducts(), searchValue).map(product => product.id));
+
         const filteredCards = productCards.filter(function (card) {
-            const matchesSearch = hasNameLike(getProductById(card.dataset.productId), searchValue);
+            const matchesSearch = foundProducts.has(card.dataset.productId);
 
             const matchesCategory =
                 categoryValue === "all" ||
@@ -437,6 +488,8 @@ function initializeProductFilters() {
 
         // Update pagination buttons
         renderPagination(totalPages);
+
+        saveFilters();
     }
 
     // Search products
@@ -531,6 +584,13 @@ function initializeProductFilters() {
 
     // Initial display
     renderCategoryFilters();
+
+    categoryFilters.querySelectorAll("input").forEach(function (checkbox) {
+        checkbox.checked = urlParams.getAll(FILTER_PREFIX + checkbox.name).includes(checkbox.value);
+    });
+
+    showFiltersCount();
+    moreFilters.open = !filtersCount.hidden;
     updateShop();
 }
 

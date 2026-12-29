@@ -12,6 +12,13 @@
     font-family:Arial, Helvetica, sans-serif;
 }
 
+/* A long name without spaces goes to the next line, not out of the table */
+.name-cell,
+.customer-info h4{
+    max-width:260px;
+    overflow-wrap:anywhere;
+}
+
 /*================ Sidebar ================*/
 
 .sidebar{

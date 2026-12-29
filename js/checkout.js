@@ -369,6 +369,14 @@ if (checkoutForm) {
 
         /* Check Stock (products.js) */
 
+        // A cart from before the limit
+        const tooMany = cart.find(item => countPieces(cart, item.name) > MAX_PIECES);
+
+        if (tooMany) {
+            showTooManyPieces(tooMany);
+            return;
+        }
+
         const stockProblems = getStockProblems(cart);
 
         if (stockProblems.length > 0) {

@@ -1,7 +1,7 @@
 import { test, expect } from "./website.js";
 import {
-    addToCart, createCustomerWithOrder, fillAddress, getStock, leaveDashboard, logInAsCustomer, openDashboard,
-    placeOrder, registerAndLogIn
+    addToCart, changeOrderStatus, createCustomerWithOrder, fillAddress, getStock, leaveDashboard,
+    logInAsCustomer, openDashboard, placeOrder, registerAndLogIn
 } from "./customer.js";
 
 // The form does not save a product in one language only
@@ -99,6 +99,7 @@ test("the admin changes an order and the customer sees it", async function ({ pa
     await expect.poll(() => getStock(page, "apple-watch-ultra")).toBe(20);
 
     await changeStatus("Shipped");
+    await page.getByRole("button", { name: "Open Again" }).click();
     await expect.poll(() => getStock(page, "apple-watch-ultra")).toBe(19);
     await expect(page.locator("#count-shipped")).toHaveText(/^1 /);
 
@@ -109,6 +110,46 @@ test("the admin changes an order and the customer sees it", async function ({ pa
 
 
 /* ==================== Customers ==================== */
+
+test("a cancelled order opens again only after a question", async function ({ page }) {
+
+    await createCustomerWithOrder(page);
+    await changeOrderStatus(page, "Cancelled");
+
+    const status = page.locator("#orders-body .status").first();
+
+    async function ship(answer) {
+        await page.locator("#orders-body .edit-btn").first().click();
+        await page.locator("#order-status-select").selectOption("Shipped");
+        await page.getByRole("button", { name: "Save Status" }).click();
+        await expect(page.getByText("Order FYN-1 was cancelled, maybe by the customer.")).toBeVisible();
+        await page.locator("dialog").getByRole("button", { name: answer }).click();
+    }
+
+    await ship("Cancel");
+    await expect(status).toHaveText("Cancelled");
+    await page.locator("#admin-modal").getByRole("button", { name: "Cancel" }).click();
+
+    await ship("Open Again");
+    await expect(status).toHaveText("Shipped");
+});
+
+
+test("a card order is a sale only after the payment", async function ({ page }) {
+
+    await openDashboard(page, "reports.html");
+
+    const order = { status: "Pending", total: 100, tax: 10, products: [], orderDate: new Date().toISOString() };
+
+    expect(await page.evaluate(order => [
+        { ...order },
+        { ...order, payBefore: "2030-01-01", paymentStatus: "Unpaid" },
+        { ...order, payBefore: "2030-01-01", paymentStatus: "Paid" },
+        { ...order, status: "Cancelled" }
+    ].map(item => [window.getOrdersRevenue([item]), window.getSalesReport([item], "day").sales]), order))
+        .toEqual([[100, 100], [0, 0], [100, 100], [0, 0]]);
+});
+
 
 test("the admin sees the customer details", async function ({ page }) {
 
@@ -206,10 +247,10 @@ test("the admin adds options with their own price and stock", async function ({ 
     await expect(page.locator(".product-choice p"))
         .toHaveText(["Color: Silver", "Memory: 16GB", "Storage: 1TB"]);
 
-    // Only 6 of this option
+    // 6 are left of this option, and one order can have 5
     await page.getByLabel("Product quantity").fill("50");
     await page.getByLabel("Product quantity").press("Tab");
-    await expect(page.getByLabel("Product quantity")).toHaveValue("6");
+    await expect(page.getByLabel("Product quantity")).toHaveValue("5");
 });
 
 test("the specifications change with the category and show on the product page", async function ({ page }) {

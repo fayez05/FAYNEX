@@ -832,6 +832,7 @@
 }
 
 .review-header strong {
+    max-width: 100%;
     color: #111827;
 }
 

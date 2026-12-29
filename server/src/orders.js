@@ -3,6 +3,7 @@
 ================================================== */
 
 import { z } from "zod";
+import { checkPieces } from "./cart.js";
 import { config } from "./config.js";
 import { getActiveCoupon } from "./coupons.js";
 import { db } from "./db.js";
@@ -58,7 +59,14 @@ export function canPay({ payBefore, paymentStatus, status }) {
 }
 
 // Cash is paid at the door. For a card, only PayTabs decides (payments.js).
-function getPaymentStatus({ payBefore, paymentStatus, status: oldStatus }, status) {
+function getPaymentStatus({ payBefore, paymentStatus, status: oldStatus }, status, canReopen) {
+
+    const isReopening = oldStatus === "Cancelled" && status !== "Cancelled";
+
+    // The page of the admin can be older than the cancelling
+    if (!payBefore && isReopening && !canReopen) {
+        throw new ApiError(409, "ORDER_CANCELLED", "errors.orderCancelled");
+    }
 
     if (!payBefore) {
         return status === "Delivered" ? "Paid" : "Unpaid";
@@ -69,7 +77,7 @@ function getPaymentStatus({ payBefore, paymentStatus, status: oldStatus }, statu
     }
 
     // The money went back to the customer
-    if (oldStatus === "Cancelled" && status !== "Cancelled") {
+    if (isReopening) {
         throw new ApiError(409, "CARD_ORDER_CANCELLED", "errors.cardOrderCancelled");
     }
 
@@ -281,6 +289,8 @@ export async function placeOrder(userId, form) {
             orderBy: { id: "asc" }
         });
 
+        checkPieces(cart);
+
         const items = getOrderItems(cart);
         const { percent } = coupon ? await getActiveCoupon(coupon, userId, transaction) : { percent: 0 };
         const totals = await getPointsTotals(transaction, userId, items, percent, points);
@@ -338,7 +348,8 @@ export async function getUserOrders(userId) {
 /* ==================== Change the Status ==================== */
 
 // beforeChange: runs while the order is locked, and can stop the change
-export async function changeOrderStatus(orderNumber, status, beforeChange) {
+// canReopen: the admin agreed to open a cancelled order again
+export async function changeOrderStatus(orderNumber, status, beforeChange, canReopen = false) {
 
     const id = getOrderId(orderNumber);
 
@@ -354,7 +365,7 @@ export async function changeOrderStatus(orderNumber, status, beforeChange) {
 
         await beforeChange(oldOrder, transaction);
 
-        const paymentStatus = getPaymentStatus(oldOrder, status);
+        const paymentStatus = getPaymentStatus(oldOrder, status, canReopen);
 
         // Before the products: a new order also locks the user first, and then
         // the products, so they can never block each other
