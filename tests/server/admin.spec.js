@@ -69,13 +69,35 @@ test("every dashboard page shows the data of the database", async function ({ pa
     await page.locator("#orders-body .edit-btn").click();
     await page.locator("#order-status-select").selectOption("Pending");
     await page.getByRole("button", { name: "Save Status" }).click();
+    await page.getByRole("button", { name: "Open Again" }).click();
     await expect(page.getByText("Apple Watch Ultra is out of stock.")).toBeVisible();
+});
+
+
+test("the admin does not ship by mistake what the customer cancelled", async function ({ page, database }) {
+
+    await createCustomerWithOrder(page);
+    await openDashboard(page, "orders.html");
+
+    // The page of the admin does not know about it
+    await database.order.updateMany({ data: { status: "Cancelled" } });
+
+    await page.locator("#orders-body .edit-btn").click();
+    await page.locator("#order-status-select").selectOption("Shipped");
+    await page.getByRole("button", { name: "Save Status" }).click();
+    await page.locator("dialog").getByRole("button", { name: "Cancel" }).click();
+
+    await expect(page.locator("#orders-body .status")).toHaveText("Cancelled");
+    expect((await database.order.findFirstOrThrow()).status).toBe("Cancelled");
 });
 
 
 /* ==================== Every Page ==================== */
 
 test("every page opens with real data", async function ({ page, database }) {
+
+    // About 30 pages in one test
+    test.slow();
 
     await createCustomerWithOrder(page);
     await database.contactMessage.create({

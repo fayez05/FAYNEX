@@ -117,19 +117,21 @@ adminRouter.delete("/categories/:id", async function (req, res) {
 /* ==================== Orders ==================== */
 
 const statusSchema = z.object({
-    status: z.enum(["Pending", "Processing", "Shipped", "Delivered", "Cancelled"])
+    status: z.enum(["Pending", "Processing", "Shipped", "Delivered", "Cancelled"]),
+    // Needed to open a cancelled order again
+    canReopen: z.boolean().default(false)
 });
 
 adminRouter.put("/orders/:orderNumber/status", async function (req, res) {
 
     const { orderNumber } = req.params;
-    const { status } = validate(statusSchema, req.body);
+    const { status, canReopen } = validate(statusSchema, req.body);
 
     const order = await changeOrderStatus(orderNumber, status, function (oldOrder, transaction) {
         return saveToAuditLog(transaction, req.user.id, "order.status", orderNumber, {
             status: { from: oldOrder.status, to: status }
         });
-    });
+    }, canReopen);
 
     res.json({ order: await refundCancelledOrder(order) });
 });

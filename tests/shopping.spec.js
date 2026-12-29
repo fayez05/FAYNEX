@@ -1,6 +1,7 @@
 import { test, expect } from "./website.js";
 import {
-    addToCart, createCustomerWithOrder, customer, fillAddress, getStock, logInAsCustomer, logOut,
+    addToCart, changeOrderStatus, createCustomerWithOrder, customer, fillAddress, getStock, leaveDashboard,
+    logInAsCustomer, logOut,
     openDashboard, placeOrder, registerAndLogIn
 } from "./customer.js";
 
@@ -97,10 +98,18 @@ test("the cart changes the quantity and uses the coupon", async function ({ page
     await page.getByLabel("Decrease quantity").click();
     await expect(page.locator("#cart-total")).toHaveText("752.84 JOD");
 
-    // Only 20 are in stock
+    // 20 are in stock, but one order can have only 5
     await page.getByLabel("Product quantity").fill("50");
     await page.getByLabel("Product quantity").press("Tab");
-    await expect(page.getByLabel("Product quantity")).toHaveValue("20");
+    await expect(page.getByText("You can order up to 5 pieces of Apple Watch Ultra in one order.")).toBeVisible();
+    await expect(page.getByLabel("Product quantity")).toHaveValue("5");
+
+    await page.goto("/pages/product-details.html?id=apple-watch-ultra");
+    await page.locator(".add-cart-btn").click();
+    await expect(page.getByText("You can order up to 5 pieces of Apple Watch Ultra in one order.")).toBeVisible();
+    await expect(page).toHaveURL(/product-details/);
+    await page.goto("/pages/cart.html");
+    await expect(page.getByLabel("Product quantity")).toHaveValue("5");
 
     await page.getByLabel("Remove product").click();
     await expect(page.locator("#cart-total")).toHaveText("0.00 JOD");
@@ -163,7 +172,17 @@ test("the shop searches, filters, and sorts products", async function ({ page })
     /* Search */
 
     await page.locator("#product-search").fill("sony");
-    await expect(names).toHaveText(["Sony WH-1000XM6", "Sony BRAVIA 8"]);
+    await expect(names).toHaveText([
+        "Sony WH-1000XM6", "Sony BRAVIA 8", "PlayStation 5", "PlayStation 5 Pro", "DualSense Controller"
+    ]);
+
+    // The category, the brand, and the words of the description, in both languages
+    await page.locator("#product-search").fill("apple laptop");
+    await expect(names).toHaveText(["MacBook Neo", "MacBook Air 13 M5", "MacBook Air 15 M5"]);
+    await page.locator("#product-search").fill("لابتوب");
+    await expect(names.first()).toHaveText("MacBook Pro M5");
+    await page.locator("#product-search").fill("سماعات");
+    await expect(names.filter({ hasText: "AirPods 4" })).toBeVisible();
 
     await page.locator("#product-search").fill("nothing like this");
     await expect(products).toHaveCount(0);
@@ -193,6 +212,39 @@ test("the shop searches, filters, and sorts products", async function ({ page })
     await page.locator("#next-page").click();
     await expect(names.last()).toHaveText("MacBook Air 15 M5");
     await expect(products).toHaveCount(4);
+});
+
+
+test("the search and filters are still there after the Back button", async function ({ page }) {
+
+    const products = page.locator(".products-container .product-card:visible");
+    const names = products.locator("h3");
+
+    await page.goto("/pages/shop.html");
+    await page.locator("#category-filter").selectOption("smartphones");
+    await page.locator("#sort-products").selectOption("price-high");
+    await page.locator("#products-per-page").selectOption("4");
+    await page.locator("#more-filters summary").click();
+    await page.getByLabel("256GB").check();
+    await page.locator("#price-min").fill("300");
+    await page.locator("#product-search").fill("galaxy");
+    await page.locator("#product-search").fill("");
+    await page.locator("#next-page").click();
+
+    const shown = await names.allTextContents();
+
+    await products.first().getByRole("link").first().click();
+    await expect(page).toHaveURL(/product-details/);
+    await page.goBack();
+
+    await expect(names).toHaveText(shown);
+    await expect(page.locator("#filters-count")).toHaveText("2");
+    await expect(page.locator("#category-filter")).toHaveValue("smartphones");
+    await expect(page.getByLabel("256GB")).toBeChecked();
+    await expect(page.locator(".page-number.active")).toHaveText("2");
+
+    await page.locator("#clear-all-filters").click();
+    await expect(page).toHaveURL(/shop\.html\?show=4$/);
 });
 
 
@@ -312,7 +364,7 @@ test("a cart from before the new options still works", async function ({ page })
     await expect(page.locator(".product-choice p")).toHaveText(["Color: Black", "Storage: 1TB"]);
     await page.getByLabel("Product quantity").fill("50");
     await page.getByLabel("Product quantity").press("Tab");
-    await expect(page.getByLabel("Product quantity")).toHaveValue("10");
+    await expect(page.getByLabel("Product quantity")).toHaveValue("5");
 });
 
 
@@ -396,9 +448,22 @@ test("cancelling an order returns the stock", async function ({ page }) {
 
 /* ==================== Reviews ==================== */
 
+// The admin delivers the order, and the customer comes back
+async function receiveOrder(page) {
+    await changeOrderStatus(page, "Delivered");
+    await leaveDashboard(page);
+    await logInAsCustomer(page);
+}
+
 test("a customer writes and deletes a review", async function ({ page }) {
 
+    // An order that did not arrive can still be cancelled
     await createCustomerWithOrder(page);
+    await page.goto("/pages/product-details.html?id=apple-watch-ultra");
+    await expect(page.locator("#review-buyers-note")).toBeVisible();
+    await expect(page.locator("#review-form")).toBeHidden();
+
+    await receiveOrder(page);
     await page.goto("/pages/product-details.html?id=apple-watch-ultra");
 
     await page.getByLabel("4 stars").click();
@@ -432,10 +497,14 @@ test("a customer writes and deletes a review", async function ({ page }) {
 
 test("the comment box grows with the text", async function ({ page }) {
     await createCustomerWithOrder(page);
+    await receiveOrder(page);
     await page.goto("/pages/product-details.html?id=apple-watch-ultra");
 
     const box = page.locator("#review-comment");
     const getHeight = async () => (await box.boundingBox()).height;
+
+    // The form shows after the reviews arrive
+    await expect(box).toBeVisible();
     const firstHeight = await getHeight();
 
     await box.fill("One line");

@@ -91,7 +91,7 @@ function renderRecentOrders() {
         return `
             <tr>
                 <td>${escapeAdminHTML(t("orders.number", { number: order.orderNumber }))}</td>
-                <td>${escapeAdminHTML(getOrderCustomerName(order))}</td>
+                <td class="name-cell">${escapeAdminHTML(getOrderCustomerName(order))}</td>
                 <td>${formatAdminDate(order.orderDate)}</td>
                 <td>${formatAdminPrice(order.total)}</td>
                 <td><span class="${getHomeStatusClass(status)}">${getStatusText(status)}</span></td>

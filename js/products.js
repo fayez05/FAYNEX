@@ -369,6 +369,42 @@ function hasNameLike(item, searchText) {
     return names.some(name => simplifyText(name).includes(simplifyText(searchText)));
 }
 
+// Other words that customers write for a category
+const CATEGORY_WORDS = {
+    smartphones: "phone mobile موبايل تلفون هاتف جوال",
+    laptops: "notebook computer لاب توب كمبيوتر حاسوب",
+    tvs: "television screen تلفزيون تلفاز شاشة",
+    "smart-watches": "smartwatch ساعة",
+    gaming: "games console جيمنج ألعاب"
+};
+
+// Searches in the name, brand, and category, in every language. Every word
+// must be there: "apple laptop". The descriptions are used only when
+// nothing else has the words, such as "headphones".
+function searchProducts(products, searchText) {
+
+    const words = simplifyText(searchText).split(/\s+/).filter(Boolean);
+    const categories = new Map(getStoreCategories().map(category => [category.id, category]));
+
+    const getTexts = (item, fields) => [item, ...Object.values(item?.translations ?? {})]
+        .flatMap(texts => fields.map(field => texts?.[field] ?? ""));
+
+    function findIn(getText) {
+        return products.filter(function (product) {
+            const text = simplifyText(getText(product).flat().join(" "));
+            return words.every(word => text.includes(word));
+        });
+    }
+
+    const found = findIn(product => [
+        getTexts(product, ["name", "brand"]),
+        getTexts(categories.get(product.category), ["name"]),
+        CATEGORY_WORDS[product.category] ?? ""
+    ]);
+
+    return found.length > 0 ? found : findIn(product => getTexts(product, ["description", "features"]));
+}
+
 
 /* ==============================
    PRODUCT VARIANTS

@@ -39,7 +39,7 @@ async function check(browser) {
     return (await browser.post("/api/orders/FYN-1/check-payment").expect(200)).body.order;
 }
 
-const changeStatus = (admin, status) => admin.put("/api/admin/orders/FYN-1/status").send({ status });
+const changeStatus = (admin, status, canReopen) => admin.put("/api/admin/orders/FYN-1/status").send({ status, canReopen });
 
 const getOrder = () => db.order.findUniqueOrThrow({ where: { id: 1 } });
 const getStock = async () => (await db.product.findUniqueOrThrow({ where: { id: watchId } })).stock;
@@ -367,12 +367,12 @@ test("cash on delivery is paid when the order is delivered", async function () {
 
     expect(order).toMatchObject({ paymentStatus: "Unpaid", canPay: false, payBefore: null });
 
-    const getPaymentStatus = async status => (await changeStatus(admin, status).expect(200)).body.order.paymentStatus;
+    const getPaymentStatus = async (status, canReopen) => (await changeStatus(admin, status, canReopen).expect(200)).body.order.paymentStatus;
 
     expect(await getPaymentStatus("Shipped")).toBe("Unpaid");
     expect(await getPaymentStatus("Delivered")).toBe("Paid");
     expect(await getPaymentStatus("Shipped")).toBe("Unpaid");
     expect(await getPaymentStatus("Cancelled")).toBe("Unpaid");
-    expect(await getPaymentStatus("Pending")).toBe("Unpaid");
+    expect(await getPaymentStatus("Pending", true)).toBe("Unpaid");
     expect(paytabs.requests).toHaveLength(0);
 });

@@ -12,6 +12,8 @@
 body{
     font-family: Arial, sans-serif;
     background-color: #F1F5F9;
+    /* A long name without spaces goes to the next line */
+    overflow-wrap: break-word;
 }
 
 a{

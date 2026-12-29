@@ -21,8 +21,7 @@
     <link rel="stylesheet" href="../css/shop.css">
 
     <!-- Font Awesome -->
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="../css/font-awesome/icons.css">
 
     <!-- Languages -->
     <script src="../js/locales/en.js"></script>
@@ -62,20 +61,20 @@
     <div class="search-box">
         <input
             type="text"
-            id="product-search"
+            id="product-search" autocomplete="off"
             data-i18n-placeholder="nav.searchHint"
             data-i18n-aria-label="nav.searchProducts">
     </div>
 
     <div class="filter-box">
-        <select id="category-filter" data-i18n-aria-label="shop.filterByCategory" data-category-options>
+        <select id="category-filter" autocomplete="off" data-i18n-aria-label="shop.filterByCategory" data-category-options>
             <option value="all" data-i18n="shop.allCategories"></option>
             <!-- The categories are added by products.js -->
         </select>
     </div>
 
     <div class="filter-box">
-        <select id="sort-products" data-i18n-aria-label="shop.sortProducts">
+        <select id="sort-products" autocomplete="off" data-i18n-aria-label="shop.sortProducts">
             <option value="default" data-i18n="shop.sortBy"></option>
             <option value="newest" data-i18n="shop.newest"></option>
             <option value="price-low" data-i18n="shop.priceLowToHigh"></option>
@@ -105,9 +104,9 @@
             <legend data-i18n="common.priceJod"></legend>
 
             <div class="price-range">
-                <input type="number" id="price-min" min="0" step="1" data-i18n-aria-label="shop.lowestPrice">
+                <input type="number" id="price-min" autocomplete="off" min="0" step="1" data-i18n-aria-label="shop.lowestPrice">
                 <span data-i18n="shop.to"></span>
-                <input type="number" id="price-max" min="0" step="1" data-i18n-aria-label="shop.highestPrice">
+                <input type="number" id="price-max" autocomplete="off" min="0" step="1" data-i18n-aria-label="shop.highestPrice">
             </div>
 
         </fieldset>
@@ -183,7 +182,7 @@
 
         <label for="products-per-page" data-i18n="shop.show"></label>
 
-        <select id="products-per-page" data-i18n-aria-label="shop.productsPerPage2">
+        <select id="products-per-page" autocomplete="off" data-i18n-aria-label="shop.productsPerPage2">
             <option value="4">4</option>
             <option value="8" selected>8</option>
             <option value="12">12</option>

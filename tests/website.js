@@ -7,13 +7,6 @@
 import { test as base, expect } from "@playwright/test";
 import { startCoverage, saveCoverage } from "./coverage.js";
 
-// Icons come from another website: the tests should not depend on it
-export function skipIcons(browser) {
-    return browser.route(/cdnjs\.cloudflare\.com/, function (route) {
-        return route.fulfill({ contentType: "text/css", body: "" });
-    });
-}
-
 // With the server, every test starts from the default data
 const resetData = process.env.WITH_SERVER
     ? (await import("../server/tests/reset-database.js")).resetDatabase
@@ -29,8 +22,6 @@ const test = base.extend({
     page: async function ({ page, baseURL }, use) {
 
         const problems = [];
-
-        await skipIcons(page);
 
         page.on("pageerror", error => problems.push(`JavaScript error: ${error.message}`));
 

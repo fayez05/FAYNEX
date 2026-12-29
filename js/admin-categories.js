@@ -33,7 +33,7 @@ function getCategoriesData() {
         const productNames = categoryProducts.map(product => product.name);
 
         const sold = orders.reduce(function (sum, order) {
-            if (getOrderStatus(order) === "Cancelled") {
+            if (!isSale(order)) {
                 return sum;
             }
 

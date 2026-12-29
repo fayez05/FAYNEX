@@ -8,6 +8,10 @@
 // Between the values of one variant
 export const OPTION_SEPARATOR = " / ";
 
+// Of one product in one order, all its colors and options together.
+// js/main.js has the same number.
+export const MAX_PIECES = 5;
+
 // Use it to read the variants with a product, in their order
 export const withVariants = { variants: { orderBy: { id: "asc" } } };
 

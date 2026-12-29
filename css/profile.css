@@ -330,6 +330,8 @@
 .info-item span{
 
     color: #64748B;
+    min-width: 0;
+    overflow-wrap: anywhere;
 
 }
 

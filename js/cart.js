@@ -80,12 +80,17 @@ function formatPrice(price) {
 }
 
 
-// Most this row can have: the stock of the chosen variant. null = no limit known.
-function getMaxQuantity(cart, index) {
+// Most this row can have because of MAX_PIECES (main.js)
+function getMostPieces(cart, index) {
 
-    if (typeof getStoreProducts !== "function") {
-        return null;
-    }
+    const item = cart[index];
+    const otherRows = cart.filter((other, position) => position !== index);
+
+    return Math.max(1, MAX_PIECES - countPieces(otherRows, item.name));
+}
+
+// Most this row can have because of the stock of the chosen variant
+function getMostInStock(cart, index) {
 
     const item = cart[index];
 
@@ -94,11 +99,15 @@ function getMaxQuantity(cart, index) {
     );
 
     if (!product) {
-        return null;
+        return Infinity;
     }
 
     return Math.max(1, Number(findVariant(product, item)?.stock) || 0);
 
+}
+
+function getMaxQuantity(cart, index) {
+    return Math.min(getMostPieces(cart, index), getMostInStock(cart, index));
 }
 
 
@@ -211,7 +220,7 @@ function renderCart() {
                         data-index="${index}"
                         value="${quantity}"
                         min="1"
-                        ${maxQuantity !== null ? `max="${maxQuantity}"` : ""}
+                        max="${maxQuantity}"
                         step="1"
                         aria-label="${t("cart.productQuantity")}"
                     >
@@ -362,18 +371,22 @@ function setCartQuantity(index, newQuantity) {
     );
 
 
-    // Don't allow more than the available stock
+    // Don't allow more than the stock, or more than the limit of an order
     const maxQuantity = getMaxQuantity(cart, index);
 
-    if (maxQuantity !== null && quantity > maxQuantity) {
+    if (quantity > maxQuantity) {
 
         quantity = maxQuantity;
 
-        showNotification(
-            t("cart.onlyAvailable", { stock: maxQuantity, name: getItemName(cart[index]) }),
-            t("cart.limitedStock"),
-            "error"
-        );
+        if (maxQuantity < getMostInStock(cart, index)) {
+            showTooManyPieces(cart[index]);
+        } else {
+            showNotification(
+                t("cart.onlyAvailable", { stock: maxQuantity, name: getItemName(cart[index]) }),
+                t("cart.limitedStock"),
+                "error"
+            );
+        }
 
     }
 

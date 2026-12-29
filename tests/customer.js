@@ -111,6 +111,15 @@ export async function leaveDashboard(page) {
     }
 }
 
+// Starts anywhere, and ends on the Orders page of the dashboard
+export async function changeOrderStatus(page, status) {
+    await openDashboard(page, "orders.html");
+    await page.locator("#orders-body .edit-btn").first().click();
+    await page.locator("#order-status-select").selectOption(status);
+    await page.getByRole("button", { name: "Save Status" }).click();
+    await expect(page.locator("#admin-modal")).toHaveCount(0);
+}
+
 export async function logInAsCustomer(page) {
     if (process.env.WITH_SERVER) {
         expect((await page.request.post("/api/auth/login", { data: customer })).ok()).toBe(true);

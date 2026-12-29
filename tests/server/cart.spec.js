@@ -148,9 +148,10 @@ test("each account has its own wishlist", async function ({ page, database }) {
     await page.goto("/pages/shop.html");
     await page.locator(".product-card").filter({ hasText: "PlayStation 6" })
         .locator(".favorite-btn").click();
-    await expect.poll(() => database.wishlistItem.count()).toBe(1);
 
-    await page.goto("/pages/profile.html#wishlist");
+    // The store opens the wishlist after saving
+    await page.waitForURL("**/pages/profile.html#wishlist");
+    expect(await database.wishlistItem.count()).toBe(1);
     await expect(page.locator("#wishlist-container .product-card")).toHaveCount(1);
     await expect(page.locator("#stat-wishlist")).toHaveText("1");
 
@@ -173,7 +174,8 @@ test("each account has its own wishlist", async function ({ page, database }) {
     const heart = page.locator(".product-card").filter({ hasText: "PlayStation 6" }).locator(".favorite-btn");
 
     await heart.click();
-    await expect.poll(() => database.wishlistItem.count()).toBe(2);
+    await page.waitForURL("**/pages/profile.html#wishlist");
+    expect(await database.wishlistItem.count()).toBe(2);
     await heart.click();
     await expect.poll(() => database.wishlistItem.count()).toBe(1);
 });

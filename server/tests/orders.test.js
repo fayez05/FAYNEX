@@ -353,6 +353,36 @@ test("a customer cannot see or cancel the orders of others", async function () {
 });
 
 
+test("one order has up to 5 pieces of the same product", async function () {
+
+    const browser = await createCustomer();
+    const phone = { id: "iphone-17-pro-max", color: "Black", option: "256GB", quantity: 3 };
+
+    const { body } = await browser.patch("/api/cart").send({ items: [{ id: watchId, quantity: 6 }] }).expect(409);
+    expect(body.error).toMatchObject({
+        code: "TOO_MANY_PIECES", message: "You can order up to 5 pieces of Apple Watch Ultra in one order."
+    });
+
+    // All the colors and options together
+    await browser.patch("/api/cart").send({ items: [phone] }).expect(200);
+    await browser.patch("/api/cart").send({ items: [{ ...phone, color: "Blue" }] }).expect(409);
+    await browser.patch("/api/cart").send({ items: [{ ...phone, color: "Blue", quantity: 2 }] }).expect(200);
+
+    // The guest cart fills only what is left
+    await fillCart(browser, 4);
+    const { body: merged } = await browser.post("/api/cart/merge").send({ items: [{ id: watchId, quantity: 4 }] }).expect(200);
+    expect(merged.items.find(({ id }) => id === watchId).quantity).toBe(5);
+
+    // A cart from before the limit cannot be ordered, but it can get smaller
+    await db.cartItem.deleteMany({ where: { productId: phone.id } });
+    await db.cartItem.updateMany({ data: { quantity: 8 } });
+    await browser.post("/api/orders").send({ ...orderData, expectedTotal: 6022.72 }).expect(409);
+    expect(await getStock()).toBe(20);
+    await fillCart(browser, 7);
+    await createOrder(browser, 5);
+});
+
+
 /* ==================== Reviews ==================== */
 
 test("only customers who bought the product can review it", async function () {
@@ -365,6 +395,9 @@ test("only customers who bought the product can review it", async function () {
     const { body: refused } = await visitor.put(`/api/products/${watchId}/review`).send(review).expect(403);
     expect(refused.error.code).toBe("NOT_BOUGHT");
 
+    // An order that did not arrive yet can still be cancelled
+    await buyer.put(`/api/products/${watchId}/review`).send(review).expect(403);
+    await db.order.updateMany({ data: { status: "Delivered" } });
     await buyer.put(`/api/products/${watchId}/review`).send(review).expect(200);
 
     // A second review replaces the first one, and stars are enough
@@ -373,6 +406,7 @@ test("only customers who bought the product can review it", async function () {
     expect(body.reviews).toMatchObject([{ rating: 3, comment: "", verified: true }]);
 
     // A cancelled order is not a purchase, but the old review can be deleted
+    await db.order.updateMany({ data: { status: "Pending" } });
     await buyer.post(`/api/orders/${order.orderNumber}/cancel`).expect(200);
     await buyer.put(`/api/products/${watchId}/review`).send(review).expect(403);
     await buyer.delete(`/api/products/${watchId}/review`).expect(200);
