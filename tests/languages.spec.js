@@ -271,7 +271,7 @@ test("the admin adds a product from the Arabic page", async function ({ page }) 
     await page.locator(".specification-value").first().fill("Fast Chip");
     await page.getByLabel("بالعربي: Fast Chip").fill("شريحة سريعة");
     await save.click();
-    await expect(page).toHaveURL(/products\.html/);
+    await page.waitForURL(/products\.html/);
 
     const product = await page.evaluate(() => window.getStoreProducts().find(({ name }) => name === "Test Phone"));
 
@@ -287,7 +287,7 @@ test("the admin adds a product from the Arabic page", async function ({ page }) 
     await page.goto("/dashboard/add-product.html?id=" + product.id);
     await expect(page.locator(".color-name").last()).toHaveValue("فيروزي");
     await save.click();
-    await expect(page).toHaveURL(/products\.html/);
+    await page.waitForURL(/products\.html/);
 
     const { variants, translations } = await page.evaluate(id => window.getStoreProducts().find(item => item.id === id), product.id);
 

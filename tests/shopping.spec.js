@@ -502,6 +502,9 @@ test("the comment box grows with the text", async function ({ page }) {
 
     const box = page.locator("#review-comment");
     const getHeight = async () => (await box.boundingBox()).height;
+
+    // The form shows after the reviews arrive
+    await expect(box).toBeVisible();
     const firstHeight = await getHeight();
 
     await box.fill("One line");

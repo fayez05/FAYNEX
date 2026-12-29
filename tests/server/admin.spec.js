@@ -96,6 +96,9 @@ test("the admin does not ship by mistake what the customer cancelled", async fun
 
 test("every page opens with real data", async function ({ page, database }) {
 
+    // About 30 pages in one test
+    test.slow();
+
     await createCustomerWithOrder(page);
     await database.contactMessage.create({
         data: { name: "Sara", email: "sara@example.com", subject: "Hello", message: "A question" }
