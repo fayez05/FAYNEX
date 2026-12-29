@@ -21,23 +21,25 @@ The store works in two ways:
 
 ### Store
 
-- Search in Arabic and English, sorting, pagination, and filters by category, price, options, and specifications
+- Search in Arabic and English by name, brand, category, or usual words such as "laptop" and "سماعات"
+- Sorting, pagination, and filters by category, price, options, and specifications. They stay in the address, so the Back button and a shared link keep them
 - Product pages with colors and options, where every combination has its own price and stock, a table of specifications, and related products
 - 54 products in six categories. The pictures of the new ones are drawings made for this project
 - Models of the same product, such as iPhone 17, Pro, and Pro Max, chosen from the product page or before adding to the cart
-- Stars and reviews from customers who bought the product
+- Stars and reviews from customers who received the product
 - Every price includes the 16% tax, and the order shows how much of it is tax
 - Offers with the old price, and coupons
 - Points for every delivered order, to use as a discount on the next ones
-- Cart with quantity limits based on stock
+- Cart that never has more than the stock, with 5 pieces of the same product at most in one order
 - Register, login, and a profile page with orders, wishlist, a picture, and settings
 - Changing the email or password, and deleting the account, need the current password
 - A forgotten password is changed with an email link that works once, for 30 minutes
+- New customers confirm their email with a link, and very common passwords are refused
 - Checkout with cash on delivery, or with a card on the page of PayTabs in test mode. An unpaid order keeps its products for 30 minutes, then it is cancelled
 - Order details, and cancelling an order while it is pending. A paid order gets its money back
-- Emails after an order and for every new status
+- Emails after an order, for every new status, and when the email or password of the account changes
 - An assistant that suggests products for a need and a budget, with ready questions or an AI chat (Gemini)
-- Contact form and newsletter
+- Contact form, a newsletter with a link to leave it, and a privacy page
 - Arabic and English on every page, with the direction of the language. A button changes the language, and every account has a main language for the store and its emails
 
 ### Dashboard
@@ -45,14 +47,16 @@ The store works in two ways:
 - Sales, orders, and customers at a glance
 - Add, edit, and delete products, with image upload. The name, description, and features are written in Arabic and English, and the usual colors, options, and units are translated alone
 - Add, edit, and delete categories, with their picture and icon
-- A button that translates the product and category forms with Gemini, to review before saving
-- Offers on chosen products, which end with one click and return the original prices
+- Buttons that translate the forms and write the description of a product with Gemini, to review before saving
+- Offers on chosen products, which end with one click and return the original prices, with a warning before selling for less than the cost
 - Coupons with a code, a percent, and how many times each customer can use them
 - Points: turn them on or off, set what they are worth, and add or remove points of a customer with a reason
 - Colors with their own pictures, and options such as the memory or the size, with a price, cost, and stock for every combination
 - Specifications that change with the category, such as the processor for laptops and the screen type for TVs
 - Alerts when 3 or fewer pieces of a product or an option are left, and a cost price that customers never see
 - Order details, payment status, and status updates. A card order can be shipped only after the payment
+- An email for every new order, and an orders page that updates alone
+- A log of who changed what, and when
 - Customers and newsletter subscribers
 - Sales and net profit for today, this month, 3 months, 6 months, or a year
 - Top selling products
@@ -60,7 +64,13 @@ The store works in two ways:
 - A separate admin account that cannot shop or write reviews
 - A profile page for the admin's name, picture, phone, email, and password
 
-All pages work on desktop, tablet, and mobile.
+### Accessibility and speed
+
+- All pages work on desktop, tablet, and mobile
+- A customer can place an order with the keyboard only, and screen readers read the messages of the store
+- Every field has a label, the focus is always visible, and the text colors are easy to read
+- Images load when the customer reaches them, and the page does not jump while it opens
+- The dashboard asks for one page of the orders at a time, so it stays fast with thousands of them
 
 ## Screenshots
 
@@ -68,13 +78,21 @@ All pages work on desktop, tablet, and mobile.
 | --- | --- |
 | ![Product page](docs/screenshots/product.jpg) | ![Choosing a color and options](docs/screenshots/options-window.jpg) |
 
-| Customer orders | Dashboard |
+| Checkout with points | Customer orders |
 | --- | --- |
-| ![Orders in the profile page](docs/screenshots/orders.jpg) | ![Admin dashboard](docs/screenshots/dashboard.jpg) |
+| ![Checkout page with the points of the customer](docs/screenshots/checkout.jpg) | ![Orders in the profile page](docs/screenshots/orders.jpg) |
+
+| Dashboard | Orders for the admin |
+| --- | --- |
+| ![Admin dashboard](docs/screenshots/dashboard.jpg) | ![Orders in the dashboard](docs/screenshots/dashboard-orders.jpg) |
 
 | Arabic | Assistant |
 | --- | --- |
 | ![The shop in Arabic](docs/screenshots/arabic.jpg) | ![Suggestions of the assistant](docs/screenshots/assistant.jpg) |
+
+**On a phone**
+
+![The home page, the cart, and a product in Arabic on a phone](docs/screenshots/phones.jpg)
 
 ## Built with
 
@@ -83,8 +101,9 @@ All pages work on desktop, tablet, and mobile.
 - Custom elements for the shared navbar and footer
 - scrypt to hash passwords on the server, and the Web Crypto API in the demo
 - Node.js, Express, PostgreSQL, Prisma, and Zod for the back end
-- Brevo to send the emails, Gemini for the assistant and the translate button, and PayTabs for the card payments
+- Brevo to send the emails, Gemini for the assistant and the translate and description buttons, and PayTabs for the card payments
 - Font Awesome for icons
+- Playwright, Vitest, Supertest, and ESLint for the tests, with GitHub Actions
 - GitHub Pages for the demo, and Render with Neon for the live store
 
 ## Try it
@@ -177,6 +196,7 @@ These routes are for the admin only:
 | `PUT /api/admin/categories/:id` | Edits a category |
 | `DELETE /api/admin/categories/:id` | Deletes a category that has no products |
 | `POST /api/admin/translate` | Translates the texts of a form between Arabic and English |
+| `POST /api/admin/describe` | Writes the description of a product in both languages |
 | `POST /api/admin/images` | Uploads an image of a product or category |
 | `PUT /api/admin/orders/:number/status` | Changes the order status, with the stock and the refund |
 | `POST /api/admin/messages/read` | Marks messages as read |
@@ -189,6 +209,12 @@ These routes are for the admin only:
 Every error has the same shape: `{ "error": { "code": "NOT_FOUND", "message": "..." } }`
 
 ### Tests
+
+- **Server:** the API with a real PostgreSQL database, such as many orders at the same moment for the last piece
+- **Browser:** the pages in the demo, on desktop and mobile sizes, and again with the server
+- **Code and links:** ESLint, and a check of every link and file
+
+GitHub Actions runs all of them on every pull request, and stops it if the tests run less than 70% of the code of the pages.
 
 ```bash
 npm ci
@@ -219,13 +245,13 @@ GitHub Pages can only host the demo. The store with the server is ready for [Ren
 | `ADMIN_PASSWORD` | A strong password of 12 characters or more |
 | `BREVO_API_KEY` | A key from [Brevo](https://www.brevo.com), to send the emails |
 | `EMAIL_FROM` | The sender that is verified in Brevo |
-| `GEMINI_API_KEY` | A free key from [Google AI Studio](https://aistudio.google.com), for the assistant |
+| `GEMINI_API_KEY` | A free key from [Google AI Studio](https://aistudio.google.com), for the assistant, the translations, and the descriptions |
 | `PAYTABS_PROFILE_ID`, `PAYTABS_SERVER_KEY` | The number and the server key of a **test** profile on [PayTabs](https://merchant.paytabs.com), for the card payments |
 
 4. The first start creates the tables, products, and admin account. After that, delete `ADMIN_EMAIL` and `ADMIN_PASSWORD` from Render.
 5. Log in as the admin and open `/api/admin/my-address`. If it is not your own IP address, change `TRUST_PROXY`.
 
-The assistant uses the free plan of Gemini. Its terms ask for users who are 18 or older, and do not allow it for visitors from the European Economic Area, the United Kingdom, or Switzerland, so the store hides the chat for them. Google may read the messages, so the name, email, and orders of the customer are never sent. Without the key, the store works with the ready questions only.
+The assistant uses the free plan of Gemini. Its terms ask for users who are 18 or older, and do not allow it for visitors from the European Economic Area, the United Kingdom, or Switzerland, so the store hides the chat for them. Google may read the messages, so the name, email, and orders of the customer are never sent. Without the key, the store works with the ready questions only, and the translate and description buttons are hidden.
 
 The card number is written on the page of PayTabs and never reaches the store. The server asks PayTabs before an order becomes paid, and does not trust the browser. Without the PayTabs key, the checkout has only cash on delivery.
 
@@ -249,9 +275,11 @@ FAYNEX/
 │   ├── account.js     Account forms for customers and the admin
 │   ├── default-products.js  The first products, in both languages
 │   ├── products.js    Products, reviews, and stock
+│   ├── points.js      Rules of the points
 │   ├── assistant.js   Ready questions and the AI chat
 │   ├── components.js  Navbar and footer
-│   └── admin.js       Shared dashboard code
+│   ├── admin.js       Shared dashboard code
+│   └── admin-data.js  Orders and numbers of the dashboard
 ├── images/            Product and site images
 ├── server/            API and database
 │   ├── prisma/        Tables, migrations, and default data
