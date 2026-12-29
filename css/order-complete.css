@@ -271,3 +271,73 @@
     }
 
 }
+
+
+/* ---------- Card Payment ---------- */
+
+.success-icon.payment-waiting{
+
+    color:var(--primary);
+
+}
+
+
+.success-icon.payment-unpaid{
+
+    color:#D97706;
+
+}
+
+
+.pay-again-btn{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    padding:15px 30px;
+
+    border:none;
+
+    border-radius:10px;
+
+    background:#16A34A;
+
+    color:white;
+
+    font-family:inherit;
+
+    font-size:16px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+
+.pay-again-btn:hover{
+
+    background:#15803D;
+
+}
+
+
+.pay-again-btn[hidden]{
+
+    display:none;
+
+}
+
+
+.pay-again-btn:disabled{
+
+    opacity:.6;
+
+    cursor:default;
+
+}

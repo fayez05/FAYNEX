@@ -18,6 +18,7 @@ import { contactRouter } from "./routes/contact.js";
 import { ordersRouter } from "./routes/orders.js";
 import { productsRouter } from "./routes/products.js";
 import { getNotFoundScriptHash, websiteRouter } from "./routes/website.js";
+import { paytabsRouter } from "./routes/paytabs.js";
 import { loadUser, refuseOtherWebsites } from "./sessions.js";
 
 export const app = express();
@@ -38,6 +39,9 @@ app.use(helmet({
     },
     strictTransportSecurity: isProduction
 }));
+
+// Before express.json(), because the signature of PayTabs is for the exact text
+app.use("/api/payments", paytabsRouter);
 
 app.use(express.json({ reviver: checkJsonValue }));
 app.use(cookieParser());

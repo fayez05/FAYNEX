@@ -29,12 +29,19 @@ const configSchema = z.object({
     EMAIL_FROM: z.string().trim().pipe(z.email()).optional(),
     // Without it, the assistant shows only its ready questions
     GEMINI_API_KEY: z.string().trim().optional(),
-    GEMINI_MODEL: z.string().trim().regex(/^[\w.-]+$/).default("gemini-3.5-flash-lite")
+    GEMINI_MODEL: z.string().trim().regex(/^[\w.-]+$/).default("gemini-3.5-flash-lite"),
+    // Without them, customers can only pay on delivery
+    PAYTABS_PROFILE_ID: z.string().trim().regex(/^\d+$/).optional(),
+    PAYTABS_SERVER_KEY: z.string().trim().optional(),
+    // Every country has its own address
+    PAYTABS_URL: z.url({ protocol: /^https?$/ }).default("https://secure-jordan.paytabs.com")
 }).refine(function ({ ADMIN_EMAIL, ADMIN_PASSWORD }) {
     return Boolean(ADMIN_EMAIL) === Boolean(ADMIN_PASSWORD);
 }, "ADMIN_EMAIL and ADMIN_PASSWORD must be set together.").refine(function ({ BREVO_API_KEY, EMAIL_FROM }) {
     return Boolean(BREVO_API_KEY) === Boolean(EMAIL_FROM);
-}, "BREVO_API_KEY and EMAIL_FROM must be set together.").refine(function ({ NODE_ENV, ADMIN_PASSWORD }) {
+}, "BREVO_API_KEY and EMAIL_FROM must be set together.").refine(function ({ PAYTABS_PROFILE_ID, PAYTABS_SERVER_KEY }) {
+    return Boolean(PAYTABS_PROFILE_ID) === Boolean(PAYTABS_SERVER_KEY);
+}, "PAYTABS_PROFILE_ID and PAYTABS_SERVER_KEY must be set together.").refine(function ({ NODE_ENV, ADMIN_PASSWORD }) {
     return NODE_ENV !== "production" || ADMIN_PASSWORD !== EXAMPLE_PASSWORD;
 }, "Choose your own ADMIN_PASSWORD for the live site.");
 

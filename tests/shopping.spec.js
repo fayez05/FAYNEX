@@ -320,6 +320,8 @@ test("a cart from before the new options still works", async function ({ page })
 
 test("a wrong card is refused and a correct card places the order", async function ({ page }) {
 
+    test.skip(Boolean(process.env.WITH_SERVER), "The card is written on the page of PayTabs (server/payments.spec.js)");
+
     await page.goto("/pages/register.html");
     await registerAndLogIn(page);
     await addToCart(page);

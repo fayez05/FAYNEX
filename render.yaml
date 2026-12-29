@@ -32,3 +32,8 @@ services:
       # For the assistant and the translate button
       - key: GEMINI_API_KEY
         sync: false
+      # For the card payments, in test mode
+      - key: PAYTABS_PROFILE_ID
+        sync: false
+      - key: PAYTABS_SERVER_KEY
+        sync: false

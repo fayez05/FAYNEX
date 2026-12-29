@@ -588,3 +588,51 @@ a.step:hover i{
     background: #374151;
 
 }
+
+
+/* ---------- Test Payment ---------- */
+
+.test-payment{
+
+    display: flex;
+
+    gap: 15px;
+
+    margin-top: 18px;
+
+    padding: 18px;
+
+    border-radius: 10px;
+
+    background: #FEF3C7;
+
+    color: #92400E;
+
+}
+
+
+.test-payment[hidden]{
+
+    display: none;
+
+}
+
+
+.test-payment i{
+
+    margin-top: 3px;
+
+    font-size: 20px;
+
+}
+
+
+.test-payment p{
+
+    margin-top: 6px;
+
+    font-size: 14px;
+
+    line-height: 1.7;
+
+}

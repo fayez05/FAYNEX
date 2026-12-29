@@ -556,6 +556,26 @@ const TEXTS_EN = {
     "pointsChange.Admin": "From the store",
 
 
+    /* ==================== Card Payments ==================== */
+
+    "paymentStatus.Unpaid": "Unpaid",
+    "paymentStatus.Paid": "Paid",
+    "paymentStatus.Refunded": "Refunded",
+    "payment.payment": "Payment",
+    "payment.payNow": "Pay Now",
+    "payment.testTitle": "Test payment, no real money",
+    "payment.testText": "This store is a project, so do not use a real card. On the next page, use the card {{number}}, any date in the future, and the CVV {{cvv}}.",
+    "payment.payBefore": "Pay before {{time}}, or the order is cancelled.",
+    "payment.checking": "Checking Your Payment...",
+    "payment.checkingText": "This takes a few seconds.",
+    "payment.paidText": "Your payment was received, and your order is now being processed. Thank you for shopping with FAYNEX.",
+    "payment.notCompleted": "Payment Not Completed",
+    "payment.orderCancelled": "The order was not paid, and it is cancelled.",
+    "payment.refunded": "Order Cancelled",
+    "payment.refundedText": "The full amount went back to your card.",
+    "payment.cancelReturns": "The full amount goes back to your card.",
+
+
     /* ==================== Order Complete Page ==================== */
 
     "orderComplete.pageTitle": "FAYNEX | Order Complete",
@@ -1009,6 +1029,8 @@ const TEXTS_EN = {
     "adminOrders.manageCustomerOrders": "Manage customer orders",
     "adminOrders.searchHint": "Search orders...",
     "adminOrders.search": "Search orders",
+    "adminOrders.cancelReturns": "Cancelling this order returns the full amount to the card of the customer.",
+    "adminOrders.notPaidYet": "This order is not paid yet, so it can only be cancelled.",
     "adminOrders.payment": "Payment",
 
 

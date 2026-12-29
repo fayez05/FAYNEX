@@ -67,7 +67,13 @@ function getFilteredOrders() {
 
 
 function getPaymentLabel(order) {
-    return order.paymentMethod === "Cash on Delivery" ? getPaymentText(order.paymentMethod) : t("adminOrders.card");
+
+    const method = order.paymentMethod === "Cash on Delivery"
+        ? getPaymentText(order.paymentMethod)
+        : t("adminOrders.card");
+
+    // The demo has no payment status (payments.js)
+    return [method, getPaymentStatusText(order)].filter(Boolean).join(" · ");
 }
 
 
@@ -164,7 +170,7 @@ function openOrderDetails(orderNumber) {
             <div><span>${t("common.email")}</span><strong>${escapeAdminHTML(order.customer?.email || "-")}</strong></div>
             <div><span>${t("common.phone")}</span><strong><bdi dir="ltr">${escapeAdminHTML(order.customer?.phone || "-")}</bdi></strong></div>
             <div><span>${t("common.date")}</span><strong>${formatAdminDate(order.orderDate)}</strong></div>
-            <div><span>${t("adminOrders.payment")}</span><strong>${getPaymentText(order.paymentMethod)}</strong></div>
+            <div><span>${t("adminOrders.payment")}</span><strong>${[getPaymentText(order.paymentMethod), getPaymentStatusText(order)].filter(Boolean).join(" · ")}</strong></div>
             <div><span>${t("common.status")}</span><strong>${getStatusText(getOrderStatus(order))}</strong></div>
         </div>
 
@@ -195,6 +201,30 @@ function openOrderDetails(orderNumber) {
    5. CHANGE ORDER STATUS
 ============================== */
 
+// A card order is different: it moves only after the payment, and stays
+// cancelled after its money went back
+function getAllowedStatuses(order) {
+
+    if (!order.payBefore) {
+        return ORDER_STATUSES;
+    }
+
+    if (getOrderStatus(order) === "Cancelled") {
+        return ["Cancelled"];
+    }
+
+    return order.paymentStatus === "Paid" ? ORDER_STATUSES : ["Pending", "Cancelled"];
+}
+
+function getStatusHint(order) {
+
+    if (!order.payBefore || getOrderStatus(order) === "Cancelled") {
+        return "";
+    }
+
+    return order.paymentStatus === "Paid" ? t("adminOrders.cancelReturns") : t("adminOrders.notPaidYet");
+}
+
 function openStatusEditor(orderNumber) {
 
     const order = findOrder(orderNumber);
@@ -205,13 +235,16 @@ function openStatusEditor(orderNumber) {
 
     const currentStatus = getOrderStatus(order);
 
-    const options = ORDER_STATUSES.map(function (status) {
+    const hint = getStatusHint(order);
+
+    const options = getAllowedStatuses(order).map(function (status) {
         return `<option value="${status}" ${status === currentStatus ? "selected" : ""}>${getStatusText(status)}</option>`;
     }).join("");
 
     const body = `
         <label for="order-status-select" class="details-title">${t("orderComplete.orderStatus")}</label>
         <select id="order-status-select" class="modal-select">${options}</select>
+        ${hint ? `<p class="status-hint">${hint}</p>` : ""}
     `;
 
     openAdminModal(t("adminOrders.update", { number: order.orderNumber }), body, [
@@ -246,9 +279,12 @@ function saveDemoOrders(orders, orderNumber, newStatus) {
 
 async function saveOrderStatus(orderNumber, newStatus) {
 
-    // The server changes the order and the stock together
-    if (SERVER_DATA && !await runAdminTask(t("adminOrders.statusNotChanged"), function () {
-        return sendToServer("PUT", `admin/orders/${orderNumber}/status`, { status: newStatus });
+    let changes = { status: newStatus };
+
+    // The server changes the order, the stock, and the payment together
+    if (SERVER_DATA && !await runAdminTask(t("adminOrders.statusNotChanged"), async function () {
+        const result = await sendToServer("PUT", `admin/orders/${orderNumber}/status`, changes);
+        changes = { status: newStatus, paymentStatus: result.order.paymentStatus };
     })) {
         return;
     }
@@ -272,7 +308,7 @@ async function saveOrderStatus(orderNumber, newStatus) {
 
     const orders = getAllOrders().map(function (order) {
         return order.orderNumber === orderNumber
-            ? { ...order, status: newStatus }
+            ? { ...order, ...changes }
             : order;
     });
 

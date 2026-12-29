@@ -7,6 +7,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 const WEBSITE_URL = "http://127.0.0.1:4174";
 
+// Takes the place of PayTabs (tests/server/fake-paytabs.js). "localhost" is
+// another website for the browser, like the real one.
+process.env.FAKE_PAYTABS_URL ??= "http://localhost:4175";
+
 // The tests also use the database, to reset it (tests/website.js)
 process.env.WITH_SERVER = "true";
 process.env.NODE_ENV = "test";
@@ -35,8 +39,15 @@ export default defineConfig({
         command: "npm start",
         cwd: "server",
         url: `${WEBSITE_URL}/api/health`,
-        // The tests answer in the place of Gemini, so the key is never used
-        env: { PORT: "4174", GEMINI_API_KEY: "test-key" },
+        // The tests answer in the place of Gemini and PayTabs, so the keys are never used
+        env: {
+            PORT: "4174",
+            WEBSITE_URL,
+            GEMINI_API_KEY: "test-key",
+            PAYTABS_PROFILE_ID: "12345",
+            PAYTABS_SERVER_KEY: "test-key",
+            PAYTABS_URL: process.env.FAKE_PAYTABS_URL
+        },
         reuseExistingServer: false
     }
 });

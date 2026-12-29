@@ -11,6 +11,8 @@ export default defineConfig({
             BREVO_API_KEY: "test-key",
             EMAIL_FROM: "store@example.com",
             GEMINI_API_KEY: "test-gemini-key",
+            PAYTABS_PROFILE_ID: "12345",
+            PAYTABS_SERVER_KEY: "test-server-key",
             WEBSITE_URL: "http://localhost:3000/"
         },
         // The tests share one database

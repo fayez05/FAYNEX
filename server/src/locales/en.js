@@ -70,6 +70,11 @@ export default {
     "errors.wrongPointsAmount": "Enter how many points to add, or a number below zero to remove points.",
     "errors.reasonRequired": "Please write the reason.",
     "errors.customerNotFound": "This customer does not exist.",
+    "errors.cardNotAvailable": "Card payments are not available now. Please choose cash on delivery.",
+    "errors.paymentNotStarted": "The payment page did not open. Please try again.",
+    "errors.cannotPay": "This order can no longer be paid.",
+    "errors.orderNotPaid": "This order is not paid yet, so it can only be cancelled.",
+    "errors.cardOrderCancelled": "A cancelled card order cannot be opened again. The customer can place a new one.",
     "errors.emptyCart": "Your cart is empty.",
     "errors.cartChanged": "Your cart or a price has changed. Please check your cart again.",
     "errors.cannotCancel": "This order can no longer be cancelled.",
@@ -130,6 +135,7 @@ export default {
     "emails.discount": "Discount",
     "emails.points": "Points ({{points}})",
     "emails.total": "Total, with tax",
+    "emails.refundLine": "The full amount goes back to your card.",
     "emails.ordersButton": "See my orders",
 
 

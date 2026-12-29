@@ -10,6 +10,7 @@ import { validate } from "../errors.js";
 import { saveImage } from "../images.js";
 import { translateLimit } from "../limits.js";
 import { changeOrderStatus } from "../orders.js";
+import { refundCancelledOrder } from "../payments.js";
 import {
     changeCustomerPoints, pointsChangeSchema, pointsSettingsSchema, savePointsSettings
 } from "../points.js";
@@ -130,7 +131,7 @@ adminRouter.put("/orders/:orderNumber/status", async function (req, res) {
         });
     });
 
-    res.json({ order });
+    res.json({ order: await refundCancelledOrder(order) });
 });
 
 
