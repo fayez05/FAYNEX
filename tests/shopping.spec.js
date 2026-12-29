@@ -226,6 +226,25 @@ test("the Back button after an order does not open an empty checkout", async fun
     await expect(page.locator(".empty-cart")).toBeVisible();
 });
 
+test("the search knows other ways to write the same word", async function ({ page }) {
+
+    const names = page.locator(".products-container .product-card:visible h3");
+
+    await page.goto("/pages/shop.html");
+
+    // Both are "Samsung"
+    for (const word of ["سامسونج", "سامسونغ"]) {
+        await page.locator("#product-search").fill(word);
+        await expect(names.first()).toHaveText("Samsung Galaxy S26");
+        await expect(page.locator("#products-count")).toContainText("10");
+    }
+
+    for (const word of ["headphones", "headph", "earbuds", "سماعات", "سماعة"]) {
+        await page.locator("#product-search").fill(word);
+        await expect(names).toHaveText(["Sony WH-1000XM6", "AirPods 4", "AirPods Pro 3", "AirPods Max"]);
+    }
+});
+
 test("the shop searches, filters, and sorts products", async function ({ page }) {
 
     const products = page.locator(".products-container .product-card:visible");
