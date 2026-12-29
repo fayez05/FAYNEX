@@ -904,3 +904,13 @@ body{
     text-overflow:ellipsis;
     white-space:nowrap;
 }
+
+
+/*================ Activity Page =================*/
+
+.activity-changes{
+    display:grid;
+    gap:4px;
+    list-style:none;
+    font-size:14px;
+}

@@ -254,16 +254,3 @@ export async function checkLogin({ email, password }) {
 
     return user;
 }
-
-
-/* ==================== Customers ==================== */
-
-export async function getCustomers() {
-
-    const users = await db.user.findMany({
-        where: { role: "Customer" },
-        orderBy: { createdAt: "asc" }
-    });
-
-    return users.map(formatUser);
-}

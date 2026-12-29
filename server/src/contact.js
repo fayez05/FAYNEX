@@ -32,12 +32,12 @@ export async function saveMessage(message) {
     await db.contactMessage.create({ data: message });
 }
 
-// Oldest first, like the messages of the demo
+// The newest ones. Oldest first, like the messages of the demo.
 export async function getMessages() {
 
-    const messages = await db.contactMessage.findMany({ orderBy: { id: "asc" } });
+    const messages = await db.contactMessage.findMany({ orderBy: { id: "desc" }, take: 100 });
 
-    return messages.map(function ({ isRead, createdAt, ...message }) {
+    return messages.reverse().map(function ({ isRead, createdAt, ...message }) {
         return { ...message, date: createdAt, status: isRead ? "Read" : "New" };
     });
 }
@@ -61,7 +61,10 @@ export async function saveSubscriber(email) {
 
 export async function getSubscribers() {
 
-    const subscribers = await db.subscriber.findMany();
+    const subscribers = await db.$queryRaw`
+        SELECT s."email", s."createdAt" AS "date", u."id" IS NOT NULL AS "hasAccount"
+        FROM "Subscriber" s
+        LEFT JOIN "User" u ON u."email" = s."email" AND u."role" = 'Customer'`;
 
-    return subscribers.map(({ email, createdAt }) => ({ email, date: createdAt }));
+    return subscribers;
 }

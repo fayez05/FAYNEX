@@ -81,9 +81,11 @@ export async function getPointsBalance(userId, transaction = db) {
 }
 
 // The balance of every customer who has points, for the dashboard
-export async function getAllBalances() {
+export async function getBalances(userIds) {
 
-    const balances = await db.pointsChange.groupBy({ by: ["userId"], _sum: { amount: true } });
+    const balances = await db.pointsChange.groupBy({
+        by: ["userId"], where: { userId: { in: userIds } }, _sum: { amount: true }
+    });
 
     return new Map(balances.map(({ userId, _sum }) => [userId, _sum.amount]));
 }

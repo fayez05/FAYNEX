@@ -18,10 +18,12 @@ const categoriesBody = document.getElementById("categories-body");
    2. CATEGORY DATA
 ============================== */
 
+// The best sold products, after they arrive
+let productSales = [];
+
 function getCategoriesData() {
 
     const products = getStoreProducts();
-    const orders = getAllOrders();
 
     return getStoreCategories().map(function (category) {
 
@@ -32,17 +34,9 @@ function getCategoriesData() {
         // Units sold, to find the top category
         const productNames = categoryProducts.map(product => product.name);
 
-        const sold = orders.reduce(function (sum, order) {
-            if (!isSale(order)) {
-                return sum;
-            }
-
-            return sum + (order.products || []).reduce(function (orderSum, item) {
-                return productNames.includes(item.name)
-                    ? orderSum + (Number(item.quantity) || 1)
-                    : orderSum;
-            }, 0);
-        }, 0);
+        const sold = productSales
+            .filter(product => productNames.includes(product.name))
+            .reduce((sum, product) => sum + product.quantity, 0);
 
         return {
             ...category,
@@ -392,3 +386,9 @@ categoriesSearch.addEventListener("input", renderCategoriesTable);
 
 renderCategoriesStats();
 renderCategoriesTable();
+
+// The top category needs the sales
+runAdminTask(t("admin.notLoaded"), async function () {
+    productSales = await getProductSales();
+    renderCategoriesStats();
+});

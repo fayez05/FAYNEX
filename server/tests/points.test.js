@@ -239,14 +239,14 @@ test("the admin adds and removes points with a reason", async function () {
     expect(body.balance).toBe(300);
     expect((await admin.post(path).send({ amount: -50, reason: "Mistake" }).expect(200)).body.balance).toBe(250);
 
-    const { body: dashboard } = await admin.get("/api/admin/dashboard").expect(200);
+    const { body: { customers } } = await admin.get("/api/admin/customers").expect(200);
 
-    expect(dashboard.users[0].points).toBe(250);
+    expect(customers[0].points).toBe(250);
 
     const { body: { logs } } = await admin.get("/api/admin/audit-log").expect(200);
 
     expect(logs[0]).toMatchObject({
-        action: "points.change",
+        action: "points.change", targetName: "Ahmad Test",
         changes: { points: { from: 300, to: 250 }, reason: { to: "Mistake" } }
     });
 

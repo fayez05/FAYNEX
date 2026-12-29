@@ -13,34 +13,26 @@ const customersSearch = document.getElementById("customers-search");
 const customersBody = document.getElementById("customers-body");
 const customersPagination = document.getElementById("customers-pagination");
 
-const CUSTOMERS_PER_PAGE = 8;
-
 let customersPage = 1;
+
+// The rows of the table now
+let shownCustomers = [];
 
 
 /* ==============================
    2. STATISTICS
 ============================== */
 
-function renderCustomersStats() {
-
-    const customers = getAdminCustomers();
-    const today = new Date();
-
-    const activeCustomers = customers.filter(customer => customer.orders.length > 0);
-
-    const newCustomers = customers.filter(function (customer) {
-        const joined = new Date(customer.joined);
-        return joined.getMonth() === today.getMonth() && joined.getFullYear() === today.getFullYear();
-    });
+function renderCustomersStats({ customers, customersWithOrders, customersThisMonth }) {
 
     document.getElementById("total-customers").textContent =
-        t("admin.customersCount", { count: customers.length });
+        t("admin.customersCount", { count: customers });
 
-    document.getElementById("active-customers").textContent = t("adminCustomers.activeCount", { number: activeCustomers.length });
+    document.getElementById("active-customers").textContent =
+        t("adminCustomers.activeCount", { number: customersWithOrders });
 
     document.getElementById("new-customers").textContent =
-        t("admin.customersCount", { count: newCustomers.length });
+        t("admin.customersCount", { count: customersThisMonth });
 }
 
 
@@ -48,40 +40,29 @@ function renderCustomersStats() {
    3. CUSTOMERS TABLE
 ============================== */
 
-function getFilteredCustomers() {
+const loadCustomers = createNewestLoader(getCustomersList);
 
-    const searchValue = customersSearch.value.trim().toLowerCase();
+async function renderCustomersTable() {
 
-    return getAdminCustomers()
-        .filter(function (customer) {
-            return [customer.name, customer.email, customer.phone]
-                .join(" ")
-                .toLowerCase()
-                .includes(searchValue);
-        })
-        .sort((a, b) => new Date(b.joined) - new Date(a.joined));
-}
+    const result = await loadCustomers({ search: customersSearch.value.trim(), page: customersPage });
 
-
-function renderCustomersTable() {
-
-    const customers = getFilteredCustomers();
-
-    const totalPages = Math.max(1, Math.ceil(customers.length / CUSTOMERS_PER_PAGE));
-    customersPage = Math.min(customersPage, totalPages);
-
-    if (customers.length === 0) {
-        renderEmptyRow(customersBody, 7, t("adminCustomers.noneFound"));
-        renderAdminPagination(customersPagination, 0, CUSTOMERS_PER_PAGE, 1, function () {});
+    if (!result) {
         return;
     }
 
-    const pageCustomers = customers.slice(
-        (customersPage - 1) * CUSTOMERS_PER_PAGE,
-        customersPage * CUSTOMERS_PER_PAGE
-    );
+    shownCustomers = result.customers;
 
-    customersBody.innerHTML = pageCustomers.map(function (customer) {
+    renderAdminPagination(customersPagination, result.total, ADMIN_ROWS_PER_PAGE, customersPage, function (page) {
+        customersPage = page;
+        renderCustomersTable();
+    });
+
+    if (result.total === 0) {
+        renderEmptyRow(customersBody, 7, t("adminCustomers.noneFound"));
+        return;
+    }
+
+    customersBody.innerHTML = shownCustomers.map(function (customer) {
 
         const isRegistered = customer.type === "Registered";
         const name = escapeAdminHTML(customer.name);
@@ -100,7 +81,7 @@ function renderCustomersTable() {
                 </td>
                 <td>${email}</td>
                 <td><bdi dir="ltr">${escapeAdminHTML(customer.phone)}</bdi></td>
-                <td>${customer.orders.length}</td>
+                <td>${customer.ordersCount}</td>
                 <td>
                     <span class="${isRegistered ? "active-status" : "pending-status"}">
                         ${t(isRegistered ? "admin.registered" : "admin.guest")}
@@ -116,11 +97,6 @@ function renderCustomersTable() {
         `;
 
     }).join("");
-
-    renderAdminPagination(customersPagination, customers.length, CUSTOMERS_PER_PAGE, customersPage, function (page) {
-        customersPage = page;
-        renderCustomersTable();
-    });
 }
 
 
@@ -128,20 +104,19 @@ function renderCustomersTable() {
    4. VIEW CUSTOMER
 ============================== */
 
-function openCustomerDetails(email) {
+async function openCustomerDetails(email) {
 
-    const customer = getAdminCustomers().find(item => item.email === email);
+    const customer = shownCustomers.find(item => item.email === email);
+    let orders;
 
-    if (!customer) {
+    if (!await runAdminTask(t("admin.notLoaded"), async function () {
+        orders = await getCustomerOrders(customer);
+    })) {
         return;
     }
 
     // A guest has no account to keep points in
     const hasPoints = customer.type === "Registered" && getPointsSettings().isActive;
-
-    const orders = customer.orders
-        .slice()
-        .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
 
     const ordersHTML = orders.length
         ? orders.map(function (order) {
@@ -220,12 +195,12 @@ function connectPointsForm(customer) {
 
             if (SERVER_DATA) {
                 const { balance } = await sendToServer("POST", `admin/customers/${customer.id}/points`, { amount, reason });
-                SERVER_DATA.users.find(user => user.id === customer.id).points = balance;
+                customer.points = balance;
             } else {
                 saveDemoPoints({ userId: customer.id, type: "Admin", amount, reason });
             }
 
-            openCustomerDetails(customer.email);
+            await openCustomerDetails(customer.email);
             showNotification(t("adminPoints.changed"), t("adminPoints.changedTitle"));
         });
     });
@@ -277,7 +252,7 @@ function renderSubscribers() {
         .sort((a, b) => new Date(b.date) - new Date(a.date))
         .map(function (subscriber, index) {
 
-            const hasAccount = Boolean(findUserByEmail(subscriber.email));
+            const hasAccount = subscriber.hasAccount ?? Boolean(findUserByEmail(subscriber.email));
 
             return `
                 <tr>
@@ -313,6 +288,8 @@ customersBody.addEventListener("click", function (event) {
     }
 });
 
-renderCustomersStats();
+runAdminTask(t("admin.notLoaded"), async function () {
+    renderCustomersStats(await getStoreNumbers());
+});
 renderCustomersTable();
 renderSubscribers();

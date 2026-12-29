@@ -88,12 +88,13 @@ test("the emails have the main language of the account", async function () {
         expectedTotal: 1274.84
     }).expect(201);
 
-    await waitForEmails(1);
-    await admin.put("/api/admin/orders/FYN-1/status").send({ status: "Shipped" }).expect(200);
+    // The admin gets the new order too
     await waitForEmails(2);
+    await admin.put("/api/admin/orders/FYN-1/status").send({ status: "Shipped" }).expect(200);
+    await waitForEmails(3);
     await request(app).post("/api/auth/forgot-password").send({ email: customer.email });
 
-    const [order, status, reset] = await waitForEmails(3);
+    const [order, status, reset] = (await waitForEmails(4)).filter(({ to }) => to[0].email === customer.email);
 
     expect(order).toMatchObject({ subject: "استلمنا طلبك FYN-1", sender: { name: "فاينكس" } });
     expect(order.textContent).toContain("المجموع مع الضريبة: 1,274.84 د.أ");

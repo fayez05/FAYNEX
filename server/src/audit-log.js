@@ -22,15 +22,32 @@ export async function saveToAuditLog(transaction, adminId, action, target, chang
     await transaction.auditLog.create({ data: { adminId, action, target, changes } });
 }
 
-export async function getAuditLog() {
+const PAGE_SIZE = 20;
 
-    const logs = await db.auditLog.findMany({
-        include: { admin: { select: { email: true } } },
-        orderBy: { id: "desc" },
-        take: 200
+export async function getAuditLog({ page }) {
+
+    const [logs, total] = await Promise.all([
+        db.auditLog.findMany({
+            include: { admin: { select: { email: true } } },
+            orderBy: { id: "desc" },
+            skip: (page - 1) * PAGE_SIZE,
+            take: PAGE_SIZE
+        }),
+        db.auditLog.count()
+    ]);
+
+    // A customer is saved with the id, and the admin knows only the name
+    const customers = await db.user.findMany({
+        where: { id: { in: logs.filter(log => log.action === "points.change").map(log => log.target) } },
+        select: { id: true, firstName: true, lastName: true }
     });
 
-    return logs.map(function ({ id, admin, action, target, changes, createdAt }) {
-        return { id, admin: admin.email, action, target, changes, date: createdAt };
-    });
+    const names = new Map(customers.map(({ id, firstName, lastName }) => [id, `${firstName} ${lastName}`]));
+
+    return {
+        logs: logs.map(function ({ id, admin, action, target, changes, createdAt }) {
+            return { id, admin: admin.email, action, target, targetName: names.get(target), changes, date: createdAt };
+        }),
+        total
+    };
 }

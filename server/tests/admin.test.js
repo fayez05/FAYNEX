@@ -68,7 +68,8 @@ test("every admin route is closed for guests and customers", async function () {
     const buyer = await createCustomer();
 
     const routes = [
-        ["get", "/dashboard"], ["get", "/audit-log"], ["get", "/my-address"], ["post", "/images"], ["post", "/products"], ["post", "/translate"], ["post", "/describe"],
+        ["get", "/dashboard"], ["get", "/orders"], ["get", "/customers"], ["get", "/customers/1/orders"], ["get", "/numbers"],
+        ["get", "/sales"], ["get", "/product-sales"], ["get", "/audit-log"], ["get", "/my-address"], ["post", "/images"], ["post", "/products"], ["post", "/translate"], ["post", "/describe"],
         ["put", `/products/${watchId}`], ["delete", `/products/${watchId}`],
         ["put", "/orders/FYN-1/status"], ["post", "/messages/read"], ["put", "/settings"]
     ];
@@ -248,6 +249,32 @@ test("orders of an option are not lost while the form is open", async function (
     expect(body.product.stock).toBe(12);
 });
 
+test("an option with an open order is removed only after a question", async function () {
+
+    const admin = await createAdmin();
+    const { body: { product } } = await admin.post("/api/admin/products").send(optionsForm).expect(201);
+    const save = data => admin.put(`/api/admin/products/${product.id}`)
+        .send({ ...optionsForm, variants: optionsForm.variants.slice(1), ...data });
+
+    // Without orders there is no question
+    await save().expect(200);
+    await save({ variants: optionsForm.variants }).expect(200);
+    await placeOrder();
+    await db.orderItem.updateMany({ data: { productId: product.id, color: "Black", option: "8GB / 256GB" } });
+
+    const { body } = await save().expect(409);
+
+    expect(body.error.code).toBe("OPTION_ORDERED");
+    expect(body.error.message).toContain("Test Phone (Black / 8GB / 256GB) is in the open order FYN-1.");
+
+    // The other options are free, and a finished order does not matter
+    await save({ variants: optionsForm.variants.slice(0, 2) }).expect(200);
+    await save({ canRemoveOrdered: true }).expect(200);
+    await save({ variants: optionsForm.variants }).expect(200);
+    await db.order.updateMany({ data: { status: "Delivered" } });
+    await save().expect(200);
+});
+
 test("deletes a product, and old orders keep it", async function () {
 
     const admin = await createAdmin();
@@ -256,7 +283,7 @@ test("deletes a product, and old orders keep it", async function () {
     await admin.delete(`/api/admin/products/${watchId}`).expect(204);
     await admin.delete(`/api/admin/products/${watchId}`).expect(404);
 
-    const { body } = await admin.get("/api/admin/dashboard").expect(200);
+    const { body } = await admin.get("/api/admin/orders").expect(200);
 
     expect(body.orders[0].products[0].name).toBe("Apple Watch Ultra");
 
@@ -334,7 +361,7 @@ test("messages and subscribers arrive in the dashboard", async function () {
     const { body } = await admin.get("/api/admin/dashboard").expect(200);
 
     expect(body.messages).toMatchObject([{ ...message, status: "New" }]);
-    expect(body.subscribers).toMatchObject([{ email: "sara@example.com" }]);
+    expect(body.subscribers).toMatchObject([{ email: "sara@example.com", hasAccount: false }]);
 
     await admin.post("/api/admin/messages/read").send({ ids: [body.messages[0].id] }).expect(204);
     expect((await admin.get("/api/admin/dashboard")).body.messages[0].status).toBe("Read");
@@ -351,7 +378,103 @@ test("the settings appear in the store", async function () {
 });
 
 
+/* ==================== Lists and Numbers ==================== */
+
+test("the orders arrive in pages, with a search and a status", async function () {
+
+    const admin = await createAdmin();
+
+    await placeOrder();
+
+    const { id, ...order } = await db.order.findFirstOrThrow();
+
+    await db.order.createMany({
+        data: Array.from({ length: 11 }, (_, index) => ({
+            ...order, firstName: "Sara", lastName: "Omar", status: index < 3 ? "Shipped" : "Cancelled"
+        }))
+    });
+
+    const read = async query => (await admin.get("/api/admin/orders").query(query).expect(200)).body;
+    const first = await read({});
+
+    expect(first).toMatchObject({
+        total: 12, counts: { Pending: 1, Processing: 0, Shipped: 3, Delivered: 0, Cancelled: 8 }
+    });
+    expect(first.orders.map(item => item.orderNumber)).toEqual([12, 11, 10, 9, 8, 7, 6, 5].map(number => `FYN-${number}`));
+    expect((await read({ page: 2 })).orders).toHaveLength(4);
+    expect(await read({ status: "Shipped" })).toMatchObject({ total: 3, counts: { Cancelled: 8 } });
+
+    // By number, or by words of the name and email
+    expect((await read({ search: "#fyn-1" })).orders).toMatchObject([{ orderNumber: `FYN-${id}` }]);
+    expect((await read({ search: "sara OMAR" })).total).toBe(11);
+    expect((await read({ search: "ahmad omar" })).total).toBe(0);
+
+    await admin.get("/api/admin/orders?page=0").expect(400);
+    await admin.get("/api/admin/orders?status=Lost").expect(400);
+});
+
+test("the numbers count only the sales", async function () {
+
+    const admin = await createAdmin();
+
+    await placeOrder();
+
+    const order = await db.order.findFirstOrThrow({ omit: { id: true } });
+    const item = await db.orderItem.findFirstOrThrow({ omit: { id: true, orderId: true } });
+
+    const addOrder = (changes, itemChanges) => db.order.create({
+        data: { ...order, ...changes, items: { create: { ...item, ...itemChanges } } }
+    });
+
+    await db.orderItem.updateMany({ data: { cost: null } });
+    // Not a sale, not paid, and an old one with a cost
+    await addOrder({ status: "Cancelled" });
+    await addOrder({ paymentMethod: "Card", payBefore: new Date() });
+    await addOrder({ createdAt: new Date("2026-01-15T10:00:00Z") }, { cost: 300 });
+
+    const { body: { numbers } } = await admin.get("/api/admin/numbers")
+        .query({ monthStart: "2026-02-01T00:00:00.000Z" }).expect(200);
+
+    expect(numbers).toEqual({
+        orders: 4, ordersThisMonth: 3, revenue: 3011.36, revenueThisMonth: 1505.68,
+        customers: 1, customersThisMonth: 1, customersWithOrders: 1, guests: 0
+    });
+
+    const dates = ["2026-01-01T00:00:00.000Z", "2026-02-01T00:00:00.000Z", "2100-01-01T00:00:00.000Z"].join();
+    const { body: { sales } } = await admin.get("/api/admin/sales").query({ dates }).expect(200);
+
+    // 1505.68 with tax is 1298 without it, and the store paid 600
+    expect(sales).toEqual([
+        { orders: 1, sales: 1505.68, tax: 207.68, cost: 600, profit: 698, ordersWithoutCost: 0 },
+        { orders: 1, sales: 1505.68, tax: 207.68, cost: 0, profit: 0, ordersWithoutCost: 1 }
+    ]);
+
+    const { body: { products } } = await admin.get("/api/admin/product-sales").expect(200);
+
+    expect(products).toMatchObject([{ id: watchId, name: "Apple Watch Ultra", quantity: 4, revenue: 3011.36 }]);
+
+    await admin.get("/api/admin/sales?dates=today").expect(400);
+    await admin.get("/api/admin/numbers").expect(400);
+});
+
+
 /* ==================== Customers and Audit Log ==================== */
+
+test("the customers arrive in pages, with their orders and points", async function () {
+
+    const admin = await createAdmin();
+
+    await placeOrder();
+    await createCustomer({ email: "sara@example.com", firstName: "Sara" });
+
+    const { body } = await admin.get("/api/admin/customers").expect(200);
+
+    expect(body).toMatchObject({ total: 2, customers: [{ firstName: "Sara", ordersCount: 0, points: 0 }, { ordersCount: 1 }] });
+    expect((await admin.get("/api/admin/customers?search=sara").expect(200)).body.total).toBe(1);
+
+    const { body: { orders } } = await admin.get(`/api/admin/customers/${body.customers[1].id}/orders`).expect(200);
+    expect(orders).toMatchObject([{ orderNumber: "FYN-1" }]);
+});
 
 test("the customers list has no admins and no passwords", async function () {
 
@@ -359,9 +482,9 @@ test("the customers list has no admins and no passwords", async function () {
 
     await createCustomer();
 
-    const { body, text } = await admin.get("/api/admin/dashboard").expect(200);
+    const { body, text } = await admin.get("/api/admin/customers").expect(200);
 
-    expect(body.users.map(user => user.email)).toEqual([customer.email]);
+    expect(body.customers.map(user => user.email)).toEqual([customer.email]);
     expect(text).not.toMatch(/password/i);
 });
 
@@ -452,10 +575,11 @@ test("only the admin sees the cost, and every order keeps its own", async functi
     // A new cost does not change the old order
     await setCost(1);
 
-    const { body } = await admin.get("/api/admin/dashboard").expect(200);
+    const { body } = await admin.get("/api/admin/orders").expect(200);
+    const { body: { products } } = await admin.get("/api/admin/dashboard").expect(200);
 
     expect(body.orders[0].products.map(product => product.cost)).toEqual([1200, null]);
-    expect(body.products.find(product => product.id === phoneId).variants[2]).toMatchObject({ option: "1TB", cost: 1 });
+    expect(products.find(product => product.id === phoneId).variants[2]).toMatchObject({ option: "1TB", cost: 1 });
 });
 
 
