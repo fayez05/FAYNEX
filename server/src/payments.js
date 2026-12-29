@@ -8,7 +8,7 @@
 import { randomBytes } from "node:crypto";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
-import { emailCustomer } from "./order-emails.js";
+import { emailNewOrder } from "./order-emails.js";
 import { canPay, changeOrderStatus, formatOrder, orderDetails } from "./orders.js";
 import { findSale, isRefunded, openPaymentPage, refund } from "./paytabs.js";
 import { clearPublicData } from "./public-data.js";
@@ -55,7 +55,7 @@ async function savePaid(payment, reference) {
     });
 
     if (paidOrder) {
-        emailCustomer(formatOrder(paidOrder), true);
+        emailNewOrder(formatOrder(paidOrder));
     }
 }
 

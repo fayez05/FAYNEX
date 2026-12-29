@@ -13,10 +13,14 @@ const ordersBody = document.getElementById("orders-body");
 const ordersPagination = document.getElementById("orders-pagination");
 const statusCards = document.querySelectorAll(".category-card[data-filter]");
 
-const ORDERS_PER_PAGE = 8;
+// How often the page looks for new orders
+const ORDERS_UPDATE_TIME = 30 * 1000;
 
 let ordersPage = 1;
 let ordersStatusFilter = null;
+
+// What the page shows now: { orders, total, counts }
+let shownOrders = null;
 
 
 /* ==============================
@@ -25,18 +29,12 @@ let ordersStatusFilter = null;
 
 function renderStatusCounts() {
 
-    const orders = getAdminOrders();
-
     statusCards.forEach(function (card) {
 
         const status = card.dataset.filter;
 
-        const count = orders.filter(function (order) {
-            return getOrderStatus(order) === status;
-        }).length;
-
         document.getElementById("count-" + status.toLowerCase()).textContent =
-            t("admin.ordersCount", { count });
+            t("admin.ordersCount", { count: shownOrders.counts[status] });
 
         card.classList.toggle("active", ordersStatusFilter === status);
     });
@@ -46,25 +44,6 @@ function renderStatusCounts() {
 /* ==============================
    3. ORDERS TABLE
 ============================== */
-
-function getFilteredOrders() {
-
-    const searchValue = ordersSearch.value.trim().toLowerCase();
-
-    return getAdminOrders().filter(function (order) {
-
-        const matchesStatus = !ordersStatusFilter || getOrderStatus(order) === ordersStatusFilter;
-
-        const searchText = [
-            order.orderNumber,
-            getOrderCustomerName(order),
-            order.customer?.email
-        ].join(" ").toLowerCase();
-
-        return matchesStatus && searchText.includes(searchValue);
-    });
-}
-
 
 function getPaymentLabel(order) {
 
@@ -79,23 +58,17 @@ function getPaymentLabel(order) {
 
 function renderOrdersTable() {
 
-    const orders = getFilteredOrders();
+    renderAdminPagination(ordersPagination, shownOrders.total, ADMIN_ROWS_PER_PAGE, ordersPage, function (page) {
+        ordersPage = page;
+        showOrders();
+    });
 
-    const totalPages = Math.max(1, Math.ceil(orders.length / ORDERS_PER_PAGE));
-    ordersPage = Math.min(ordersPage, totalPages);
-
-    if (orders.length === 0) {
+    if (shownOrders.total === 0) {
         renderEmptyRow(ordersBody, 7, t("adminOrders.noneFound"));
-        renderAdminPagination(ordersPagination, 0, ORDERS_PER_PAGE, 1, function () {});
         return;
     }
 
-    const pageOrders = orders.slice(
-        (ordersPage - 1) * ORDERS_PER_PAGE,
-        ordersPage * ORDERS_PER_PAGE
-    );
-
-    ordersBody.innerHTML = pageOrders.map(function (order) {
+    ordersBody.innerHTML = shownOrders.orders.map(function (order) {
 
         const status = getOrderStatus(order);
         const orderNumber = escapeAdminHTML(order.orderNumber);
@@ -120,11 +93,30 @@ function renderOrdersTable() {
         `;
 
     }).join("");
+}
 
-    renderAdminPagination(ordersPagination, orders.length, ORDERS_PER_PAGE, ordersPage, function (page) {
-        ordersPage = page;
+function getChosenOrders() {
+    return getOrdersList({ search: ordersSearch.value.trim(), status: ordersStatusFilter, page: ordersPage });
+}
+
+const loadOrders = createNewestLoader(getChosenOrders);
+
+async function showOrders() {
+
+    const result = await loadOrders();
+
+    // The last order of the last page got another status
+    if (result && result.orders.length === 0 && result.total > 0) {
+        ordersPage = Math.ceil(result.total / ADMIN_ROWS_PER_PAGE);
+        await showOrders();
+        return;
+    }
+
+    if (result) {
+        shownOrders = result;
+        renderStatusCounts();
         renderOrdersTable();
-    });
+    }
 }
 
 
@@ -133,7 +125,7 @@ function renderOrdersTable() {
 ============================== */
 
 function findOrder(orderNumber) {
-    return getAllOrders().find(function (order) {
+    return shownOrders.orders.find(function (order) {
         return order.orderNumber === orderNumber;
     });
 }
@@ -324,9 +316,7 @@ async function saveOrderStatus(orderNumber, newStatus) {
         }
 
         // The order stays cancelled, so show that
-        changes = order
-            ? { status: newStatus, paymentStatus: order.paymentStatus }
-            : { status: "Cancelled" };
+        changes = { status: order ? newStatus : "Cancelled" };
     }
 
     // Cancelling gives the products back to stock, un-cancelling takes them again
@@ -343,21 +333,16 @@ async function saveOrderStatus(orderNumber, newStatus) {
         changeDemoOrderPoints({ ...oldOrder, status: oldStatus }, newStatus);
     }
 
-    const orders = getAllOrders().map(function (order) {
-        return order.orderNumber === orderNumber
-            ? { ...order, ...changes }
-            : order;
-    });
+    if (!SERVER_DATA) {
+        const orders = getAllOrders().map(function (order) {
+            return order.orderNumber === orderNumber ? { ...order, ...changes } : order;
+        });
 
-    if (SERVER_DATA) {
-        SERVER_DATA.orders = orders;
-    } else {
         saveDemoOrders(orders, orderNumber, newStatus);
     }
 
     closeAdminModal();
-    renderStatusCounts();
-    renderOrdersTable();
+    await showOrders();
 
     if (changes.status !== newStatus) {
         return;
@@ -376,7 +361,7 @@ async function saveOrderStatus(orderNumber, newStatus) {
 
 ordersSearch.addEventListener("input", function () {
     ordersPage = 1;
-    renderOrdersTable();
+    showOrders();
 });
 
 // Click a status card to filter, click again to show all
@@ -384,8 +369,7 @@ statusCards.forEach(function (card) {
     card.addEventListener("click", function () {
         ordersStatusFilter = ordersStatusFilter === card.dataset.filter ? null : card.dataset.filter;
         ordersPage = 1;
-        renderStatusCounts();
-        renderOrdersTable();
+        showOrders();
     });
 });
 
@@ -406,8 +390,49 @@ ordersBody.addEventListener("click", function (event) {
 
 
 /* ==============================
-   7. INITIALIZE ORDERS PAGE
+   7. NEW ORDERS
+   The page updates alone, so the admin does not refresh it
 ============================== */
 
-renderStatusCounts();
-renderOrdersTable();
+const countOrders = ({ counts }) => Object.values(counts).reduce((sum, count) => sum + count, 0);
+
+async function updateOrders() {
+
+    // Nobody looks at the page, or the admin is in the middle of something
+    if (document.hidden || !shownOrders || document.querySelector("#admin-modal, dialog[open]")) {
+        return;
+    }
+
+    const before = shownOrders;
+    // Without a message: the page tries again after 30 seconds
+    const result = await getChosenOrders().catch(() => null);
+
+    // The admin searched or changed something in the meantime
+    if (!result || shownOrders !== before || document.querySelector("#admin-modal, dialog[open]")) {
+        return;
+    }
+
+    if (JSON.stringify(result) === JSON.stringify(before)) {
+        return;
+    }
+
+    shownOrders = result;
+    renderStatusCounts();
+    renderOrdersTable();
+
+    const newOrders = countOrders(result) - countOrders(before);
+
+    if (newOrders > 0) {
+        showNotification(t("adminOrders.arrived", { count: newOrders }), t("adminOrders.arrivedTitle"));
+    }
+}
+
+setInterval(updateOrders, ORDERS_UPDATE_TIME);
+document.addEventListener("visibilitychange", updateOrders);
+
+
+/* ==============================
+   8. INITIALIZE ORDERS PAGE
+============================== */
+
+showOrders();

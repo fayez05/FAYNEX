@@ -126,7 +126,16 @@ async function saveOffer(productIds, discount) {
     renderOffersTable();
 }
 
-offerForm.addEventListener("submit", function (event) {
+// The names of the chosen products that the store would sell for less than it paid
+function getLosingProducts(discount) {
+    return getStoreProducts()
+        .filter(product => selectedProducts.has(product.id))
+        .filter(product => getVariants(getProductWithDiscount(product, discount))
+            .some(({ price, cost }) => (cost ?? null) !== null && price < cost))
+        .map(getItemName);
+}
+
+offerForm.addEventListener("submit", async function (event) {
 
     event.preventDefault();
 
@@ -137,9 +146,21 @@ offerForm.addEventListener("submit", function (event) {
         return;
     }
 
-    runFormTask(offerForm, t("adminOffers.notStarted"), async function () {
+    const discount = Number(offerDiscount.value);
+    const losingProducts = getLosingProducts(discount);
 
-        const discount = Number(offerDiscount.value);
+    if (losingProducts.length > 0 && !await askToConfirm(
+        t("adminOffers.lossTitle"),
+        t("adminOffers.lossQuestion", {
+            discount,
+            names: new Intl.ListFormat(LANGUAGES[pageLanguage].locale).format(losingProducts)
+        }),
+        t("adminOffers.startOffer")
+    )) {
+        return;
+    }
+
+    runFormTask(offerForm, t("adminOffers.notStarted"), async function () {
 
         await saveOffer([...selectedProducts], discount);
 

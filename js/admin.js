@@ -389,21 +389,6 @@ function getMissingCostText({ ordersWithoutCost }) {
     return t("admin.ordersWithoutCost", { count: ordersWithoutCost });
 }
 
-// Fills the list of periods, and shows the report of the chosen one
-function initializeSalesPeriod(select, showReport) {
-
-    select.append(...Object.entries(SALES_PERIODS).map(([period, name]) => new Option(t(name), period)));
-    select.value = "6-months";
-
-    function showPeriod() {
-        showReport(getSalesReport(getAllOrders(), select.value));
-    }
-
-    select.addEventListener("change", showPeriod);
-    showPeriod();
-}
-
-
 /* ==================================================
    5. TABLE HELPERS
 ================================================== */
@@ -415,6 +400,16 @@ function renderEmptyRow(tableBody, columns, message) {
             <td colspan="${columns}" class="empty-row">${escapeAdminHTML(message)}</td>
         </tr>
     `;
+}
+
+// The first page, the last page, and the ones near this page.
+// null is the place of the pages between them: [1, null, 7, 8, 9, null, 625]
+function getPageNumbers(currentPage, totalPages) {
+
+    const pages = Array.from({ length: totalPages }, (_, index) => index + 1)
+        .filter(page => page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1);
+
+    return pages.flatMap((page, index) => index > 0 && page - pages[index - 1] > 1 ? [null, page] : [page]);
 }
 
 // Page buttons under a table
@@ -448,9 +443,14 @@ function renderAdminPagination(container, totalItems, perPage, currentPage, onPa
 
     addButton('<i class="fa-solid fa-angle-left"></i>', currentPage - 1, false, currentPage === 1);
 
-    for (let page = 1; page <= totalPages; page++) {
+    getPageNumbers(currentPage, totalPages).forEach(function (page) {
+        if (page === null) {
+            container.append("…");
+            return;
+        }
+
         addButton(String(page), page, page === currentPage, false);
-    }
+    });
 
     addButton('<i class="fa-solid fa-angle-right"></i>', currentPage + 1, false, currentPage === totalPages);
 }

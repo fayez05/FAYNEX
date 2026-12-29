@@ -11,7 +11,7 @@ import { ApiError } from "./errors.js";
 import { createId } from "./ids.js";
 import { toCents } from "./prices.js";
 import { formatAdminProduct, productDetails } from "./products.js";
-import { getProductSummary, OPTION_SEPARATOR } from "./variants.js";
+import { findVariant, getProductSummary, getVariantName, OPTION_SEPARATOR } from "./variants.js";
 
 
 /* ==================== Data Rules ==================== */
@@ -126,7 +126,9 @@ export const productSchema = z.object({
         .refine(list => isUnique(list.map(item => item.name)), "errors.sameSpecification"),
     optionNames: z.array(requiredText("errors.optionNameRequired", 50)).max(3).default([])
         .refine(isUnique, "errors.sameOption"),
-    variants: z.array(variantSchema).max(100, "errors.tooManyVariants").default([])
+    variants: z.array(variantSchema).max(100, "errors.tooManyVariants").default([]),
+    // The admin knows that an open order has one of the removed options
+    canRemoveOrdered: z.boolean().default(false)
 }).refine(hasRightVariants, "errors.wrongOptions")
     .refine(hasSameFeatures, "errors.featuresNotSame")
     .refine(hasRightModel, "errors.modelRequired")
@@ -172,7 +174,9 @@ function getNewVariants({ variants, discount }, oldVariants = []) {
 }
 
 // The fields that are saved the same way when adding and editing
-function getProductData({ category, stock, previousStock, sku, variants, translations, ...product }) {
+function getProductData({
+    category, stock, previousStock, sku, variants, canRemoveOrdered, translations, ...product
+}) {
 
     const { words, ...translation } = translations.ar;
     // Only the words that this product still uses
@@ -245,11 +249,31 @@ export function addProduct(adminId, form) {
     });
 }
 
+// If the customer cancels, the pieces of a removed option have no stock to
+// go back to. js/admin-add-product.js asks the admin, and sends again.
+async function checkRemovedOptions(transaction, oldProduct, variants) {
+
+    const items = await transaction.orderItem.findMany({
+        where: { productId: oldProduct.id, order: { status: { in: ["Pending", "Processing", "Shipped"] } } }
+    });
+
+    const item = items.find(item => findVariant(oldProduct, item) && !findVariant({ ...oldProduct, variants }, item));
+
+    if (item) {
+        throw new ApiError(409, "OPTION_ORDERED", "errors.optionOrdered",
+            language => ({ name: getVariantName(oldProduct, item, language), number: `FYN-${item.orderId}` }));
+    }
+}
+
 export function editProduct(adminId, id, form) {
     return saveProduct(async function (transaction) {
 
         const oldProduct = await lockProduct(transaction, id);
         const variants = getNewVariants(form, oldProduct.variants);
+
+        if (!form.canRemoveOrdered) {
+            await checkRemovedOptions(transaction, oldProduct, variants);
+        }
 
         const product = await transaction.product.update({
             where: { id },

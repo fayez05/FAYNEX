@@ -5,12 +5,15 @@ import { getAuditLog, saveToAuditLog } from "../audit-log.js";
 import { addCategory, categorySchema, deleteCategory, editCategory } from "../categories.js";
 import { markMessagesAsRead, readMessagesSchema } from "../contact.js";
 import { addCoupon, couponEditSchema, couponSchema, deleteCoupon, editCoupon } from "../coupons.js";
-import { getDashboardData } from "../dashboard.js";
+import {
+    auditLogSchema, customersListSchema, getCustomersList, getDashboardData, getOrdersList, getProductSales,
+    getSales, getStoreNumbers, numbersSchema, ordersListSchema, salesSchema
+} from "../dashboard.js";
 import { describeProduct, describeSchema } from "../describe.js";
 import { validate } from "../errors.js";
 import { saveImage } from "../images.js";
 import { translateLimit } from "../limits.js";
-import { changeOrderStatus } from "../orders.js";
+import { changeOrderStatus, getUserOrders } from "../orders.js";
 import { refundCancelledOrder } from "../payments.js";
 import {
     changeCustomerPoints, pointsChangeSchema, pointsSettingsSchema, savePointsSettings
@@ -31,6 +34,30 @@ adminRouter.get("/dashboard", async function (req, res) {
     res.json(await getDashboardData());
 });
 
+adminRouter.get("/orders", async function (req, res) {
+    res.json(await getOrdersList(validate(ordersListSchema, req.query)));
+});
+
+adminRouter.get("/customers", async function (req, res) {
+    res.json(await getCustomersList(validate(customersListSchema, req.query)));
+});
+
+adminRouter.get("/customers/:id/orders", async function (req, res) {
+    res.json({ orders: await getUserOrders(req.params.id) });
+});
+
+adminRouter.get("/numbers", async function (req, res) {
+    res.json({ numbers: await getStoreNumbers(validate(numbersSchema, req.query)) });
+});
+
+adminRouter.get("/sales", async function (req, res) {
+    res.json({ sales: await getSales(validate(salesSchema, req.query)) });
+});
+
+adminRouter.get("/product-sales", async function (req, res) {
+    res.json({ products: await getProductSales() });
+});
+
 // To check a new host: this must be your own address (TRUST_PROXY) and country.
 // Without the country, the assistant uses only the time zone of the customer.
 adminRouter.get("/my-address", function (req, res) {
@@ -38,7 +65,7 @@ adminRouter.get("/my-address", function (req, res) {
 });
 
 adminRouter.get("/audit-log", async function (req, res) {
-    res.json({ logs: await getAuditLog() });
+    res.json(await getAuditLog(validate(auditLogSchema, req.query)));
 });
 
 

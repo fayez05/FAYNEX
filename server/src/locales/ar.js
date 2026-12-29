@@ -28,6 +28,7 @@ export default {
     "errors.featuresNotSame": "يرجى كتابة نفس الميزات باللغتين، كل ميزة في سطر.",
     "errors.modelRequired": "يرجى كتابة مجموعة الموديلات واسم الموديل باللغتين، أو تركها فارغة.",
     "errors.wordsRequired": "يرجى إدخال الألوان والخيارات والمواصفات باللغتين.",
+    "errors.optionOrdered": "{{name}} موجود في الطلب المفتوح {{number}}. إذا حذفته وألغى العميل الطلب، فلن ترجع القطع إلى المخزون.",
     "errors.usedSku": "يوجد منتج آخر بنفس رمز التخزين.",
     "errors.productNotFound": "هذا المنتج غير موجود.",
     "errors.productsRequired": "يرجى اختيار منتج واحد على الأقل.",
@@ -143,6 +144,12 @@ export default {
     "emails.points": "النقاط ({{points}})",
     "emails.total": "المجموع مع الضريبة",
     "emails.refundLine": "سيعود المبلغ كاملًا إلى بطاقتك.",
+    "emails.adminOrderSubject": "طلب جديد {{number}}",
+    "emails.adminOrderTitle": "وصلك طلب جديد",
+    "emails.adminOrderLine": "أرسل {{customer}} الطلب {{number}}.",
+    "emails.adminOrderPaid": "تم دفعه بالبطاقة.",
+    "emails.adminOrderCash": "سيدفع العميل عند الاستلام.",
+    "emails.adminOrdersButton": "فتح الطلبات",
     "emails.ordersButton": "عرض طلباتي",
 
 

@@ -159,7 +159,13 @@ These routes are for the admin only:
 
 | Route | What it does |
 |---|---|
-| `GET /api/admin/dashboard` | All products, orders, customers, messages, and subscribers |
+| `GET /api/admin/dashboard` | All products, coupons, and subscribers, and the newest messages |
+| `GET /api/admin/orders` | One page of the orders, with a search and a status |
+| `GET /api/admin/customers` | One page of the customers, with a search |
+| `GET /api/admin/customers/:id/orders` | The orders of one customer |
+| `GET /api/admin/numbers` | How many orders and customers, and the revenue |
+| `GET /api/admin/sales` | The sales and profit between the given dates |
+| `GET /api/admin/product-sales` | How many pieces of every product were sold |
 | `POST /api/admin/products` | Adds a product |
 | `PUT` or `DELETE /api/admin/products/:id` | Edits or deletes a product |
 | `PUT /api/admin/offers` | Puts a discount on many products, or ends it with `0` |

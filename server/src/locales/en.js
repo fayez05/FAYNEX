@@ -28,6 +28,7 @@ export default {
     "errors.featuresNotSame": "Please write the same features, one in each line, in both languages.",
     "errors.modelRequired": "Please write the model group and the model name in both languages, or leave them empty.",
     "errors.wordsRequired": "Please enter the colors, options, and specifications in both languages.",
+    "errors.optionOrdered": "{{name}} is in the open order {{number}}. If you remove it and the customer cancels, the pieces do not return to the stock.",
     "errors.usedSku": "Another product already has this SKU.",
     "errors.productNotFound": "This product does not exist.",
     "errors.productsRequired": "Please choose at least one product.",
@@ -141,6 +142,12 @@ export default {
     "emails.points": "Points ({{points}})",
     "emails.total": "Total, with tax",
     "emails.refundLine": "The full amount goes back to your card.",
+    "emails.adminOrderSubject": "New order {{number}}",
+    "emails.adminOrderTitle": "You have a new order",
+    "emails.adminOrderLine": "{{customer}} placed the order {{number}}.",
+    "emails.adminOrderPaid": "It is paid with a card.",
+    "emails.adminOrderCash": "The customer pays on delivery.",
+    "emails.adminOrdersButton": "Open the orders",
     "emails.ordersButton": "See my orders",
 
 

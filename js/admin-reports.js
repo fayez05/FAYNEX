@@ -19,18 +19,15 @@ const RANK_CLASSES = ["gold", "silver", "bronze"];
    2. STATISTICS
 ============================== */
 
-function renderReportsStats() {
+function renderReportsStats({ revenue, orders, customers }) {
 
-    const orders = getAdminOrders();
-    const customers = getAdminCustomers();
-
-    document.getElementById("report-revenue").textContent = formatAdminPrice(getOrdersRevenue(orders));
+    document.getElementById("report-revenue").textContent = formatAdminPrice(revenue);
 
     document.getElementById("report-orders").textContent =
-        t("admin.ordersCount", { count: orders.length });
+        t("admin.ordersCount", { count: orders });
 
     document.getElementById("report-customers").textContent =
-        t("admin.customersCount", { count: customers.length });
+        t("admin.customersCount", { count: customers });
 }
 
 
@@ -55,12 +52,13 @@ function renderSalesReport(report) {
    4. TOP SELLING PRODUCTS
 ============================== */
 
+// The best 10, after they arrive
+let bestProducts = [];
+
 function renderReportTopProducts() {
 
-    
-
     // Rank is decided before searching, so it stays the same
-    const products = getTopProducts(getAllOrders(), 10)
+    const products = bestProducts
         .map((product, index) => ({ ...product, rank: index }))
         .filter(product => hasNameLike(product, reportsSearch.value))
         .slice(0, 5);
@@ -95,6 +93,12 @@ function renderReportTopProducts() {
 
 reportsSearch.addEventListener("input", renderReportTopProducts);
 
-renderReportsStats();
 initializeSalesPeriod(document.getElementById("report-period"), renderSalesReport);
-renderReportTopProducts();
+
+runAdminTask(t("admin.notLoaded"), () => Promise.all([
+    getStoreNumbers().then(renderReportsStats),
+    getProductSales().then(function (products) {
+        bestProducts = products.slice(0, 10);
+        renderReportTopProducts();
+    })
+]));

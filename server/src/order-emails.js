@@ -93,7 +93,35 @@ async function sendOrderEmail(order, isNew) {
     });
 }
 
+// For the owner of the store, in the language of the account
+async function sendAdminEmails(order) {
+
+    const admins = await db.user.findMany({ where: { role: "Admin" } });
+    const customer = `${order.customer.firstName} ${order.customer.lastName}`;
+
+    await Promise.all(admins.map(function ({ email, firstName, language }) {
+        return sendEmail({
+            to: email,
+            name: firstName,
+            language,
+            subject: t(language, "emails.adminOrderSubject", { number: order.orderNumber }),
+            title: t(language, "emails.adminOrderTitle"),
+            lines: [
+                t(language, "emails.adminOrderLine", { number: order.orderNumber, customer }),
+                t(language, order.payBefore ? "emails.adminOrderPaid" : "emails.adminOrderCash")
+            ],
+            rows: getRows(language, order),
+            button: { text: t(language, "emails.adminOrdersButton"), link: `${config.WEBSITE_URL}/dashboard/orders.html` }
+        });
+    }));
+}
+
 // Not awaited: the order is saved, so nobody waits for the email
-export function emailCustomer(order, isNew = false) {
-    sendOrderEmail(order, isNew).catch(console.error);
+export function emailCustomer(order) {
+    sendOrderEmail(order, false).catch(console.error);
+}
+
+export function emailNewOrder(order) {
+    sendOrderEmail(order, true).catch(console.error);
+    sendAdminEmails(order).catch(console.error);
 }

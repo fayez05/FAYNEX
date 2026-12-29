@@ -303,13 +303,7 @@ async function saveProductForm({ name, description, translations }) {
 
     // It calculates the final price and the id itself
     if (SERVER_DATA) {
-        await sendToServer(
-            editingProduct ? "PUT" : "POST",
-            editingProduct ? "admin/products/" + editingProduct.id : "admin/products",
-            { ...productData, previousStock: editingProduct?.stock }
-        );
-
-        return;
+        return sendProduct({ ...productData, previousStock: editingProduct?.stock });
     }
 
 
@@ -328,6 +322,36 @@ async function saveProductForm({ name, description, translations }) {
         // Browser storage is full (usually because of large images)
         throw new Error(t("account.storageFull"), { cause: error });
     }
+
+    return true;
+}
+
+// Returns false if the admin changed their mind
+async function sendProduct(productData) {
+
+    const send = data => sendToServer(
+        editingProduct ? "PUT" : "POST",
+        editingProduct ? "admin/products/" + editingProduct.id : "admin/products",
+        data
+    );
+
+    try {
+        await send(productData);
+    } catch (error) {
+
+        // A customer is waiting for an option that is not in the form anymore
+        if (error.code !== "OPTION_ORDERED") {
+            throw error;
+        }
+
+        if (!await askToConfirm(t("adminAddProduct.optionOrdered"), error.message, t("adminAddProduct.removeAnyway"))) {
+            return false;
+        }
+
+        await send({ ...productData, canRemoveOrdered: true });
+    }
+
+    return true;
 }
 
 productForm.addEventListener("submit", function (event) {
@@ -384,8 +408,11 @@ productForm.addEventListener("submit", function (event) {
 
     runFormTask(productForm, t("adminAddProduct.notSaved"), async function () {
 
-        await saveProductForm({ name, description, translations });
+        if (!await saveProductForm({ name, description, translations })) {
+            return;
+        }
 
+        hasUnsavedChanges = false;
         sessionStorage.setItem("faynexSavedProduct", pageLanguage === "ar" ? translations.ar.name : name);
 
         window.location.href = "products.html";
@@ -395,10 +422,32 @@ productForm.addEventListener("submit", function (event) {
 
 /* ==============================
    5. CANCEL
+   The browser asks before it leaves a form that was changed
 ============================== */
 
 productCancelButton.addEventListener("click", function () {
     window.location.href = "products.html";
+});
+
+let hasUnsavedChanges = false;
+
+["input", "change"].forEach(function (name) {
+    productForm.addEventListener(name, function () {
+        hasUnsavedChanges = true;
+    });
+});
+
+// The buttons that remove an option or a color
+productForm.addEventListener("click", function ({ target }) {
+    if (target.closest('button[type="button"]:not(#product-cancel-btn)')) {
+        hasUnsavedChanges = true;
+    }
+});
+
+window.addEventListener("beforeunload", function (event) {
+    if (hasUnsavedChanges) {
+        event.preventDefault();
+    }
 });
 
 

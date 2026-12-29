@@ -8,7 +8,7 @@ import { config } from "./config.js";
 import { getActiveCoupon } from "./coupons.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
-import { emailCustomer } from "./order-emails.js";
+import { emailCustomer, emailNewOrder } from "./order-emails.js";
 import {
     changeOrderPoints, getEarnedPoints, getMostPoints, getPointsBalance, getPointsSettings, getPointsValue,
     POINTS_STEP, useOrderPoints
@@ -317,7 +317,7 @@ export async function placeOrder(userId, form) {
 
     // With a card, the email is sent after the payment
     if (!isCard) {
-        emailCustomer(order, true);
+        emailNewOrder(order);
     }
 
     return order;
@@ -325,13 +325,6 @@ export async function placeOrder(userId, form) {
 
 
 /* ==================== Read ==================== */
-
-export async function getAllOrders() {
-
-    const orders = await db.order.findMany({ include: orderDetails, orderBy: { id: "desc" } });
-
-    return orders.map(formatAdminOrder);
-}
 
 export async function getUserOrders(userId) {
 

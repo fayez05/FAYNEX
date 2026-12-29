@@ -109,6 +109,69 @@ test("the admin changes an order and the customer sees it", async function ({ pa
 });
 
 
+test("the orders page counts every status, and shows a new order alone", async function ({ page }) {
+
+    await createCustomerWithOrder(page);
+    await openDashboard(page, "orders.html");
+
+    // Shows the saved orders again after the page was hidden
+    await expect(page.locator("#count-pending")).toHaveText("1 Order");
+    await changeOrderStatus(page, "Processing");
+    await expect(page.locator("#count-processing")).toHaveText("1 Order");
+
+    await page.locator(".category-card[data-filter=Shipped]").click();
+    await expect(page.getByText("No orders found.")).toBeVisible();
+    await page.locator(".category-card[data-filter=Processing]").click();
+    await expect(page.locator("#orders-body .status")).toHaveText("Processing");
+    await page.locator("#orders-search").fill("nobody");
+    await expect(page.getByText("No orders found.")).toBeVisible();
+});
+
+
+/* ==================== Offers and Forms ==================== */
+
+test("an offer under the cost price starts only after a question", async function ({ page }) {
+
+    await openDashboard(page, "add-product.html?id=apple-watch-ultra");
+    await page.locator("#product-cost").fill("600");
+    await page.locator("#product-form .save-btn").click();
+    await expect(page).toHaveURL(/products\.html/);
+
+    await page.goto("/dashboard/offers.html");
+    await page.getByLabel("Choose Apple Watch Ultra").check();
+    await page.locator("#offer-discount").fill("20");
+    await page.locator("#offer-form [type=submit]").click();
+    await expect(page.getByText("the store loses money on: Apple Watch Ultra.")).toBeVisible();
+    await page.locator("dialog").getByRole("button", { name: "Cancel" }).click();
+    await expect(page.getByLabel("End the offer on Apple Watch Ultra")).toHaveCount(0);
+
+    // 5% is still more than the cost
+    await page.locator("#offer-discount").fill("5");
+    await page.locator("#offer-form [type=submit]").click();
+    await expect(page.getByLabel("End the offer on Apple Watch Ultra")).toBeVisible();
+});
+
+test("leaving a changed product form asks first", async function ({ page }) {
+
+    const questions = [];
+
+    page.on("dialog", function (dialog) {
+        questions.push(dialog.type());
+        return dialog.accept();
+    });
+
+    await openDashboard(page, "add-product.html");
+    await page.goto("/dashboard/products.html");
+    expect(questions).toEqual([]);
+
+    await page.goto("/dashboard/add-product.html");
+    await page.locator("#product-name").fill("Half a product");
+    await page.locator("#product-cancel-btn").click();
+    await expect(page).toHaveURL(/products\.html/);
+    expect(questions).toEqual(["beforeunload"]);
+});
+
+
 /* ==================== Customers ==================== */
 
 test("a cancelled order opens again only after a question", async function ({ page }) {

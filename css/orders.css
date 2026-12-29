@@ -36,7 +36,7 @@
 
 .categories-grid{
     display:grid;
-    grid-template-columns:repeat(2,1fr);
+    grid-template-columns:repeat(5,1fr);
     gap:20px;
     margin-bottom:30px;
 }
@@ -263,7 +263,11 @@
 @media (max-width:1200px){
 
     .categories-grid{
-        grid-template-columns:repeat(2,1fr);
+        gap:12px;
+    }
+
+    .category-card{
+        padding:20px 10px;
     }
 
 }
@@ -284,8 +288,41 @@
 
 @media (max-width:768px){
 
+    /* Small cards, so the orders are on the first screen */
     .categories-grid{
-        grid-template-columns:1fr;
+        grid-template-columns:repeat(2,1fr);
+        gap:10px;
+        margin-bottom:20px;
+    }
+
+    .category-card{
+        display:grid;
+        grid-template-columns:auto 1fr;
+        align-items:center;
+        column-gap:12px;
+        padding:12px 14px;
+        text-align:start;
+    }
+
+    .category-card i{
+        grid-row:1 / 3;
+        width:24px;
+        margin-bottom:0;
+        font-size:20px;
+        text-align:center;
+    }
+
+    .category-card h3{
+        margin-bottom:2px;
+        font-size:15px;
+    }
+
+    .category-card span{
+        font-size:13px;
+    }
+
+    .category-card:last-child{
+        grid-column:1 / -1;
     }
 
     .header-tools{
@@ -307,18 +344,6 @@
 
     .pagination{
         flex-wrap:wrap;
-    }
-
-}
-
-@media (max-width:576px){
-
-    .category-card{
-        padding:20px;
-    }
-
-    .category-card i{
-        font-size:28px;
     }
 
 }

@@ -363,9 +363,9 @@ test("deleting the account keeps finished orders without personal data", async f
     await browser.get("/api/account").expect(401);
 
     const admin = await createAdmin();
-    const { body } = await admin.get("/api/admin/dashboard").expect(200);
+    const { body } = await admin.get("/api/admin/orders").expect(200);
 
-    expect(body.users).toEqual([]);
+    expect((await admin.get("/api/admin/customers").expect(200)).body.customers).toEqual([]);
     expect(body.orders).toMatchObject([{ userId: null, total: 100, tax: 13.79, status: "Delivered" }]);
     expect(JSON.stringify(body.orders)).not.toMatch(/Ahmad|test@example|079|Secret|Floor 7|11118/);
     expect(await db.review.count()).toBe(0);

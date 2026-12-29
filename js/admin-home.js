@@ -8,15 +8,6 @@
    1. HELPERS
 ============================== */
 
-// Is the date in the current month?
-function isThisMonth(date) {
-    const parsedDate = new Date(date);
-    const today = new Date();
-
-    return parsedDate.getMonth() === today.getMonth()
-        && parsedDate.getFullYear() === today.getFullYear();
-}
-
 // Read customer messages from the Contact page
 function getContactMessages() {
 
@@ -37,31 +28,26 @@ function getContactMessages() {
    2. STATISTICS
 ============================== */
 
-function renderHomeStats() {
+function renderHomeStats(numbers) {
 
     const products = getStoreProducts();
-    const orders = getAdminOrders();
-    const customers = getAdminCustomers();
-
-    const ordersThisMonth = orders.filter(order => isThisMonth(order.orderDate));
-    const customersThisMonth = customers.filter(customer => isThisMonth(customer.joined));
     const outOfStock = products.filter(product => Number(product.stock) <= 0).length;
 
     document.getElementById("stat-products").textContent = products.length;
     document.getElementById("stat-products-note").textContent =
         outOfStock ? t("adminDashboard.outOfStock", { number: outOfStock }) : t("adminDashboard.allInStock");
 
-    document.getElementById("stat-orders").textContent = orders.length;
+    document.getElementById("stat-orders").textContent = numbers.orders;
     document.getElementById("stat-orders-note").textContent =
-        t("adminDashboard.thisMonth", { value: ordersThisMonth.length });
+        t("adminDashboard.thisMonth", { value: numbers.ordersThisMonth });
 
-    document.getElementById("stat-customers").textContent = customers.length;
+    document.getElementById("stat-customers").textContent = numbers.customers;
     document.getElementById("stat-customers-note").textContent =
-        t("adminDashboard.newThisMonth", { number: customersThisMonth.length });
+        t("adminDashboard.newThisMonth", { number: numbers.customersThisMonth });
 
-    document.getElementById("stat-revenue").textContent = formatAdminPrice(getOrdersRevenue(orders));
+    document.getElementById("stat-revenue").textContent = formatAdminPrice(numbers.revenue);
     document.getElementById("stat-revenue-note").textContent =
-        t("adminDashboard.thisMonth", { value: formatAdminPrice(getOrdersRevenue(ordersThisMonth)) });
+        t("adminDashboard.thisMonth", { value: formatAdminPrice(numbers.revenueThisMonth) });
 }
 
 
@@ -74,10 +60,9 @@ function getHomeStatusClass(status) {
     return "status " + status.toLowerCase();
 }
 
-function renderRecentOrders() {
+function renderRecentOrders(orders) {
 
     const tableBody = document.getElementById("recent-orders-body");
-    const orders = getAdminOrders().slice(0, 5);
 
     if (orders.length === 0) {
         renderEmptyRow(tableBody, 5, t("admin.noOrders"));
@@ -120,10 +105,9 @@ function renderSalesOverview(report) {
    5. TOP SELLING PRODUCTS
 ============================== */
 
-function renderTopProducts() {
+function renderTopProducts(topProducts) {
 
     const list = document.getElementById("top-products-list");
-    const topProducts = getTopProducts(getAllOrders(), 3);
 
     if (topProducts.length === 0) {
         list.innerHTML = `<p class="empty-row">${t("adminDashboard.noSales")}</p>`;
@@ -152,21 +136,14 @@ function renderTopProducts() {
    6. CUSTOMERS OVERVIEW
 ============================== */
 
-function renderCustomersOverview() {
+function renderCustomersOverview({ customers, guests, customersWithOrders }) {
 
-    const container = document.getElementById("customers-overview");
-    const customers = getAdminCustomers();
-
-    const registered = customers.filter(customer => customer.type === "Registered").length;
-    const guests = customers.length - registered;
-    const withOrders = customers.filter(customer => customer.orders.length > 0).length;
-
-    container.innerHTML = `
+    document.getElementById("customers-overview").innerHTML = `
         <ul class="details-list">
-            <li><span>${t("adminDashboard.registeredCustomers")}</span><strong>${registered}</strong></li>
+            <li><span>${t("adminDashboard.registeredCustomers")}</span><strong>${customers - guests}</strong></li>
             <li><span>${t("adminDashboard.guestCustomers")}</span><strong>${guests}</strong></li>
-            <li><span>${t("adminDashboard.customersWithOrders")}</span><strong>${withOrders}</strong></li>
-            <li class="total-line"><span>${t("common.totalCustomers")}</span><span>${customers.length}</span></li>
+            <li><span>${t("adminDashboard.customersWithOrders")}</span><strong>${customersWithOrders}</strong></li>
+            <li class="total-line"><span>${t("common.totalCustomers")}</span><span>${customers}</span></li>
         </ul>
     `;
 }
@@ -279,11 +256,18 @@ function openNotifications() {
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    renderHomeStats();
-    renderRecentOrders();
     initializeSalesPeriod(document.getElementById("sales-period"), renderSalesOverview);
-    renderTopProducts();
-    renderCustomersOverview();
+
+    // Each part shows when it arrives
+    runAdminTask(t("admin.notLoaded"), () => Promise.all([
+        getStoreNumbers().then(function (numbers) {
+            renderHomeStats(numbers);
+            renderCustomersOverview(numbers);
+        }),
+        getOrdersList({}).then(({ orders }) => renderRecentOrders(orders.slice(0, 5))),
+        getProductSales().then(products => renderTopProducts(products.slice(0, 3)))
+    ]));
+
     renderNotificationsCount();
 
     document.getElementById("messages-btn")

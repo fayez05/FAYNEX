@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
+import { db } from "../src/db.js";
 import { createAdmin, createCustomer, customer } from "./customers.js";
 import { emailService, sentEmails, waitForEmails } from "./outside-services.js";
 import { resetDatabase } from "./reset-database.js";
@@ -45,6 +46,22 @@ test("a new order sends its products and total to the account", async function (
     expect(email.htmlContent).toContain("2,294.71 JOD");
 });
 
+test("the admin gets an email for every new order", async function () {
+
+    const browser = await createCustomer();
+
+    await createAdmin();
+    await db.user.updateMany({ where: { role: "Admin" }, data: { language: "ar" } });
+    await placeOrder(browser);
+
+    const email = (await waitForEmails(2)).find(({ to }) => to[0].email === "admin@example.com");
+
+    expect(email.subject).toBe("طلب جديد FYN-1");
+    expect(email.textContent).toContain("أرسل Ahmad Test الطلب FYN-1.");
+    expect(email.textContent).toContain("سيدفع العميل عند الاستلام.");
+    expect(email.textContent).toContain("/dashboard/orders.html");
+});
+
 test("every new status sends one email", async function () {
 
     const browser = await createCustomer();
@@ -54,11 +71,12 @@ test("every new status sends one email", async function () {
     await changeStatus(admin, "Processing");
     await changeStatus(admin, "Processing");
     await changeStatus(admin, "Shipped");
-    await waitForEmails(3);
+    // The admin gets only the new order
+    await waitForEmails(4);
 
     // The emails leave at the same time, so their order can be different
     expect(sentEmails.map(email => email.subject).sort()).toEqual([
-        "Order FYN-1: Processing", "Order FYN-1: Shipped", "We received your order FYN-1"
+        "New order FYN-1", "Order FYN-1: Processing", "Order FYN-1: Shipped", "We received your order FYN-1"
     ]);
 });
 
@@ -101,12 +119,12 @@ test("a deleted account gets no more emails", async function () {
 
     await placeOrder(browser);
     await changeStatus(admin, "Delivered");
-    await waitForEmails(2);
+    await waitForEmails(3);
 
     await browser.post("/api/account/delete").send({ password: customer.password }).expect(204);
     await changeStatus(admin, "Shipped");
     await changeStatus(admin, "Delivered");
 
     await new Promise(resolve => setTimeout(resolve, 200));
-    expect(sentEmails).toHaveLength(2);
+    expect(sentEmails).toHaveLength(3);
 });

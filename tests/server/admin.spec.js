@@ -92,6 +92,52 @@ test("the admin does not ship by mistake what the customer cancelled", async fun
 });
 
 
+test("the orders page updates alone when a customer orders", async function ({ page, database }) {
+
+    await createCustomerWithOrder(page);
+    await page.clock.install();
+    await openDashboard(page, "orders.html");
+    await expect(page.locator("#count-pending")).toHaveText("1 Order");
+
+    const { id, ...order } = await database.order.findFirstOrThrow();
+
+    expect(id).toBe(1);
+    await database.order.create({ data: { ...order, firstName: "Sara" } });
+    await page.clock.runFor(31 * 1000);
+
+    await expect(page.getByText("A new order arrived.")).toBeVisible();
+    await expect(page.locator("#count-pending")).toHaveText("2 Orders");
+    await expect(page.locator("#orders-body tr").first()).toContainText("Sara");
+});
+
+test("the activity page shows who changed what", async function ({ page }) {
+
+    await createCustomerWithOrder(page);
+    await openDashboard(page, "orders.html");
+    await page.locator("#orders-body .edit-btn").click();
+    await page.locator("#order-status-select").selectOption("Shipped");
+    await page.getByRole("button", { name: "Save Status" }).click();
+    await expect(page.locator("#orders-body .status")).toHaveText("Shipped");
+
+    await page.goto("/dashboard/offers.html");
+    await page.getByLabel("Choose Apple Watch Ultra").check();
+    await page.locator("#offer-discount").fill("10");
+    await page.locator("#offer-form [type=submit]").click();
+    await expect(page.getByLabel("End the offer on Apple Watch Ultra")).toBeVisible();
+
+    await page.goto("/dashboard/activity.html");
+
+    const rows = page.locator("#activity-body tr");
+
+    await expect(rows).toHaveCount(2);
+    await expect(rows.first()).toContainText("Changed an offer");
+    await expect(rows.first()).toContainText("Price: 649.00 JOD → 584.10 JOD");
+    await expect(rows.last()).toContainText("admin@example.com");
+    await expect(rows.last()).toContainText("FYN-1");
+    await expect(rows.last()).toContainText("Status: Pending → Shipped");
+});
+
+
 /* ==================== Every Page ==================== */
 
 test("every page opens with real data", async function ({ page, database }) {
