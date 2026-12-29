@@ -3,6 +3,7 @@
 ================================================== */
 
 import { z } from "zod";
+import { config } from "./config.js";
 import { getActiveCoupon } from "./coupons.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
@@ -45,6 +46,37 @@ export const orderSchema = z.object({
 });
 
 
+/* ==================== Card Payments ==================== */
+
+// The products are kept for the customer during this time
+const MINUTES_TO_PAY = 30;
+
+export const hasCardPayments = Boolean(config.PAYTABS_SERVER_KEY);
+
+export function canPay({ payBefore, paymentStatus, status }) {
+    return payBefore > new Date() && paymentStatus === "Unpaid" && status === "Pending";
+}
+
+// Cash is paid at the door. For a card, only PayTabs decides (payments.js).
+function getPaymentStatus({ payBefore, paymentStatus, status: oldStatus }, status) {
+
+    if (!payBefore) {
+        return status === "Delivered" ? "Paid" : "Unpaid";
+    }
+
+    if (paymentStatus !== "Paid" && !["Pending", "Cancelled"].includes(status)) {
+        throw new ApiError(409, "ORDER_NOT_PAID", "errors.orderNotPaid");
+    }
+
+    // The money went back to the customer
+    if (oldStatus === "Cancelled" && status !== "Cancelled") {
+        throw new ApiError(409, "CARD_ORDER_CANCELLED", "errors.cardOrderCancelled");
+    }
+
+    return paymentStatus;
+}
+
+
 /* ==================== Shape for the Website ==================== */
 
 const PAYMENT_NAMES = { Card: "Credit / Debit Card", CashOnDelivery: "Cash on Delivery" };
@@ -70,6 +102,9 @@ export function formatOrder(order) {
             zipCode: order.zipCode
         },
         paymentMethod: PAYMENT_NAMES[order.paymentMethod],
+        paymentStatus: order.paymentStatus,
+        canPay: canPay(order),
+        payBefore: order.payBefore,
         products: order.items.map(function (item) {
             return {
                 id: item.productId,
@@ -109,7 +144,7 @@ export function formatAdminOrder(order) {
 }
 
 // "FYN-12" -> 12
-function getOrderId(orderNumber) {
+export function getOrderId(orderNumber) {
 
     const id = Number(/^FYN-(\d{1,9})$/.exec(orderNumber)?.[1]);
 
@@ -220,6 +255,12 @@ export async function placeOrder(userId, form) {
 
     const { customer, shippingAddress, paymentMethod, coupon, points, expectedTotal } = form;
 
+    const isCard = paymentMethod === "Card";
+
+    if (isCard && !hasCardPayments) {
+        throw new ApiError(400, "CARD_NOT_AVAILABLE", "errors.cardNotAvailable");
+    }
+
     const order = await db.$transaction(async function (transaction) {
 
         // A second click waits here, then it finds an empty cart
@@ -252,6 +293,7 @@ export async function placeOrder(userId, form) {
         const newOrder = await transaction.order.create({
             data: {
                 userId, paymentMethod, coupon, ...customer, ...shippingAddress, ...totals,
+                payBefore: isCard ? new Date(Date.now() + MINUTES_TO_PAY * 60 * 1000) : null,
                 items: { create: items }
             },
             include: orderDetails
@@ -263,7 +305,10 @@ export async function placeOrder(userId, form) {
         return formatOrder(newOrder);
     });
 
-    emailCustomer(order, true);
+    // With a card, the email is sent after the payment
+    if (!isCard) {
+        emailCustomer(order, true);
+    }
 
     return order;
 }
@@ -309,6 +354,8 @@ export async function changeOrderStatus(orderNumber, status, beforeChange) {
 
         await beforeChange(oldOrder, transaction);
 
+        const paymentStatus = getPaymentStatus(oldOrder, status);
+
         // Before the products: a new order also locks the user first, and then
         // the products, so they can never block each other
         await changeOrderPoints(transaction, oldOrder, status);
@@ -326,7 +373,7 @@ export async function changeOrderStatus(orderNumber, status, beforeChange) {
 
         const updatedOrder = await transaction.order.update({
             where: { id },
-            data: { status, cancelledAt: isCancelled ? oldOrder.cancelledAt ?? new Date() : null },
+            data: { status, paymentStatus, cancelledAt: isCancelled ? oldOrder.cancelledAt ?? new Date() : null },
             include: orderDetails
         });
 

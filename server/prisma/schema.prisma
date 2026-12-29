@@ -205,6 +205,14 @@ model Order {
 
   createdAt     DateTime      @default(now())
   cancelledAt   DateTime?
+
+  // Cash on delivery is Paid when the order is Delivered
+  paymentStatus PaymentStatus @default(Unpaid)
+  // Only for an order that is paid on the page of PayTabs. After this
+  // time, an unpaid order is cancelled.
+  payBefore     DateTime?
+  payments      Payment[]
+
   items         OrderItem[]
   pointsChanges PointsChange[]
 
@@ -354,4 +362,34 @@ model PointsSettings {
   pointsPerDinar  Int
   // How many points give 1 JOD off
   pointsForDinar  Int
+}
+
+enum PaymentStatus {
+  Unpaid
+  Paid
+  Refunded
+}
+
+enum PaymentState {
+  Started
+  Paid
+  Refunded
+  Failed
+}
+
+// One row for every time the customer opens the page of PayTabs
+model Payment {
+  id            Int          @id @default(autoincrement())
+  order         Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId       Int
+  // Our name for it at PayTabs, and their name for it
+  cartId        String       @unique
+  reference     String?
+  amount        Decimal      @db.Decimal(10, 2)
+  state         PaymentState @default(Started)
+  // The last time the server asked PayTabs to return the money
+  refundTriedAt DateTime?
+  createdAt     DateTime     @default(now())
+
+  @@index([orderId])
 }

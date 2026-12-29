@@ -12,7 +12,7 @@ import { getCart, getWishlist } from "../cart.js";
 import { config } from "../config.js";
 import { getDashboardData } from "../dashboard.js";
 import { getImage } from "../images.js";
-import { getUserOrders } from "../orders.js";
+import { getUserOrders, hasCardPayments } from "../orders.js";
 import { getUserPoints } from "../points.js";
 import { getPublicJson, toScriptJson } from "../public-data.js";
 import { loadUser } from "../sessions.js";
@@ -41,7 +41,10 @@ async function getVisitorData(req) {
         user ? getUserPoints(user.id) : null
     ]);
 
-    const data = { user: user && formatUser(user), cart, wishlist, orders, points, assistant: getAssistantState(req) };
+    const data = {
+        user: user && formatUser(user), cart, wishlist, orders, points, hasCardPayments,
+        assistant: getAssistantState(req)
+    };
 
     // The dashboard also gets the data of all customers
     return query.page === "dashboard" && user?.role === "Admin"

@@ -70,6 +70,11 @@ export default {
     "errors.wrongPointsAmount": "أدخل عدد النقاط التي تريد إضافتها، أو رقمًا أقل من صفر لخصم نقاط.",
     "errors.reasonRequired": "يرجى كتابة السبب.",
     "errors.customerNotFound": "هذا العميل غير موجود.",
+    "errors.cardNotAvailable": "الدفع بالبطاقة غير متاح الآن. يرجى اختيار الدفع عند الاستلام.",
+    "errors.paymentNotStarted": "لم تفتح صفحة الدفع. يرجى المحاولة مرة أخرى.",
+    "errors.cannotPay": "لم يعد من الممكن دفع هذا الطلب.",
+    "errors.orderNotPaid": "لم يُدفع هذا الطلب بعد، لذلك يمكن إلغاؤه فقط.",
+    "errors.cardOrderCancelled": "لا يمكن إعادة فتح طلب ملغي مدفوع بالبطاقة. يستطيع العميل تقديم طلب جديد.",
     "errors.emptyCart": "سلتك فارغة.",
     "errors.cartChanged": "تغيرت سلتك أو تغير أحد الأسعار. يرجى مراجعة سلتك مرة أخرى.",
     "errors.cannotCancel": "لم يعد بالإمكان إلغاء هذا الطلب.",
@@ -132,6 +137,7 @@ export default {
     "emails.discount": "الخصم",
     "emails.points": "النقاط ({{points}})",
     "emails.total": "المجموع مع الضريبة",
+    "emails.refundLine": "سيعود المبلغ كاملًا إلى بطاقتك.",
     "emails.ordersButton": "عرض طلباتي",
 
 

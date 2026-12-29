@@ -322,3 +322,10 @@
     }
 
 }
+
+.status-hint{
+    margin-top:12px;
+    color:#64748B;
+    font-size:14px;
+    line-height:1.7;
+}

@@ -70,13 +70,13 @@
 
         <div class="order-card">
 
-            <div class="success-icon">
+            <div class="success-icon" id="complete-icon">
                 <i class="fa-solid fa-circle-check"></i>
             </div>
 
-            <h1 data-i18n="orderComplete.orderPlacedSuccessfully"></h1>
+            <h1 id="complete-title" data-i18n="orderComplete.orderPlacedSuccessfully"></h1>
 
-            <p data-i18n="orderComplete.thankYouForShoppingWith"></p>
+            <p id="complete-text" data-i18n="orderComplete.thankYouForShoppingWith"></p>
 
 
             <!-- Order Information -->
@@ -105,6 +105,11 @@
 
             <div class="order-buttons">
 
+                <button type="button" class="pay-again-btn" id="pay-again" hidden>
+                    <i class="fa-solid fa-credit-card"></i>
+                    <span data-i18n="payment.payNow"></span>
+                </button>
+
                 <a href="profile.html#orders" class="orders-btn">
                     <i class="fa-solid fa-box"></i>
                     <span data-i18n="orderComplete.viewMyOrders"></span>
@@ -131,6 +136,7 @@
 
     <script src="../js/server-data.js"></script>
     <script src="../js/main.js"></script>
+    <script src="../js/payments.js"></script>
     <script src="../js/order-complete.js"></script>
 
 </body>

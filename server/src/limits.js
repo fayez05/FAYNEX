@@ -79,6 +79,13 @@ export const orderLimit = createLimit({
     keyGenerator: req => req.user.id
 });
 
+// Every try asks PayTabs
+export const paymentLimit = createLimit({
+    windowMs: 60 * MINUTE,
+    limit: 60,
+    keyGenerator: req => req.user.id
+});
+
 // 30 wrong coupons, so nobody can try all the codes
 export const couponLimit = createLimit({
     windowMs: 15 * MINUTE,

@@ -65,6 +65,7 @@ async function sendOrderEmail(order, isNew) {
 
     const { language } = user;
     const { subject, title, line } = getTexts(language, order, isNew);
+    const isRefunded = order.status === "Cancelled" && order.payBefore && order.paymentStatus !== "Unpaid";
 
     await sendEmail({
         to: user.email,
@@ -72,7 +73,11 @@ async function sendOrderEmail(order, isNew) {
         language,
         subject,
         title,
-        lines: [t(language, "emails.hello", { name: user.firstName }), line],
+        lines: [
+            t(language, "emails.hello", { name: user.firstName }),
+            line,
+            ...(isRefunded ? [t(language, "emails.refundLine")] : [])
+        ],
         rows: getRows(language, order),
         button: { text: t(language, "emails.ordersButton"), link: `${config.WEBSITE_URL}/pages/profile.html#orders` }
     });

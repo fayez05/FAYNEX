@@ -609,3 +609,25 @@ body.order-modal-open {
         flex-direction: column-reverse;
     }
 }
+
+
+/* ==================== Card Payment ==================== */
+
+.pay-btn {
+    background: #16A34A;
+}
+
+.pay-btn:hover {
+    background: #15803D;
+}
+
+.pay-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.pay-before {
+    margin-bottom: 18px;
+    color: #B45309;
+    font-size: 14px;
+}

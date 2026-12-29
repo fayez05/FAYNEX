@@ -1,7 +1,7 @@
 /* ==================================================
    OUTSIDE SERVICES
-   Takes the place of Brevo and Gemini, so the tests never
-   send a real email or question. vitest.config.js loads it
+   Takes the place of Brevo, Gemini, and PayTabs, so the tests
+   never send a real email, question, or payment. vitest.config.js loads it
    before every test file.
 ================================================== */
 
@@ -47,7 +47,76 @@ function answerQuestion(url, options) {
     }));
 }
 
+
+/* ==================== PayTabs ==================== */
+
+// transactions: what PayTabs has saved. isDown: to test a problem.
+// isLate: a new transaction is not in the list of its cart yet.
+export const paytabs = { requests: [], transactions: [], isDown: false, isLate: false, refundStatus: "A" };
+
+const createTransaction = ({ tran_type, cart_id, cart_currency, cart_amount }, response_status) => ({
+    tran_ref: `TST${paytabs.transactions.length + 1}`,
+    tran_type, cart_id, cart_currency,
+    // They answer with a text and three decimals
+    cart_amount: Number(cart_amount).toFixed(3),
+    payment_result: { response_status, response_message: "Test" }
+});
+
+// The customer writes a card on the page of the newest payment
+export function payWithCard(status = "A", changes) {
+
+    const page = paytabs.requests.findLast(({ tran_type }) => tran_type === "sale");
+
+    paytabs.transactions.push({ ...createTransaction({ ...page, tran_type: "Sale" }, status), ...changes });
+
+    return page.cart_id;
+}
+
+function answerPaytabs(url, options) {
+
+    const data = JSON.parse(options.body);
+
+    if (paytabs.isDown) {
+        throw new Error("No internet");
+    }
+
+    if (options.headers.authorization !== "test-server-key" || data.profile_id !== 12345) {
+        return Response.json({ code: 1, message: "Authentication failed" }, { status: 401 });
+    }
+
+    if (url.endsWith("/query")) {
+
+        if (data.tran_ref) {
+            const transaction = paytabs.transactions.find(({ tran_ref }) => tran_ref === data.tran_ref);
+
+            return transaction ? Response.json(transaction) : Response.json({ code: 2 }, { status: 404 });
+        }
+
+        const found = paytabs.transactions.filter(({ cart_id }) => cart_id === data.cart_id && !paytabs.isLate);
+
+        return found.length > 0 ? Response.json(found) : Response.json({ code: 2 }, { status: 404 });
+    }
+
+    paytabs.requests.push(data);
+
+    if (data.tran_type === "refund") {
+        const transaction = createTransaction({ ...data, tran_type: "Refund" }, paytabs.refundStatus);
+
+        paytabs.transactions.push(transaction);
+        return Response.json(transaction);
+    }
+
+    return Response.json({ tran_ref: `PAGE-${data.cart_id}`, redirect_url: `https://secure-jordan.paytabs.com/payment/page/${data.cart_id}` });
+}
+
+
+/* ==================== All Services ==================== */
+
 vi.stubGlobal("fetch", async function (url, options) {
+
+    if (url.startsWith("https://secure-jordan.paytabs.com/payment/")) {
+        return answerPaytabs(url, options);
+    }
 
     if (url.startsWith("https://generativelanguage.googleapis.com/v1beta/models/")) {
         return answerQuestion(url, options);
@@ -70,6 +139,7 @@ beforeEach(function () {
     sentEmails.length = 0;
     emailService.answer = null;
     questions.length = 0;
+    Object.assign(paytabs, { requests: [], transactions: [], isDown: false, isLate: false, refundStatus: "A" });
     Object.assign(gemini, { pieces: [], status: 200 });
 });
 

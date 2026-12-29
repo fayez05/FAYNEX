@@ -33,8 +33,8 @@ The store works in two ways:
 - Register, login, and a profile page with orders, wishlist, a picture, and settings
 - Changing the email or password, and deleting the account, need the current password
 - A forgotten password is changed with an email link that works once, for 30 minutes
-- Checkout with card validation or cash on delivery
-- Order details, and cancelling an order while it is pending
+- Checkout with cash on delivery, or with a card on the page of PayTabs in test mode. An unpaid order keeps its products for 30 minutes, then it is cancelled
+- Order details, and cancelling an order while it is pending. A paid order gets its money back
 - Emails after an order and for every new status
 - An assistant that suggests products for a need and a budget, with ready questions or an AI chat (Gemini)
 - Contact form and newsletter
@@ -52,7 +52,7 @@ The store works in two ways:
 - Colors with their own pictures, and options such as the memory or the size, with a price, cost, and stock for every combination
 - Specifications that change with the category, such as the processor for laptops and the screen type for TVs
 - Alerts when 3 or fewer pieces of a product or an option are left, and a cost price that customers never see
-- Order details and status updates
+- Order details, payment status, and status updates. A card order can be shipped only after the payment
 - Customers and newsletter subscribers
 - Sales and net profit for today, this month, 3 months, 6 months, or a year
 - Top selling products
@@ -83,7 +83,7 @@ All pages work on desktop, tablet, and mobile.
 - Custom elements for the shared navbar and footer
 - scrypt to hash passwords on the server, and the Web Crypto API in the demo
 - Node.js, Express, PostgreSQL, Prisma, and Zod for the back end
-- Brevo to send the emails, and Gemini for the assistant and the translate button
+- Brevo to send the emails, Gemini for the assistant and the translate button, and PayTabs for the card payments
 - Font Awesome for icons
 - GitHub Pages for the demo, and Render with Neon for the live store
 
@@ -95,7 +95,7 @@ All pages work on desktop, tablet, and mobile.
 4. Open the [dashboard](https://fayez05.github.io/FAYNEX/dashboard/dashboard.html) and change the order status.
 5. Go back to your profile to see the new status.
 
-This is a demo: no real payments are made. Please do not use a real password or card number.
+This is a demo: no real payments are made. Please do not use a real password or card number. The checkout page shows a test card.
 
 ## Run it locally
 
@@ -144,7 +144,10 @@ To open the dashboard on your computer, log in with `admin@example.com` and the 
 | `GET /api/wishlist`, `PATCH /api/wishlist` | The wishlist of the logged in customer |
 | `POST /api/coupons/check` | The discount of a coupon code |
 | `GET /api/orders`, `POST /api/orders` | The orders of the logged in customer, or a new order |
-| `POST /api/orders/:number/cancel` | Cancels a pending order |
+| `POST /api/orders/:number/cancel` | Cancels a pending order, and returns the money of a card |
+| `POST /api/orders/:number/pay` | Opens the payment page of a card order |
+| `POST /api/orders/:number/check-payment` | Asks PayTabs if the order is paid |
+| `POST /api/payments/callback` | PayTabs says that a payment has news, with its signature |
 | `GET /api/reviews` | All reviews |
 | `PUT` or `DELETE /api/products/:id/review` | The customer's own review |
 | `POST /api/assistant/confirm` | Saves that the customer is 18 or older, before the chat |
@@ -167,7 +170,7 @@ These routes are for the admin only:
 | `DELETE /api/admin/categories/:id` | Deletes a category that has no products |
 | `POST /api/admin/translate` | Translates the texts of a form between Arabic and English |
 | `POST /api/admin/images` | Uploads an image of a product or category |
-| `PUT /api/admin/orders/:number/status` | Changes the order status, and the stock with it |
+| `PUT /api/admin/orders/:number/status` | Changes the order status, with the stock and the refund |
 | `POST /api/admin/messages/read` | Marks messages as read |
 | `PUT /api/admin/settings` | Changes the store settings |
 | `PUT /api/admin/points-settings` | Changes how customers collect points, and what they are worth |
@@ -209,11 +212,14 @@ GitHub Pages can only host the demo. The store with the server is ready for [Ren
 | `BREVO_API_KEY` | A key from [Brevo](https://www.brevo.com), to send the emails |
 | `EMAIL_FROM` | The sender that is verified in Brevo |
 | `GEMINI_API_KEY` | A free key from [Google AI Studio](https://aistudio.google.com), for the assistant |
+| `PAYTABS_PROFILE_ID`, `PAYTABS_SERVER_KEY` | The number and the server key of a **test** profile on [PayTabs](https://merchant.paytabs.com), for the card payments |
 
 4. The first start creates the tables, products, and admin account. After that, delete `ADMIN_EMAIL` and `ADMIN_PASSWORD` from Render.
 5. Log in as the admin and open `/api/admin/my-address`. If it is not your own IP address, change `TRUST_PROXY`.
 
 The assistant uses the free plan of Gemini. Its terms ask for users who are 18 or older, and do not allow it for visitors from the European Economic Area, the United Kingdom, or Switzerland, so the store hides the chat for them. Google may read the messages, so the name, email, and orders of the customer are never sent. Without the key, the store works with the ready questions only.
+
+The card number is written on the page of PayTabs and never reaches the store. The server asks PayTabs before an order becomes paid, and does not trust the browser. Without the PayTabs key, the checkout has only cash on delivery.
 
 Render updates the store after every merge into `main`, when the checks pass. On the free plan, the server sleeps after 15 minutes without visitors, so the next visit takes longer. To keep this short, the start updates the tables only when a migration is missing.
 
@@ -246,10 +252,6 @@ FAYNEX/
 ├── tests/             Browser tests
 └── docs/              Screenshots
 ```
-
-## Next step
-
-- Paying by card, in test mode
 
 ## Author
 

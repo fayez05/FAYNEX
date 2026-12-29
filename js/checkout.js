@@ -304,8 +304,10 @@ function sendOrderToServer(order) {
 
         await waitForSaves();
 
+        let savedOrder;
+
         try {
-            await sendToServer("POST", "orders", order);
+            ({ order: savedOrder } = await sendToServer("POST", "orders", order));
         } catch (error) {
 
             // The admin stopped the coupon: show the total without it
@@ -324,7 +326,17 @@ function sendOrderToServer(order) {
         }
 
         saveCoupon(null);
-        window.location.href = "order-complete.html";
+
+        if (savedOrder.canPay) {
+            try {
+                await openPaymentPage(savedOrder.orderNumber);
+                return;
+            } catch {
+                // The order is saved, and its page has a button to try again
+            }
+        }
+
+        window.location.href = `order-complete.html?order=${savedOrder.orderNumber}`;
     });
 }
 
@@ -621,13 +633,28 @@ const cardExpiry = document.getElementById("card-expiry");
 const cardCVV = document.getElementById("card-cvv");
 
 
+const testPayment = document.getElementById("test-payment");
+
+// The store works without PayTabs, and then there is only cash on delivery
+if (SERVER_DATA && !SERVER_DATA.hasCardPayments) {
+    document.querySelector('input[name="payment"][value="card"]').closest("label").remove();
+    document.querySelector('input[name="payment"][value="cod"]').checked = true;
+}
+
+document.getElementById("test-payment-text").textContent = t("payment.testText", TEST_CARD);
+
 function updatePaymentMethod() {
 
     const selectedPayment = document.querySelector(
         'input[name="payment"]:checked'
     );
 
-    const isCardPayment = selectedPayment?.value === "card";
+    const isCard = selectedPayment?.value === "card";
+
+    // Only the demo asks for the card on this page
+    const isCardPayment = isCard && !SERVER_DATA;
+
+    testPayment.hidden = !isCard || !SERVER_DATA;
 
 
     /* Show or hide card details */
@@ -736,8 +763,8 @@ function isValidExpiry(value) {
 // Set a message on each card field that is wrong
 function validateCardFields() {
 
-    const isCardPayment =
-        document.querySelector('input[name="payment"]:checked')?.value === "card";
+    const isCardPayment = !SERVER_DATA
+        && document.querySelector('input[name="payment"]:checked')?.value === "card";
 
     const fields = [cardholderName, cardNumber, cardExpiry, cardCVV];
 

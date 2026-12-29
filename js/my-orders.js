@@ -160,6 +160,16 @@ function createOrderCard(order) {
         itemsParagraph
     );
 
+    // Not in the demo (payments.js)
+    if (order.paymentStatus) {
+        const paymentParagraph = document.createElement("p");
+
+        paymentParagraph.innerHTML =
+            `<strong>${t("payment.payment")}:</strong> ${getPaymentStatusText(order)}`;
+
+        orderDetails.append(paymentParagraph);
+    }
+
     const orderActions = document.createElement("div");
     orderActions.className = "order-actions";
 
@@ -174,6 +184,19 @@ function createOrderCard(order) {
 
     orderActions.appendChild(detailsButton);
 
+    if (order.canPay) {
+        const payButton = document.createElement("button");
+        payButton.type = "button";
+        payButton.className = "details-btn pay-btn";
+        payButton.textContent = t("payment.payNow");
+
+        payButton.addEventListener("click", () => {
+            payOrder(order.orderNumber, payButton);
+        });
+
+        orderActions.prepend(payButton);
+    }
+
     // Pending orders can still be cancelled by the customer
     if (getOrderStatusClass(order.status) === "pending") {
 
@@ -183,7 +206,7 @@ function createOrderCard(order) {
         cancelButton.textContent = t("orders.cancelOrder");
 
         cancelButton.addEventListener("click", () => {
-            cancelCustomerOrder(order.orderNumber);
+            cancelCustomerOrder(order);
         });
 
         orderActions.appendChild(cancelButton);
@@ -191,9 +214,17 @@ function createOrderCard(order) {
 
     orderCard.append(
         orderHeader,
-        orderDetails,
-        orderActions
+        orderDetails
     );
+
+    if (order.canPay) {
+        const payBeforeText = document.createElement("p");
+        payBeforeText.className = "pay-before";
+        payBeforeText.textContent = getPayBeforeText(order);
+        orderCard.append(payBeforeText);
+    }
+
+    orderCard.append(orderActions);
 
     return orderCard;
 }
@@ -398,6 +429,13 @@ function showOrderDetails(order) {
                         )}
                     </p>
                 </div>
+
+                ${order.paymentStatus ? `
+                    <div>
+                        <span class="order-modal-label">${t("payment.payment")}</span>
+                        <p>${getPaymentStatusText(order)}</p>
+                    </div>
+                ` : ""}
 
             </div>
 
@@ -638,7 +676,7 @@ function renderMyOrders() {
 // ==================== Cancel Confirmation Modal ====================
 
 // Same look as the order details modal. Calls onConfirm only on "Yes".
-function showCancelConfirm(orderNumber, onConfirm) {
+function showCancelConfirm(order, onConfirm) {
     let modal = document.getElementById("cancel-confirm-modal");
 
     if (!modal) {
@@ -691,8 +729,12 @@ function showCancelConfirm(orderNumber, onConfirm) {
         });
     }
 
-    modal.querySelector("#cancel-confirm-text").textContent =
-        t("orders.cancelQuestion", { number: orderNumber });
+    const isCardPaid = order.payBefore && order.paymentStatus === "Paid";
+
+    modal.querySelector("#cancel-confirm-text").textContent = [
+        t("orders.cancelQuestion", { number: order.orderNumber }),
+        isCardPaid ? t("payment.cancelReturns") : ""
+    ].join(" ").trim();
 
     // Replace the old listener with one for this order
     const yesButton = modal.querySelector(".confirm-cancel-btn");
@@ -731,9 +773,9 @@ document.addEventListener("keydown", event => {
 
 // ==================== Cancel Order ====================
 
-function cancelCustomerOrder(orderNumber) {
-    showCancelConfirm(orderNumber, function () {
-        applyOrderCancel(orderNumber);
+function cancelCustomerOrder(order) {
+    showCancelConfirm(order, function () {
+        applyOrderCancel(order.orderNumber);
     });
 }
 

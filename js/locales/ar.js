@@ -572,6 +572,26 @@ const TEXTS_AR = {
     "pointsChange.Admin": "من المتجر",
 
 
+    /* ==================== Card Payments ==================== */
+
+    "paymentStatus.Unpaid": "غير مدفوع",
+    "paymentStatus.Paid": "مدفوع",
+    "paymentStatus.Refunded": "أُعيد المبلغ",
+    "payment.payment": "حالة الدفع",
+    "payment.payNow": "ادفع الآن",
+    "payment.testTitle": "دفع تجريبي بدون مال حقيقي",
+    "payment.testText": "هذا المتجر مشروع تجريبي، فلا تستخدم بطاقة حقيقية. في الصفحة التالية استخدم البطاقة ⁦{{number}}⁩ مع أي تاريخ في المستقبل، ورمز الأمان {{cvv}}.",
+    "payment.payBefore": "ادفع قبل الساعة {{time}}، وإلا سيُلغى الطلب.",
+    "payment.checking": "نتأكد من الدفع...",
+    "payment.checkingText": "يستغرق هذا بضع ثوانٍ.",
+    "payment.paidText": "وصل الدفع، وطلبك الآن قيد المعالجة. شكرًا لتسوقك معنا.",
+    "payment.notCompleted": "لم يكتمل الدفع",
+    "payment.orderCancelled": "لم يُدفع الطلب، لذلك أُلغي.",
+    "payment.refunded": "أُلغي الطلب",
+    "payment.refundedText": "عاد المبلغ كاملًا إلى بطاقتك.",
+    "payment.cancelReturns": "سيعود المبلغ كاملًا إلى بطاقتك.",
+
+
     /* ==================== Order Complete Page ==================== */
 
     "orderComplete.pageTitle": "فاينكس | اكتمل الطلب",
@@ -1052,6 +1072,8 @@ const TEXTS_AR = {
     "adminOrders.manageCustomerOrders": "إدارة طلبات العملاء",
     "adminOrders.searchHint": "ابحث في الطلبات...",
     "adminOrders.search": "البحث في الطلبات",
+    "adminOrders.cancelReturns": "إلغاء هذا الطلب يعيد المبلغ كاملًا إلى بطاقة العميل.",
+    "adminOrders.notPaidYet": "لم يُدفع هذا الطلب بعد، لذلك يمكن إلغاؤه فقط.",
     "adminOrders.payment": "الدفع",
 
 
