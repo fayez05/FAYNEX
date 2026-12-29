@@ -42,6 +42,10 @@ function getRows(language, order) {
     return [
         ...products,
         ...(order.discount > 0 ? [{ name: t(language, "emails.discount"), value: formatPrice(language, -order.discount) }] : []),
+        ...(order.pointsUsed > 0 ? [{
+            name: t(language, "emails.points", { points: order.pointsUsed }),
+            value: formatPrice(language, -order.pointsDiscount)
+        }] : []),
         { name: t(language, "emails.total"), value: formatPrice(language, order.total), isBold: true }
     ];
 }

@@ -26,6 +26,19 @@ const checkoutShipping = document.getElementById("checkout-shipping");
 const checkoutTax = document.getElementById("checkout-tax");
 const checkoutTotal = document.getElementById("checkout-total");
 
+const pointsBox = document.getElementById("points-box");
+const pointsBalance = document.getElementById("points-balance");
+const pointsChoice = document.getElementById("points-choice");
+const pointsInput = document.getElementById("points-input");
+const useAllPointsButton = document.getElementById("use-all-points");
+const checkoutPointsRow = document.getElementById("checkout-points-row");
+const checkoutPointsName = document.getElementById("checkout-points-name");
+const checkoutPointsDiscount = document.getElementById("checkout-points-discount");
+const checkoutComingPoints = document.getElementById("checkout-coming-points");
+
+// How many points the customer uses in this order
+let pointsToUse = 0;
+
 
 /* ==============================
    2. PRICE HELPERS
@@ -154,8 +167,17 @@ function renderCheckout() {
 
 function updateCheckoutSummary(subtotal) {
 
+    renderPointsBox(subtotal);
+
     const { discount, shipping, tax, total } =
-        getOrderTotals(subtotal, getSavedCoupon()?.percent ?? 0);
+        getOrderTotals(subtotal, getSavedCoupon()?.percent ?? 0, getPointsValue(pointsToUse));
+
+
+    checkoutPointsRow.hidden = pointsToUse === 0;
+    checkoutPointsName.textContent = t("points.used", { points: pointsToUse });
+    checkoutPointsDiscount.textContent = formatCheckoutPrice(-getPointsValue(pointsToUse));
+
+    showComingPoints(checkoutComingPoints, total);
 
 
     if (checkoutSubtotal) {
@@ -205,6 +227,66 @@ function updateCheckoutSummary(subtotal) {
 
 
 /* ==============================
+   USE POINTS (points.js)
+============================== */
+
+function getMostPointsNow(subtotal) {
+
+    // The coupon is taken off first
+    const { total } = getOrderTotals(subtotal, getSavedCoupon()?.percent ?? 0);
+
+    return getMostPoints(getMyPoints().balance, total);
+}
+
+function renderPointsBox(subtotal) {
+
+    const { balance } = getMyPoints();
+    const mostPoints = getMostPointsNow(subtotal);
+
+    // The cart or the coupon may have changed
+    pointsToUse = Math.min(pointsToUse, mostPoints);
+
+    pointsBox.hidden = !getPointsSettings().isActive || balance <= 0;
+    pointsChoice.hidden = mostPoints === 0;
+
+    pointsBalance.textContent = mostPoints === 0
+        ? t("points.cannotUse", { count: balance })
+        : t("points.canUse", { count: balance, most: mostPoints });
+
+    pointsInput.max = mostPoints;
+    pointsInput.value = pointsToUse;
+}
+
+function usePoints(points) {
+
+    const subtotal = getCheckoutSubtotal(getCart());
+
+    // Only hundreds, and not more than the order takes
+    const hundreds = Math.floor((Number(points) || 0) / POINTS_STEP) * POINTS_STEP;
+
+    pointsToUse = Math.max(0, Math.min(hundreds, getMostPointsNow(subtotal)));
+
+    updateCheckoutSummary(subtotal);
+}
+
+pointsInput.addEventListener("change", function () {
+    usePoints(pointsInput.value);
+});
+
+// Enter chooses the points, and does not place the order
+pointsInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        usePoints(pointsInput.value);
+    }
+});
+
+useAllPointsButton.addEventListener("click", function () {
+    usePoints(Infinity);
+});
+
+
+/* ==============================
    5. HANDLE PLACE ORDER
 ============================== */
 
@@ -229,6 +311,12 @@ function sendOrderToServer(order) {
             // The admin stopped the coupon: show the total without it
             if (error.code === "INVALID_COUPON") {
                 saveCoupon(null);
+                renderCheckout();
+            }
+
+            // The points were used in another tab
+            if (error.code === "WRONG_POINTS") {
+                pointsToUse = 0;
                 renderCheckout();
             }
 
@@ -343,7 +431,7 @@ if (checkoutForm) {
         const coupon = getSavedCoupon();
 
         const { subtotal, discount, shipping, tax, total } =
-            getOrderTotals(getCheckoutSubtotal(cart), coupon?.percent ?? 0);
+            getOrderTotals(getCheckoutSubtotal(cart), coupon?.percent ?? 0, getPointsValue(pointsToUse));
 
 
         /* Send the Order to the Server */
@@ -355,6 +443,7 @@ if (checkoutForm) {
                 shippingAddress: { country, governorate, streetAddress, apartment, zipCode },
                 paymentMethod: selectedPayment?.value === "cod" ? "CashOnDelivery" : "Card",
                 coupon: coupon?.code ?? "",
+                points: pointsToUse,
                 expectedTotal: total
             });
 
@@ -420,6 +509,10 @@ if (checkoutForm) {
             shipping,
             tax,
             total,
+
+            pointsUsed: pointsToUse,
+            pointsDiscount: getPointsValue(pointsToUse),
+            pointsEarned: getEarnedPoints(total),
 
             status: "Pending"
 
@@ -490,6 +583,11 @@ if (checkoutForm) {
         /* Take the Ordered Products From Stock (products.js) */
 
         changeProductsStock(cart, -1);
+
+
+        /* Take the Used Points (points.js) */
+
+        useDemoOrderPoints(order);
 
 
         /* Clear Cart and Coupon */

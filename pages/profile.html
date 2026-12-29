@@ -130,6 +130,13 @@
                 </button>
 
                 <button type="button" class="profile-tab" role="tab"
+                    id="tab-points" data-tab="points" tabindex="-1"
+                    aria-controls="panel-points" aria-selected="false">
+                    <i class="fa-solid fa-coins"></i>
+                    <span data-i18n="points.points"></span>
+                </button>
+
+                <button type="button" class="profile-tab" role="tab"
                     id="tab-wishlist" data-tab="wishlist" tabindex="-1"
                     aria-controls="panel-wishlist" aria-selected="false">
                     <i class="fa-solid fa-heart"></i>
@@ -255,6 +262,31 @@
 
                 <!-- Filled by my-orders.js -->
                 <div class="orders-container" id="orders-container"></div>
+
+            </div>
+
+
+            <!-- ==================== Points Tab ==================== -->
+
+            <div class="profile-info" id="panel-points" data-tab-panel="points"
+                role="tabpanel" aria-labelledby="tab-points" hidden>
+
+                <h1 data-i18n="points.myPoints"></h1>
+
+                <!-- Filled by profile.js -->
+                <div class="points-balance">
+                    <i class="fa-solid fa-coins"></i>
+                    <div>
+                        <strong id="my-points-balance"></strong>
+                        <span id="my-points-value"></span>
+                    </div>
+                </div>
+
+                <p class="points-rules" id="points-rules"></p>
+
+                <h2 class="points-history-title" data-i18n="points.history"></h2>
+
+                <ul class="points-history" id="points-history"></ul>
 
             </div>
 
@@ -535,6 +567,7 @@
     <script src="../js/main.js"></script>
     <script src="../js/default-products.js"></script>
     <script src="../js/products.js"></script>
+    <script src="../js/points.js"></script>
     <script src="../js/my-orders.js"></script>
     <script src="../js/account.js"></script>
     <script src="../js/profile.js"></script>

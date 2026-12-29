@@ -13,6 +13,7 @@ import { config } from "../config.js";
 import { getDashboardData } from "../dashboard.js";
 import { getImage } from "../images.js";
 import { getUserOrders } from "../orders.js";
+import { getUserPoints } from "../points.js";
 import { getPublicJson, toScriptJson } from "../public-data.js";
 import { loadUser } from "../sessions.js";
 import { formatUser } from "../users.js";
@@ -33,13 +34,14 @@ async function getVisitorData(req) {
 
     const { user, query } = req;
 
-    const [cart, wishlist, orders] = await Promise.all([
+    const [cart, wishlist, orders, points] = await Promise.all([
         user ? getCart(user.id) : [],
         user ? getWishlist(user.id) : [],
-        user ? getUserOrders(user.id) : []
+        user ? getUserOrders(user.id) : [],
+        user ? getUserPoints(user.id) : null
     ]);
 
-    const data = { user: user && formatUser(user), cart, wishlist, orders, assistant: getAssistantState(req) };
+    const data = { user: user && formatUser(user), cart, wishlist, orders, points, assistant: getAssistantState(req) };
 
     // The dashboard also gets the data of all customers
     return query.page === "dashboard" && user?.role === "Admin"
@@ -60,7 +62,7 @@ websiteRouter.get("/js/server-data.js", async function (req, res) {
     } catch (error) {
         console.error(error);
         publicJson = toScriptJson({ settings: {}, products: [], categories: [], reviews: [] });
-        visitorData = { user: null, cart: [], wishlist: [], orders: [], assistant: null, isUnavailable: true };
+        visitorData = { user: null, cart: [], wishlist: [], orders: [], points: null, assistant: null, isUnavailable: true };
     }
 
     res.set("Cache-Control", "no-store")

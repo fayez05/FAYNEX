@@ -10,6 +10,9 @@ import { validate } from "../errors.js";
 import { saveImage } from "../images.js";
 import { translateLimit } from "../limits.js";
 import { changeOrderStatus } from "../orders.js";
+import {
+    changeCustomerPoints, pointsChangeSchema, pointsSettingsSchema, savePointsSettings
+} from "../points.js";
 import { requireAdmin } from "../sessions.js";
 import { saveSettings, settingsSchema } from "../settings.js";
 import { translateSchema, translateTexts } from "../translate.js";
@@ -128,6 +131,21 @@ adminRouter.put("/orders/:orderNumber/status", async function (req, res) {
     });
 
     res.json({ order });
+});
+
+
+/* ==================== Points ==================== */
+
+adminRouter.put("/points-settings", async function (req, res) {
+    const settings = validate(pointsSettingsSchema, req.body);
+
+    res.json({ pointsSettings: await savePointsSettings(req.user.id, settings) });
+});
+
+adminRouter.post("/customers/:id/points", async function (req, res) {
+    const change = validate(pointsChangeSchema, req.body);
+
+    res.json({ balance: await changeCustomerPoints(req.user.id, req.params.id, change) });
 });
 
 

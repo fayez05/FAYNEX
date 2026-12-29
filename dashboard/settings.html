@@ -204,6 +204,53 @@
 
     </section>
 
+    <!-- ================= Points ================= -->
+
+    <section class="settings-card">
+
+        <h2 data-i18n="adminPoints.title"></h2>
+
+        <form class="settings-form" id="points-form" novalidate>
+
+            <label class="points-switch">
+
+                <input id="points-active" name="isActive" type="checkbox">
+
+                <span data-i18n="adminPoints.isActive"></span>
+
+            </label>
+
+            <div class="input-group">
+
+                <label for="points-per-dinar" data-i18n="adminPoints.perDinar"></label>
+
+                <input id="points-per-dinar" name="pointsPerDinar" type="number" min="1" max="100" step="1" required>
+
+            </div>
+
+            <div class="input-group">
+
+                <label for="points-for-dinar" data-i18n="adminPoints.forDinar"></label>
+
+                <input id="points-for-dinar" name="pointsForDinar" type="number" min="10" max="10000" step="1" required>
+
+            </div>
+
+            <!-- Filled by admin-settings.js -->
+            <p class="points-hint" id="points-hint"></p>
+
+            <button type="submit" class="save-btn">
+
+                <i class="fa-solid fa-floppy-disk"></i>
+
+                <span data-i18n="common.saveChanges"></span>
+
+            </button>
+
+        </form>
+
+    </section>
+
 
 </main>
 
@@ -213,6 +260,7 @@
 <script src="../js/main.js"></script>
 <script src="../js/default-products.js"></script>
 <script src="../js/products.js"></script>
+<script src="../js/points.js"></script>
 <script src="../js/admin.js"></script>
 <script src="../js/admin-settings.js"></script>
 

@@ -19,6 +19,12 @@ const logoutLink = document.getElementById("logout-link");
 
 const recentOrdersBody = document.getElementById("recent-orders-body");
 
+// The admin can turn the points off (points.js)
+if (!getPointsSettings().isActive) {
+    document.getElementById("tab-points").remove();
+    document.getElementById("panel-points").remove();
+}
+
 const profileTabs = document.querySelectorAll(".profile-tab");
 const profilePanels = document.querySelectorAll("[data-tab-panel]");
 
@@ -230,6 +236,70 @@ wishlistContainer.addEventListener("click", function (event) {
 
 
 /* ==============================
+   POINTS TAB (points.js)
+============================== */
+
+function createPointsRow({ amount, type, orderNumber, reason, date }) {
+
+    const row = document.createElement("li");
+    const info = document.createElement("div");
+    const title = document.createElement("strong");
+    const details = document.createElement("span");
+    const value = document.createElement("bdi");
+
+    title.textContent = t(`pointsChange.${type}`);
+
+    // What the admin wrote, or the order
+    details.textContent = [
+        orderNumber ? t("orders.orderNumber", { number: orderNumber }) : reason,
+        formatProfileDate(date)
+    ].join(" · ");
+
+    value.dir = "ltr";
+    value.className = amount > 0 ? "points-added" : "points-removed";
+    value.textContent = amount > 0 ? `+${amount}` : amount;
+
+    info.append(title, details);
+    row.append(info, value);
+
+    return row;
+}
+
+function renderPoints() {
+
+    const history = document.getElementById("points-history");
+
+    // Turned off
+    if (!history) {
+        return;
+    }
+
+    const { balance, changes } = getMyPoints();
+    const { pointsPerDinar, pointsForDinar } = getPointsSettings();
+
+    document.getElementById("my-points-balance").textContent = t("points.count", { count: balance });
+
+    document.getElementById("my-points-value").textContent = balance < 0
+        ? t("points.belowZero")
+        : t("points.worth", { value: formatProfilePrice(getPointsValue(balance)) });
+
+    document.getElementById("points-rules").textContent =
+        t("points.rules", { perDinar: pointsPerDinar, forDinar: pointsForDinar });
+
+    if (changes.length === 0) {
+        const emptyRow = document.createElement("li");
+
+        emptyRow.className = "empty-points";
+        emptyRow.textContent = t("points.noHistory");
+        history.replaceChildren(emptyRow);
+        return;
+    }
+
+    history.replaceChildren(...changes.map(createPointsRow));
+}
+
+
+/* ==============================
    8. ACCOUNT SETTINGS (Settings Tab)
    The forms are in account.js
 ============================== */
@@ -358,6 +428,8 @@ window.addEventListener("hashchange", function () {
 // An order was cancelled from the Orders tab (my-orders.js)
 document.addEventListener("faynex:orders-changed", function () {
     renderRecentOrders(getCurrentUser());
+    // The used points came back
+    renderPoints();
 });
 
 
@@ -371,6 +443,7 @@ document.addEventListener("DOMContentLoaded", function () {
     renderProfileStats(profileUser);
     renderRecentOrders(profileUser);
     renderWishlist();
+    renderPoints();
 
     showProfileTab(getTabFromLink());
 

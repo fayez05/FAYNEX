@@ -186,6 +186,7 @@ function getAdminCustomers() {
             phone: user.phone || "-",
             image: user.image,
             joined: user.createdAt,
+            points: user.points,
             type: "Registered",
             orders: getUserOrders(user)
         };

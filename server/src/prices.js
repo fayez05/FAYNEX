@@ -20,7 +20,8 @@ export function addTax(price) {
 /* ==================== Order Total ==================== */
 
 // items: [{ price, quantity }], with prices that include the tax
-export function calculateTotals(items, discountPercent = 0) {
+// pointsDiscount: the value of the points that the customer uses, in JOD
+export function calculateTotals(items, discountPercent = 0, pointsDiscount = 0) {
 
     const subtotal = items.reduce(function (sum, item) {
         return sum + toCents(item.price) * item.quantity;
@@ -28,14 +29,15 @@ export function calculateTotals(items, discountPercent = 0) {
 
     const discount = Math.round(subtotal * discountPercent / 100);
     const shipping = 0;
-    const priceWithoutTax = Math.round((subtotal - discount) * 100 / (100 + TAX_PERCENT));
+    const price = subtotal - discount - toCents(pointsDiscount);
+    const priceWithoutTax = Math.round(price * 100 / (100 + TAX_PERCENT));
 
     return {
         subtotal: fromCents(subtotal),
         discount: fromCents(discount),
         shipping: fromCents(shipping),
         // The part of the total that is tax
-        tax: fromCents(subtotal - discount - priceWithoutTax),
-        total: fromCents(subtotal - discount + shipping)
+        tax: fromCents(price - priceWithoutTax),
+        total: fromCents(price + shipping)
     };
 }

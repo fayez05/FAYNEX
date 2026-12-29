@@ -142,6 +142,7 @@ function openOrderDetails(orderNumber) {
     }
 
     const addressText = getAddressText(order.shippingAddress || {});
+    const pointsLine = getOrderPointsLine(order);
 
     const productsHTML = (order.products || []).map(function (product) {
 
@@ -178,9 +179,11 @@ function openOrderDetails(orderNumber) {
         <ul class="details-list">
             <li><span>${t("common.subtotal")}</span><span>${formatAdminPrice(order.subtotal)}</span></li>
             <li><span>${t("common.discount")}</span><span>${formatAdminPrice(-order.discount)}</span></li>
+            ${order.pointsUsed ? `<li><span>${t("points.used", { points: Number(order.pointsUsed) })}</span><span>${formatAdminPrice(-order.pointsDiscount)}</span></li>` : ""}
             <li><span>${t("common.shipping")}</span><span>${Number(order.shipping) ? formatAdminPrice(order.shipping) : t("common.free")}</span></li>
             <li class="total-line"><span>${t("common.total")}</span><span>${formatAdminPrice(order.total)}</span></li>
             <li><span>${t("orders.includesTax")}</span><span>${formatAdminPrice(order.tax)}</span></li>
+            ${pointsLine ? `<li><span>${pointsLine.name}</span><span>${pointsLine.value}</span></li>` : ""}
         </ul>
     `;
 
@@ -260,6 +263,11 @@ async function saveOrderStatus(orderNumber, newStatus) {
 
     if (oldOrder && oldStatus === "Cancelled" && newStatus !== "Cancelled") {
         changeProductsStock(oldOrder.products, -1);
+    }
+
+    // The points of the order follow its status (points.js)
+    if (oldOrder && !SERVER_DATA) {
+        changeDemoOrderPoints({ ...oldOrder, status: oldStatus }, newStatus);
     }
 
     const orders = getAllOrders().map(function (order) {

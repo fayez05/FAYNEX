@@ -157,3 +157,45 @@
     }
 
 }
+
+/*================ Points ================*/
+
+.points-switch{
+
+    grid-column:1 / -1;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    font-weight:600;
+
+    color:#374151;
+
+    cursor:pointer;
+
+}
+
+.points-switch input{
+
+    width:20px;
+
+    height:20px;
+
+    accent-color:var(--primary);
+
+}
+
+.points-hint{
+
+    grid-column:1 / -1;
+
+    color:#64748B;
+
+    font-size:14px;
+
+    line-height:1.7;
+
+}

@@ -28,6 +28,7 @@ The store works in two ways:
 - Stars and reviews from customers who bought the product
 - Every price includes the 16% tax, and the order shows how much of it is tax
 - Offers with the old price, and coupons
+- Points for every delivered order, to use as a discount on the next ones
 - Cart with quantity limits based on stock
 - Register, login, and a profile page with orders, wishlist, a picture, and settings
 - Changing the email or password, and deleting the account, need the current password
@@ -47,6 +48,7 @@ The store works in two ways:
 - A button that translates the product and category forms with Gemini, to review before saving
 - Offers on chosen products, which end with one click and return the original prices
 - Coupons with a code, a percent, and how many times each customer can use them
+- Points: turn them on or off, set what they are worth, and add or remove points of a customer with a reason
 - Colors with their own pictures, and options such as the memory or the size, with a price, cost, and stock for every combination
 - Specifications that change with the category, such as the processor for laptops and the screen type for TVs
 - Alerts when 3 or fewer pieces of a product or an option are left, and a cost price that customers never see
@@ -168,6 +170,8 @@ These routes are for the admin only:
 | `PUT /api/admin/orders/:number/status` | Changes the order status, and the stock with it |
 | `POST /api/admin/messages/read` | Marks messages as read |
 | `PUT /api/admin/settings` | Changes the store settings |
+| `PUT /api/admin/points-settings` | Changes how customers collect points, and what they are worth |
+| `POST /api/admin/customers/:id/points` | Adds or removes points of a customer |
 | `GET /api/admin/my-address` | The IP address that the server sees, to check `TRUST_PROXY` |
 | `GET /api/admin/audit-log` | Who changed what, and when |
 
@@ -245,7 +249,7 @@ FAYNEX/
 
 ## Next step
 
-- A points system for customers
+- Paying by card, in test mode
 
 ## Author
 

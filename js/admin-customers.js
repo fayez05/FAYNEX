@@ -136,6 +136,9 @@ function openCustomerDetails(email) {
         return;
     }
 
+    // A guest has no account to keep points in
+    const hasPoints = customer.type === "Registered" && getPointsSettings().isActive;
+
     const orders = customer.orders
         .slice()
         .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
@@ -159,13 +162,73 @@ function openCustomerDetails(email) {
             <div><span>${t("common.phone")}</span><strong><bdi dir="ltr">${escapeAdminHTML(customer.phone)}</bdi></strong></div>
             <div><span>${t("adminCustomers.joined")}</span><strong>${formatAdminDate(customer.joined)}</strong></div>
             <div><span>${t("adminCustomers.totalSpent")}</span><strong>${formatAdminPrice(getOrdersRevenue(orders))}</strong></div>
+            ${hasPoints ? `<div><span>${t("points.points")}</span><strong id="customer-points">${getCustomerPoints(customer)}</strong></div>` : ""}
         </div>
 
         <h3 class="details-title">${t("common.orders")} (${orders.length})</h3>
         <ul class="details-list">${ordersHTML}</ul>
+
+        ${hasPoints ? CHANGE_POINTS_HTML : ""}
     `;
 
     openAdminModal(customer.name, body);
+
+    if (hasPoints) {
+        connectPointsForm(customer);
+    }
+}
+
+
+/* ==============================
+   CHANGE THE POINTS OF A CUSTOMER (points.js)
+============================== */
+
+function getCustomerPoints({ id, points }) {
+    return SERVER_DATA ? points : getPointsBalance(id);
+}
+
+const CHANGE_POINTS_HTML = `
+    <h3 class="details-title">${t("adminPoints.change")}</h3>
+
+    <form class="change-points-form" id="change-points-form">
+        <input type="number" name="amount" step="1" min="-100000" max="100000" required
+            placeholder="${t("adminPoints.amount")}" aria-label="${t("adminPoints.amount")}">
+        <input type="text" name="reason" maxlength="200" required
+            placeholder="${t("adminPoints.reason")}" aria-label="${t("adminPoints.reason")}">
+        <button type="submit">${t("common.saveChanges")}</button>
+        <p>${t("adminPoints.changeHint")}</p>
+    </form>
+`;
+
+function connectPointsForm(customer) {
+
+    const form = document.getElementById("change-points-form");
+
+    form.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        const amount = Number(form.elements.amount.value);
+        const reason = form.elements.reason.value.trim();
+
+        if (amount === 0 || !reason) {
+            showNotification(t("adminPoints.fillBoth"), t("adminPoints.notChanged"), "error");
+            return;
+        }
+
+        runFormTask(form, t("adminPoints.notChanged"), async function () {
+
+            if (SERVER_DATA) {
+                const { balance } = await sendToServer("POST", `admin/customers/${customer.id}/points`, { amount, reason });
+                SERVER_DATA.users.find(user => user.id === customer.id).points = balance;
+            } else {
+                saveDemoPoints({ userId: customer.id, type: "Admin", amount, reason });
+            }
+
+            openCustomerDetails(customer.email);
+            showNotification(t("adminPoints.changed"), t("adminPoints.changedTitle"));
+        });
+    });
 }
 
 

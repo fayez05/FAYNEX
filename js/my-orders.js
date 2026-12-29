@@ -356,6 +356,7 @@ function showOrderDetails(order) {
     const shipping = getOrderPrice(order.shipping);
     const tax = getOrderPrice(order.tax);
     const total = getOrderPrice(order.total);
+    const pointsLine = getOrderPointsLine(order);
 
     modalBody.innerHTML = `
 
@@ -484,6 +485,15 @@ function showOrderDetails(order) {
                 </span>
             </div>
 
+            ${order.pointsUsed ? `
+                <div class="order-price-row">
+                    <span>${t("points.used", { points: Number(order.pointsUsed) })}</span>
+                    <span class="order-discount">
+                        ${escapeOrderHTML(formatOrderPrice(-getOrderPrice(order.pointsDiscount)))}
+                    </span>
+                </div>
+            ` : ""}
+
             <div class="order-price-row">
                 <span>${t("common.shipping")}</span>
                 <span>${shipping === 0 ? t("common.free") : escapeOrderHTML(formatOrderPrice(shipping))}</span>
@@ -498,6 +508,13 @@ function showOrderDetails(order) {
                 <span>${t("orders.includesTax")}</span>
                 <span>${escapeOrderHTML(formatOrderPrice(tax))}</span>
             </div>
+
+            ${pointsLine ? `
+                <div class="order-price-row order-points">
+                    <span>${pointsLine.name}</span>
+                    <span>${pointsLine.value}</span>
+                </div>
+            ` : ""}
 
         </section>
 
@@ -740,7 +757,9 @@ function showOrderCancelled(order) {
 
 async function cancelOrderOnServer(orderNumber) {
     try {
-        const { order } = await sendToServer("POST", `orders/${orderNumber}/cancel`);
+        const { order, points } = await sendToServer("POST", `orders/${orderNumber}/cancel`);
+
+        SERVER_DATA.points = points;
 
         SERVER_DATA.orders = SERVER_DATA.orders.map(function (item) {
             return item.orderNumber === orderNumber ? order : item;
@@ -772,6 +791,9 @@ function applyOrderCancel(orderNumber) {
         renderMyOrders();
         return;
     }
+
+    // The used points come back (points.js)
+    changeDemoOrderPoints(order, "Cancelled");
 
     order.status = "Cancelled";
     order.cancelledAt = new Date().toISOString();

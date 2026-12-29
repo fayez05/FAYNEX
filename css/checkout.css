@@ -465,3 +465,126 @@ a.step:hover i{
     font-size: 13px;
     margin: -10px 0 18px;
 }
+
+/* ---------- Points ---------- */
+
+.coming-points{
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-top: 15px;
+
+    padding: 12px;
+
+    border-radius: 10px;
+
+    background: var(--primary-light);
+
+    color: var(--primary);
+
+    font-size: 14px;
+
+}
+
+
+.coming-points[hidden]{
+
+    display: none;
+
+}
+
+
+.points-box{
+
+    margin: 20px 0 25px;
+
+}
+
+
+.points-box label{
+
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-weight: 600;
+
+    color: #111827;
+
+}
+
+
+.points-box p{
+
+    margin-bottom: 12px;
+
+    color: #64748B;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+}
+
+
+.points-choice{
+
+    display: flex;
+
+    gap: 10px;
+
+}
+
+
+.points-choice[hidden]{
+
+    display: none;
+
+}
+
+
+.points-choice input{
+
+    flex: 1;
+
+    min-width: 0;
+
+    padding: 12px;
+
+    border: 1px solid #CBD5E1;
+
+    border-radius: 8px;
+
+    font-size: 15px;
+
+}
+
+
+.points-choice button{
+
+    padding: 12px 16px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #111827;
+
+    color: white;
+
+    cursor: pointer;
+
+    transition: .3s;
+
+}
+
+
+.points-choice button:hover{
+
+    background: #374151;
+
+}

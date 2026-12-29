@@ -1220,21 +1220,22 @@ function addTax(price) {
 
 // subtotal: the sum of the prices with tax
 // discountPercent: the percent of the coupon, or 0
-function getOrderTotals(subtotal, discountPercent) {
+// pointsDiscount: the value of the points that the customer uses, in JOD
+function getOrderTotals(subtotal, discountPercent, pointsDiscount = 0) {
 
     const subtotalCents = Math.round(subtotal * 100);
     const discountCents = Math.round(subtotalCents * discountPercent / 100);
     const shippingCents = 0;
-    const withoutTaxCents =
-        Math.round((subtotalCents - discountCents) * 100 / (100 + STORE_TAX_PERCENT));
+    const priceCents = subtotalCents - discountCents - Math.round(pointsDiscount * 100);
+    const withoutTaxCents = Math.round(priceCents * 100 / (100 + STORE_TAX_PERCENT));
 
     return {
         subtotal: subtotalCents / 100,
         discount: discountCents / 100,
         shipping: shippingCents / 100,
         // The part of the total that is tax
-        tax: (subtotalCents - discountCents - withoutTaxCents) / 100,
-        total: (subtotalCents - discountCents + shippingCents) / 100
+        tax: (priceCents - withoutTaxCents) / 100,
+        total: (priceCents + shippingCents) / 100
     };
 }
 
