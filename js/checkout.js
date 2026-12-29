@@ -859,6 +859,22 @@ function fillCheckoutUserData() {
    9. INITIALIZE CHECKOUT
 ============================== */
 
+// Nothing to pay for, for example with the Back button after an order
+function leaveEmptyCheckout() {
+    if (getCurrentUser() && getCart().length === 0) {
+        window.location.replace("cart.html");
+    }
+}
+
+leaveEmptyCheckout();
+
+// The browser can keep the whole page, and then the scripts do not run again
+window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+        leaveEmptyCheckout();
+    }
+});
+
 renderCheckout();
 
 // The admin may have stopped the coupon

@@ -9,7 +9,7 @@ import { config } from "./config.js";
 import { getCategories } from "./categories.js";
 import { getPointsSettings } from "./points.js";
 import { getProducts } from "./products.js";
-import { getReviews } from "./reviews.js";
+import { getRatings } from "./reviews.js";
 import { getSettings } from "./settings.js";
 
 // Only for a change that did not come through the API,
@@ -21,11 +21,11 @@ let saved = null;
 
 async function loadPublicData() {
 
-    const [settings, pointsSettings, products, categories, reviews] = await Promise.all([
-        getSettings(), getPointsSettings(), getProducts(), getCategories(), getReviews()
+    const [settings, pointsSettings, products, categories, ratings] = await Promise.all([
+        getSettings(), getPointsSettings(), getProducts(), getCategories(), getRatings()
     ]);
 
-    return toScriptJson({ settings, pointsSettings, products, categories, reviews });
+    return toScriptJson({ settings, pointsSettings, products, categories, ratings });
 }
 
 // "<" is escaped, so the data can never close a <script> tag

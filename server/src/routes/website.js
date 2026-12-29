@@ -14,6 +14,7 @@ import { getDashboardData } from "../dashboard.js";
 import { getImage } from "../images.js";
 import { getUserOrders, hasCardPayments } from "../orders.js";
 import { getUserPoints } from "../points.js";
+import { countUserReviews } from "../reviews.js";
 import { getPublicJson, toScriptJson } from "../public-data.js";
 import { loadUser } from "../sessions.js";
 import { formatUser } from "../users.js";
@@ -34,15 +35,16 @@ async function getVisitorData(req) {
 
     const { user, query } = req;
 
-    const [cart, wishlist, orders, points] = await Promise.all([
+    const [cart, wishlist, orders, points, reviewsCount] = await Promise.all([
         user ? getCart(user.id) : [],
         user ? getWishlist(user.id) : [],
         user ? getUserOrders(user.id) : [],
-        user ? getUserPoints(user.id) : null
+        user ? getUserPoints(user.id) : null,
+        user ? countUserReviews(user.id) : 0
     ]);
 
     const data = {
-        user: user && formatUser(user), cart, wishlist, orders, points, hasCardPayments,
+        user: user && formatUser(user), cart, wishlist, orders, points, reviewsCount, hasCardPayments,
         assistant: getAssistantState(req)
     };
 
@@ -64,8 +66,8 @@ websiteRouter.get("/js/server-data.js", async function (req, res) {
         [publicJson, visitorData] = await Promise.all([getPublicJson(), getVisitorData(req)]);
     } catch (error) {
         console.error(error);
-        publicJson = toScriptJson({ settings: {}, products: [], categories: [], reviews: [] });
-        visitorData = { user: null, cart: [], wishlist: [], orders: [], points: null, assistant: null, isUnavailable: true };
+        publicJson = toScriptJson({ settings: {}, products: [], categories: [], ratings: {} });
+        visitorData = { user: null, cart: [], wishlist: [], orders: [], points: null, reviewsCount: 0, assistant: null, isUnavailable: true };
     }
 
     res.set("Cache-Control", "no-store")
@@ -76,14 +78,26 @@ websiteRouter.get("/js/server-data.js", async function (req, res) {
 
 /* ==================== Files ==================== */
 
+// Without the database, the pages open like for a guest, and say that
+// the store is not available
+async function loadPageUser(req, res, next) {
+
+    try {
+        await loadUser(req);
+    } catch (error) {
+        console.error(error);
+        req.user = null;
+    }
+
+    next();
+}
+
 // The store is for customers. An admin who opens it goes to the dashboard.
 // The product page stays open, because the dashboard links to it,
 // and the admin can also open the link of a new password.
 const PAGES_FOR_EVERYONE = ["product-details.html", "reset-password.html"];
 
-websiteRouter.get(["/", "/index.html", "/pages/:file"], async function (req, res, next) {
-
-    await loadUser(req);
+websiteRouter.get(["/", "/index.html", "/pages/:file"], loadPageUser, function (req, res, next) {
 
     if (req.user?.role === "Admin" && !PAGES_FOR_EVERYONE.includes(req.params.file)) {
         res.redirect("/dashboard/dashboard.html");
@@ -97,6 +111,11 @@ websiteRouter.get(["/", "/index.html"], function (req, res) {
     res.sendFile(path.join(WEBSITE_FOLDER, "index.html"));
 });
 
+// For Google and the other search engines
+websiteRouter.get(["/robots.txt", "/sitemap.xml"], function (req, res) {
+    res.sendFile(path.join(WEBSITE_FOLDER, req.path));
+});
+
 // The Back button must not show a page of a logged out customer
 function doNotKeepPages(res, filePath) {
     if (filePath.endsWith(".html")) {
@@ -105,9 +124,7 @@ function doNotKeepPages(res, filePath) {
 }
 
 // Only the admin can open the dashboard. Its data has its own check.
-websiteRouter.use("/dashboard", async function (req, res, next) {
-
-    await loadUser(req);
+websiteRouter.use("/dashboard", loadPageUser, function (req, res, next) {
 
     if (req.user?.role !== "Admin") {
         res.redirect("/pages/login.html");

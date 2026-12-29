@@ -24,6 +24,12 @@ ul{
     list-style: none;
 }
 
+/* A page that JavaScript fills shows when it is ready (components.js),
+   so nothing moves while the customer reads */
+.is-loading > :not(site-navbar) {
+    visibility: hidden;
+}
+
 
 /* ==================== Shared Components ==================== */
 

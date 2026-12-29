@@ -79,6 +79,23 @@ function showNotification(message, title = t("notice.success"), type = "success"
 }
 
 
+// "٠٧٩ ١٢٣ ٤٥٦٧" and "00962 79-123-4567" too. server/src/users.js has the same rule.
+function cleanPhone(phone) {
+    return phone
+        .replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit))
+        .replace(/[\s()-]/g, "")
+        .replace(/^00962/, "+962")
+        .replace(/^\+9620/, "+962");
+}
+
+// When the customer leaves the field, or presses Enter in it
+document.addEventListener("change", function ({ target }) {
+    if (target.matches('input[type="tel"][pattern]')) {
+        target.value = cleanPhone(target.value);
+    }
+});
+
+
 // Asks before an important step. confirmText: the text of the button that does it.
 // Returns true only if the customer agrees.
 function askToConfirm(title, message, confirmText) {
@@ -193,6 +210,36 @@ function showTooManyPieces(item) {
     );
 }
 
+function showNotEnoughStock(item, stock) {
+    showNotification(
+        stock > 0
+            ? t("cart.onlyAvailable", { stock, name: getItemName(item) })
+            : t("checkout.outOfStock", { name: getItemName(item) }),
+        t("cart.limitedStock"), "error"
+    );
+}
+
+// After addItemToCart(): is the new quantity allowed? If not, it says why.
+function canSaveCart(cart, product, variant) {
+
+    const { quantity } = cart.find(function (item) {
+        return item.name === product.name
+            && (item.color || "") === (variant.color || "") && (item.option || "") === (variant.option || "");
+    });
+
+    if (countPieces(cart, product.name) > MAX_PIECES) {
+        showTooManyPieces(product);
+        return false;
+    }
+
+    if (quantity > Number(variant.stock)) {
+        showNotEnoughStock(product, Number(variant.stock));
+        return false;
+    }
+
+    return true;
+}
+
 // Add a product to the cart, with the chosen variant (products.js)
 function addToCart(product, variant) {
 
@@ -200,8 +247,7 @@ function addToCart(product, variant) {
 
     addItemToCart(cart, product, variant);
 
-    if (countPieces(cart, product.name) > MAX_PIECES) {
-        showTooManyPieces(product);
+    if (!canSaveCart(cart, product, variant)) {
         return;
     }
 

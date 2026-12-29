@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
-import { findVariant, getItemImage, getItemName, MAX_PIECES, withVariants } from "./variants.js";
+import { findVariant, getItemImage, getItemName, getVariantName, MAX_PIECES, withVariants } from "./variants.js";
 
 
 /* ==================== Data Rules ==================== */
@@ -89,11 +89,13 @@ async function getValidItems(transaction, items) {
         include: withVariants
     });
 
-    return items.filter(function (item) {
+    return items.flatMap(function (item) {
         const product = products.find(({ id }) => id === item.id);
 
         // The color and options must be a real variant of the product
-        return product && findVariant(product, item);
+        const variant = product && findVariant(product, item);
+
+        return variant ? [{ ...item, stock: variant.stock }] : [];
     });
 }
 
@@ -135,6 +137,21 @@ export function checkPieces(items) {
     }
 }
 
+const isSameItem = (a, b) => a.productId === b.productId && a.color === b.color && a.option === b.option;
+
+// items: rows of the cart with their product
+function checkStock(items) {
+    for (const { product, color, option, quantity } of items) {
+
+        const { stock } = findVariant(product, { color, option }) ?? { stock: 0 };
+
+        if (quantity > stock) {
+            throw new ApiError(409, "NOT_ENOUGH_STOCK", stock === 0 ? "errors.outOfStock" : "errors.onlyLeft",
+                language => ({ name: getVariantName(product, { color, option }, language), stock }));
+        }
+    }
+}
+
 export async function changeCart(userId, items) {
 
     await changeAccount(userId, async function (transaction) {
@@ -150,17 +167,24 @@ export async function changeCart(userId, items) {
             throw new ApiError(400, "INVALID_CART", "errors.productGone");
         }
 
+        const oldItems = await transaction.cartItem.findMany({ where: { userId } });
         const oldPieces = await countPieces(transaction, userId);
 
         for (const item of newItems) {
             await saveItem(transaction, userId, item);
         }
 
-        const savedItems = await transaction.cartItem.findMany({ where: { userId }, include: { product: true } });
+        const savedItems = await transaction.cartItem.findMany({
+            where: { userId }, include: { product: { include: withVariants } }
+        });
         const pieces = await countPieces(transaction, userId);
 
-        // A cart from before the limit can still get smaller
+        // Only for what grew: a cart from before the limit, or with a product
+        // that was sold after it was added, can still get smaller
         checkPieces(savedItems.filter(({ productId: id }) => pieces.get(id) > (oldPieces.get(id) ?? 0)));
+        checkStock(savedItems.filter(function (item) {
+            return item.quantity > (oldItems.find(oldItem => isSameItem(oldItem, item))?.quantity ?? 0);
+        }));
     });
 
     return getCart(userId);
@@ -172,22 +196,20 @@ export async function mergeCart(userId, guestItems) {
     await changeAccount(userId, async function (transaction) {
 
         // A guest cart can be old: skip the products that were deleted or hidden
-        for (const { id, color, option, quantity } of await getValidItems(transaction, guestItems)) {
+        for (const { id, color, option, quantity, stock } of await getValidItems(transaction, guestItems)) {
 
             const pieces = (await countPieces(transaction, userId)).get(id) ?? 0;
-            const newPieces = Math.min(quantity, MAX_PIECES - pieces);
-
-            if (newPieces <= 0) {
-                continue;
-            }
 
             const savedItem = await transaction.cartItem.findUnique({
                 where: { userId_productId_color_option: { userId, productId: id, color, option } }
             });
 
-            await saveItem(transaction, userId, {
-                id, color, option, quantity: (savedItem?.quantity ?? 0) + newPieces
-            });
+            const savedQuantity = savedItem?.quantity ?? 0;
+            const newPieces = Math.min(quantity, MAX_PIECES - pieces, stock - savedQuantity);
+
+            if (newPieces > 0) {
+                await saveItem(transaction, userId, { id, color, option, quantity: savedQuantity + newPieces });
+            }
         }
     });
 

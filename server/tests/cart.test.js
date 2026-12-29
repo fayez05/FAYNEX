@@ -87,6 +87,26 @@ test("refuses wrong items and keeps the old cart", async function () {
     expect(body.items).toHaveLength(1);
 });
 
+test("the cart never has more than the stock", async function () {
+
+    const browser = await createCustomer();
+    const send = quantity => browser.patch("/api/cart").send({ items: [{ ...watch, quantity }] });
+
+    await db.product.update({ where: { id: watch.id }, data: { stock: 3 } });
+    expect((await send(4).expect(409)).body.error).toMatchObject({
+        code: "NOT_ENOUGH_STOCK", message: "Only 3 of Apple Watch Ultra left in stock."
+    });
+    await send(2).expect(200);
+
+    // The guest cart adds only what is left
+    const { body } = await browser.post("/api/cart/merge").send({ items: [{ ...watch, quantity: 2 }] }).expect(200);
+    expect(body.items[0].quantity).toBe(3);
+
+    // Somebody bought them: the cart can still get smaller
+    await db.product.update({ where: { id: watch.id }, data: { stock: 1 } });
+    await send(2).expect(200);
+});
+
 test("two open pages do not delete the products of each other", async function () {
 
     const browser = await createCustomer();

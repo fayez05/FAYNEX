@@ -537,12 +537,35 @@ function getOptionLines(item) {
    Saved in the database, or in localStorage
    ("faynexReviews") in the demo.
    Ratings are calculated from real reviews only.
+   With the server, a page has only the ratings, and
+   the product page asks for its own reviews.
 ============================== */
+
+function setServerReviews(productId, reviews) {
+
+    const { user, ratings } = SERVER_DATA;
+
+    SERVER_DATA.reviews = reviews.map(function ({ isMine, ...review }) {
+        return { ...review, productId, userId: isMine ? user.id : null };
+    });
+
+    const total = reviews.reduce((sum, review) => sum + review.rating, 0);
+
+    ratings[productId] = reviews.length > 0
+        ? { average: Math.round(total / reviews.length * 10) / 10, count: reviews.length }
+        : undefined;
+}
+
+async function loadServerReviews(productId) {
+    const { reviews } = await sendToServer("GET", `products/${encodeURIComponent(productId)}/reviews`);
+
+    setServerReviews(productId, reviews);
+}
 
 function getAllReviews() {
 
     if (SERVER_DATA) {
-        return SERVER_DATA.reviews;
+        return SERVER_DATA.reviews ?? [];
     }
     try {
         const reviews = JSON.parse(localStorage.getItem("faynexReviews") || "[]");
@@ -553,11 +576,6 @@ function getAllReviews() {
 }
 
 function saveAllReviews(reviews) {
-
-    if (SERVER_DATA) {
-        SERVER_DATA.reviews = reviews;
-        return;
-    }
     localStorage.setItem("faynexReviews", JSON.stringify(reviews));
 }
 
@@ -570,6 +588,10 @@ function getProductReviews(productId) {
 
 // { average: 4.5, count: 2 }
 function getProductRatingSummary(productId) {
+
+    if (SERVER_DATA) {
+        return SERVER_DATA.ratings[productId] ?? { average: 0, count: 0 };
+    }
 
     const reviews = getProductReviews(productId);
 
@@ -741,6 +763,8 @@ function createProductCard(product, detailsPath, imagesPath) {
     imageLink.href = link;
 
     const image = document.createElement("img");
+    // Before src: the browser loads it when the customer is near it
+    image.loading = "lazy";
     image.src = getProductImageSrc(product, imagesPath);
     image.alt = getItemName(product);
 

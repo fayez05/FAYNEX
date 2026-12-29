@@ -14,17 +14,28 @@ export const reviewSchema = z.object({
     comment: z.string().trim().max(1000, "errors.commentTooLong").default("")
 });
 
-export async function getReviews() {
+// For the stars of every product: { "iphone-17": { average: 4.5, count: 2 } }
+export async function getRatings() {
+
+    const ratings = await db.review.groupBy({ by: "productId", _avg: { rating: true }, _count: true });
+
+    return Object.fromEntries(ratings.map(function ({ productId, _avg, _count }) {
+        return [productId, { average: Math.round(_avg.rating * 10) / 10, count: _count }];
+    }));
+}
+
+// Newest first. The id of a customer is never sent, only if the review is theirs.
+export async function getProductReviews(productId, userId) {
 
     const reviews = await db.review.findMany({
+        where: { productId },
         include: { user: { select: { firstName: true, lastName: true } } },
         orderBy: { updatedAt: "desc" }
     });
 
     return reviews.map(function (review) {
         return {
-            productId: review.productId,
-            userId: review.userId,
+            isMine: review.userId === userId,
             userName: `${review.user.firstName} ${review.user.lastName}`,
             rating: review.rating,
             comment: review.comment,
@@ -32,6 +43,10 @@ export async function getReviews() {
             date: review.updatedAt
         };
     });
+}
+
+export function countUserReviews(userId) {
+    return db.review.count({ where: { userId } });
 }
 
 export async function saveReview(userId, productId, { rating, comment }) {

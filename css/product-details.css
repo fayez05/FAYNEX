@@ -43,6 +43,9 @@
 
     width: 100%;
 
+    /* Keeps the place of the image until it arrives */
+    aspect-ratio: auto 1 / 1;
+
     display: block;
 
 }
