@@ -142,7 +142,7 @@
 
 .assistant-products small {
     grid-column: 2 / 4;
-    color: #64748B;
+    color: #56657A;
 }
 
 
@@ -218,7 +218,7 @@
 
 .assistant-chat small {
     grid-column: 1 / -1;
-    color: #64748B;
+    color: #56657A;
     line-height: 1.5;
 }
 
@@ -284,6 +284,30 @@
         width: auto;
         max-width: none;
         height: min(600px, calc(100dvh - 110px));
+    }
+}
+
+/* A phone that is turned to the side: the messages get all the height */
+@media (max-height: 500px) {
+
+    .assistant-button[aria-expanded="true"] {
+        visibility: hidden;
+    }
+
+    .assistant-window {
+        inset-block-end: 8px;
+        z-index: 1100;
+        width: min(640px, calc(100vw - 40px));
+        height: calc(100dvh - 16px);
+    }
+
+    .assistant-header {
+        padding: 6px 20px;
+    }
+
+    .assistant-bottom {
+        gap: 6px;
+        padding: 8px 16px;
     }
 }
 

@@ -129,7 +129,7 @@
 
 .product-right .description{
 
-    color: #64748B;
+    color: #56657A;
 
     line-height: 1.8;
 
@@ -594,7 +594,7 @@
 }
 
 .product-not-found p {
-    color: #6B7280;
+    color: #4B5563;
     margin-bottom: 25px;
 }
 
@@ -644,7 +644,7 @@
 }
 
 .product-specifications td {
-    color: #64748B;
+    color: #56657A;
 }
 
 .product-specifications tr:not(:last-child) > * {
@@ -841,7 +841,7 @@
 
 .review-item small {
     display: block;
-    color: #9CA3AF;
+    color: #56657A;
     margin: 6px 0 10px;
 }
 
@@ -853,7 +853,7 @@
 
 .verified-badge {
     background-color: #DCFCE7;
-    color: #16A34A;
+    color: #166534;
     font-size: 12px;
     font-weight: bold;
     padding: 4px 10px;

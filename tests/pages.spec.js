@@ -22,6 +22,24 @@ for (const pagePath of pages) {
         });
 
         expect(extraWidth, "the page is wider than the screen").toBeLessThanOrEqual(0);
+
+        // For screen readers: one title, one main part, and a name for everything
+        await expect(page.locator("h1")).toHaveCount(1);
+        await expect(page.locator("main")).toHaveCount(1);
+
+        const withoutName = await page.evaluate(function () {
+            return [...document.querySelectorAll("button, a[href], input, select, textarea")]
+                .filter(element => element.checkVisibility())
+                .filter(function (element) {
+                    const isField = element.matches("input, select, textarea");
+
+                    return !element.ariaLabel && !element.labels?.length && !element.querySelector("img[alt]")
+                        && (isField || !element.textContent.trim());
+                })
+                .map(element => element.outerHTML);
+        });
+
+        expect(withoutName).toEqual([]);
     });
 }
 

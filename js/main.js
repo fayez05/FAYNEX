@@ -8,6 +8,14 @@
    1. NOTIFICATIONS
 ================================================== */
 
+// It is on the page before the first message, because screen readers
+// read only what changes inside it
+const notificationArea = document.createElement("div");
+
+notificationArea.className = "notification-area";
+notificationArea.setAttribute("aria-live", "polite");
+document.body.appendChild(notificationArea);
+
 // link (optional): { text: "Login", href: "..." }
 function showNotification(message, title = t("notice.success"), type = "success", link = null) {
 
@@ -65,7 +73,10 @@ function showNotification(message, title = t("notice.success"), type = "success"
     closeButton.innerHTML = '<i class="fa-solid fa-xmark"></i>';
 
     notification.append(icon, content, closeButton);
-    document.body.appendChild(notification);
+
+    // An error is read at once, everything else after the current sentence
+    notificationArea.setAttribute("aria-live", isError ? "assertive" : "polite");
+    notificationArea.appendChild(notification);
 
     // Close notification manually
     closeButton.addEventListener("click", function () {
@@ -76,6 +87,47 @@ function showNotification(message, title = t("notice.success"), type = "success"
     setTimeout(function () {
         notification.remove();
     }, link ? 6000 : 3000);
+}
+
+
+// The keyboard skips the menu. The address stays the same, because some
+// pages keep something after its "#".
+const mainContent = document.getElementById("main-content");
+
+if (mainContent) {
+
+    const skipLink = document.createElement("a");
+
+    skipLink.className = "skip-link";
+    skipLink.href = "#main-content";
+    skipLink.textContent = t("nav.skipToContent");
+
+    skipLink.addEventListener("click", function (event) {
+        event.preventDefault();
+        mainContent.focus();
+        mainContent.scrollIntoView();
+    });
+
+    document.body.prepend(skipLink);
+}
+
+
+// While a window is open, the keyboard and screen readers stay inside it.
+// The answer is a function that ends this, and goes back to the button
+// that opened the window.
+function keepFocusInside(windowElement) {
+
+    const openedBy = document.activeElement;
+    const others = [...document.body.children].filter(function (element) {
+        return element !== windowElement && element !== notificationArea && !element.inert;
+    });
+
+    others.forEach(element => element.inert = true);
+
+    return function () {
+        others.forEach(element => element.inert = false);
+        (openedBy.isConnected ? openedBy : mainContent)?.focus({ preventScroll: true });
+    };
 }
 
 

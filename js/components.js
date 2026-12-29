@@ -219,6 +219,39 @@ customElements.define("site-footer", SiteFooter);
 
 
 /* ==============================
+   FORMS THAT ARE SENT TOO EARLY
+   On a slow connection the customer can press the button
+   before the scripts are ready. The browser would then send
+   the form alone, with the password in the address.
+============================== */
+
+let isEarlyFormWaiting = false;
+
+document.addEventListener("submit", function (event) {
+
+    if (document.readyState !== "loading") {
+        return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    // Another click does not send it twice
+    if (isEarlyFormWaiting) {
+        return;
+    }
+
+    isEarlyFormWaiting = true;
+
+    const { target: form, submitter } = event;
+
+    document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(() => form.requestSubmit(submitter));
+    }, { once: true });
+}, true);
+
+
+/* ==============================
    PAGES THAT JAVASCRIPT FILLS
 ============================== */
 

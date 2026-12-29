@@ -127,6 +127,7 @@ site-footer {
 .nav-icons{
 
     display: flex;
+    align-items: center;
     gap: 20px;
 
 }
@@ -156,6 +157,12 @@ site-footer {
 
     display: flex;
     align-items: center;
+    justify-content: center;
+
+    /* Easy to press on a phone */
+    min-width: 40px;
+    min-height: 40px;
+
     gap: 6px;
 
     color: #111827;
@@ -224,6 +231,23 @@ site-footer {
 }
 
 /* ---------- Navbar Responsive ---------- */
+
+/* A tablet, or a phone on its side: the links do not touch the logo */
+@media (min-width:769px) and (max-width:991px){
+
+    .navbar{
+
+        padding: 0 3%;
+
+    }
+
+    .nav-links{
+
+        gap: 16px;
+
+    }
+
+}
 
 @media (max-width:768px){
 
@@ -356,7 +380,7 @@ site-footer {
 
 .breadcrumb span{
 
-    color: #64748B;
+    color: #56657A;
 
 }
 
@@ -742,6 +766,11 @@ site-footer {
     background: transparent;
 }
 
+.search-form input:focus-visible {
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px var(--primary);
+}
+
 .search-form button {
     display: flex;
     align-items: center;
@@ -899,7 +928,7 @@ body:has(.options-window[open]) {
 }
 
 .options-group h3 span {
-    color: #64748B;
+    color: #56657A;
     font-weight: normal;
 }
 
@@ -1014,7 +1043,7 @@ body:has(.options-window[open]) {
     padding: 0;
     border: none;
     background: none;
-    color: #64748B;
+    color: #56657A;
     font-size: 16px;
     cursor: pointer;
 }
@@ -1089,7 +1118,7 @@ body:has(.options-window[open]) {
 .old-price {
     display: block;
     margin-bottom: 15px;
-    color: #64748B;
+    color: #56657A;
     font-size: 15px;
 }
 

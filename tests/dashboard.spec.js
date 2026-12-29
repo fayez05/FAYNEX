@@ -838,3 +838,25 @@ test("a new order shows its profit after the admin enters the cost", async funct
         await expect(page.locator("#sales-chart .bar")).toHaveCount(bars);
     }
 });
+
+
+/* ==================== Keyboard ==================== */
+
+test("the keyboard stays inside an open window", async function ({ page }) {
+
+    await openDashboard(page, "categories.html");
+
+    const addButton = page.locator("#add-category-btn");
+
+    await addButton.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#category-name-en")).toBeFocused();
+
+    for (let i = 0; i < 10; i++) {
+        await page.keyboard.press("Tab");
+        expect(await page.evaluate(() => Boolean(document.activeElement.closest("main, .sidebar")))).toBe(false);
+    }
+
+    await page.keyboard.press("Escape");
+    await expect(addButton).toBeFocused();
+});

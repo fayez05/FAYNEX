@@ -104,6 +104,7 @@ const TEXTS_EN = {
     "nav.cart": "Shopping Cart",
     "nav.account": "My Account",
     "nav.toggleMenu": "Toggle navigation",
+    "nav.skipToContent": "Skip to the content",
 
     "footer.about": "Your trusted store for the latest electronics and smart devices.",
     "footer.quickLinks": "Quick Links",
@@ -509,7 +510,7 @@ const TEXTS_EN = {
 
     "checkout.pageTitle": "FAYNEX | Checkout",
     "checkout.billingInformation": "Billing Information",
-    "checkout.phoneNumberEG0791234567": "Phone Number (e.g. 0791234567)",
+    "checkout.phoneExample": "e.g. 0791234567",
     "checkout.shippingAddress": "Shipping Address",
     "checkout.selectGovernorate": "Select Governorate",
     "checkout.governorate": "Governorate",

@@ -41,7 +41,7 @@
 
 .account-note,
 .demo-note{
-    color:#64748B;
+    color:#56657A;
     line-height:1.6;
 }
 
@@ -89,7 +89,7 @@
     height:100%;
     border:none;
     background:none;
-    color:#64748B;
+    color:#56657A;
     font-size:16px;
     cursor:pointer;
 }
