@@ -105,6 +105,7 @@ const TEXTS_AR = {
     "nav.cart": "سلة التسوق",
     "nav.account": "حسابي",
     "nav.toggleMenu": "فتح القائمة أو إغلاقها",
+    "nav.skipToContent": "انتقل إلى المحتوى",
 
     "footer.about": "متجرك الموثوق لأحدث الإلكترونيات والأجهزة الذكية.",
     "footer.quickLinks": "روابط سريعة",
@@ -521,7 +522,7 @@ const TEXTS_AR = {
 
     "checkout.pageTitle": "فاينكس | الدفع",
     "checkout.billingInformation": "معلومات الفاتورة",
-    "checkout.phoneNumberEG0791234567": "رقم الهاتف (مثل 0791234567)",
+    "checkout.phoneExample": "مثال: 0791234567",
     "checkout.shippingAddress": "عنوان التوصيل",
     "checkout.selectGovernorate": "اختر المحافظة",
     "checkout.governorate": "المحافظة",

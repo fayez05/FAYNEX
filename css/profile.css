@@ -106,7 +106,7 @@
 
 .profile-card p{
 
-    color: #64748B;
+    color: #56657A;
 
     margin-bottom: 25px;
 
@@ -212,7 +212,7 @@
 
     font-size: 16px;
 
-    color: #64748B;
+    color: #56657A;
 
     background: none;
 
@@ -287,7 +287,9 @@
 }
 
 
-.profile-info h1{
+.profile-info > h2{
+
+    font-size: 32px;
 
     margin-bottom: 20px;
 
@@ -331,7 +333,7 @@
 
 .info-item span{
 
-    color: #64748B;
+    color: #56657A;
     min-width: 0;
     overflow-wrap: anywhere;
 
@@ -432,7 +434,7 @@
 
 .stat-box p{
 
-    color: #64748B;
+    color: #56657A;
 
 }
 
@@ -551,7 +553,7 @@
 
 .delivered{
 
-    color: #16A34A;
+    color: #15803D;
 
     font-weight: bold;
 
@@ -560,7 +562,7 @@
 
 .processing{
 
-    color: #EA580C;
+    color: #C2410C;
 
     font-weight: bold;
 
@@ -578,7 +580,7 @@
 
 .pending{
 
-    color: #CA8A04;
+    color: #92400E;
 
     font-weight: bold;
 
@@ -587,7 +589,7 @@
 
 .cancelled{
 
-    color: #DC2626;
+    color: #B91C1C;
 
     font-weight: bold;
 
@@ -770,7 +772,7 @@
 
 .profile-form-note{
     margin-top: 10px;
-    color: #64748B;
+    color: #56657A;
     line-height: 1.6;
 }
 
@@ -828,7 +830,7 @@
 .points-balance span,
 .points-rules{
 
-    color: #64748B;
+    color: #56657A;
 
     line-height: 1.7;
 
@@ -886,7 +888,7 @@
 .points-history span,
 .points-history .empty-points{
 
-    color: #64748B;
+    color: #56657A;
 
     font-size: 14px;
 

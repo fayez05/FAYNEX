@@ -80,7 +80,7 @@
 }
 
 .contact-description {
-    color: #64748B;
+    color: #56657A;
     font-size: 15px;
     line-height: 1.8;
     margin-bottom: 35px;
@@ -113,7 +113,7 @@
 }
 
 .contact-info-item p {
-    color: #64748B;
+    color: #56657A;
     font-size: 14px;
     line-height: 1.6;
 }
@@ -135,7 +135,7 @@
 }
 
 .form-description {
-    color: #64748B;
+    color: #56657A;
     font-size: 14px;
     line-height: 1.7;
     margin-bottom: 28px;
@@ -191,7 +191,7 @@
 
 .form-group input::placeholder,
 .form-group textarea::placeholder {
-    color: #9CA3AF;
+    color: #6B7280;
 }
 
 .form-group input:focus,

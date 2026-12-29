@@ -43,6 +43,8 @@
 
 <site-navbar></site-navbar>
 
+<main id="main-content" tabindex="-1">
+
 
 
 
@@ -50,6 +52,9 @@
 <!-- ==================== Profile Section ==================== -->
 
 <section class="profile-section">
+
+    <!-- Every tab has its own title, so screen readers get one for the page -->
+    <h1 class="visually-hidden" data-i18n="profile.myAccount"></h1>
 
     <div class="profile-container">
 
@@ -157,7 +162,7 @@
             <div class="profile-info" id="panel-profile" data-tab-panel="profile"
                 role="tabpanel" aria-labelledby="tab-profile">
 
-                <h1 data-i18n="common.myProfile"></h1>
+                <h2 data-i18n="common.myProfile"></h2>
 
                 <!-- ==================== Profile Statistics ==================== -->
 
@@ -267,7 +272,7 @@
             <div class="profile-info" id="panel-orders" data-tab-panel="orders"
                 role="tabpanel" aria-labelledby="tab-orders" hidden>
 
-                <h1 data-i18n="profile.myOrders"></h1>
+                <h2 data-i18n="profile.myOrders"></h2>
 
                 <!-- Filled by my-orders.js -->
                 <div class="orders-container" id="orders-container"></div>
@@ -280,7 +285,7 @@
             <div class="profile-info" id="panel-points" data-tab-panel="points"
                 role="tabpanel" aria-labelledby="tab-points" hidden>
 
-                <h1 data-i18n="points.myPoints"></h1>
+                <h2 data-i18n="points.myPoints"></h2>
 
                 <!-- Filled by profile.js -->
                 <div class="points-balance">
@@ -305,7 +310,7 @@
             <div class="profile-info" id="panel-wishlist" data-tab-panel="wishlist"
                 role="tabpanel" aria-labelledby="tab-wishlist" hidden>
 
-                <h1 data-i18n="profile.myWishlist"></h1>
+                <h2 data-i18n="profile.myWishlist"></h2>
 
                 <!-- Filled by profile.js -->
                 <div class="products-container" id="wishlist-container"></div>
@@ -323,7 +328,7 @@
             <div class="profile-info" id="panel-settings" data-tab-panel="settings"
                 role="tabpanel" aria-labelledby="tab-settings" hidden>
 
-                <h1 data-i18n="profile.accountSettings"></h1>
+                <h2 data-i18n="profile.accountSettings"></h2>
 
                 <!-- ==================== Edit Profile Form ==================== -->
 
@@ -565,6 +570,8 @@
     </div>
 
 </section>
+
+</main>
 
 
 <!-- ==================== Footer Section ==================== -->

@@ -230,6 +230,10 @@ function createOrderCard(order) {
 }
 
 
+// Ends keepFocusInside() of the open window. Only one is open at a time.
+let leaveOrderModal = null;
+
+
 // ==================== Create Details Modal ====================
 
 function createOrderModal() {
@@ -562,6 +566,7 @@ function showOrderDetails(order) {
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("order-modal-open");
 
+    leaveOrderModal = keepFocusInside(modal);
     modal.querySelector(".order-modal-content").focus();
 }
 
@@ -578,6 +583,8 @@ function closeOrderModal() {
     modal.classList.remove("active");
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("order-modal-open");
+    leaveOrderModal?.();
+    leaveOrderModal = null;
 }
 
 
@@ -746,6 +753,7 @@ function showCancelConfirm(order, onConfirm) {
     modal.classList.add("active");
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("order-modal-open");
+    leaveOrderModal = keepFocusInside(modal);
     modal.querySelector(".confirm-keep-btn").focus();
 }
 
@@ -760,6 +768,8 @@ function closeCancelConfirm() {
     modal.classList.remove("active");
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("order-modal-open");
+    leaveOrderModal?.();
+    leaveOrderModal = null;
 }
 
 

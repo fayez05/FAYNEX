@@ -15,7 +15,8 @@ test("a guest creates an account and places an order", async function ({ page })
 
     // Guests must log in first, then they return to the checkout
     await expect(page).toHaveURL(/login\.html\?checkout=true/);
-    await page.getByRole("link", { name: "Register", exact: true }).click();
+    // login.js adds the way back to the link
+    await page.locator('a[href="register.html?checkout=true"]').click();
     await registerAndLogIn(page);
 
     await expect(page).toHaveURL(/checkout\.html/);
@@ -853,4 +854,124 @@ test("the numbers of the profile stay inside their card", async function ({ page
         expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width + 1);
         expect(label).toBe(true);
     }
+});
+
+
+/* ==================== Keyboard Only ==================== */
+
+async function tabTo(page, locator) {
+
+    for (let i = 0; i < 100; i++) {
+
+        if (await locator.evaluate(element => element === document.activeElement)) {
+            return;
+        }
+
+        await page.keyboard.press("Tab");
+    }
+
+    throw new Error("The keyboard does not reach it");
+}
+
+test("a customer orders with the keyboard only", async function ({ page }) {
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+    await page.goto("/pages/product-details.html?id=apple-watch-ultra");
+
+    await expect(page.locator("body")).not.toHaveClass(/is-loading/);
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Skip to the content" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#main-content")).toBeFocused();
+    expect(page.url()).not.toContain("#");
+
+    await tabTo(page, page.locator(".add-cart-btn"));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/cart\.html/);
+    await expect(page.locator("#cart-total")).toHaveText("752.84 JOD");
+
+    await tabTo(page, page.locator("#checkout-btn"));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/checkout\.html/);
+
+    await tabTo(page, page.getByLabel("Governorate"));
+    await page.keyboard.type("Amman");
+    await expect(page.getByLabel("Governorate")).toHaveValue("Amman");
+    await tabTo(page, page.getByLabel("Street Address"));
+    await page.keyboard.type("Street 1");
+    await tabTo(page, page.getByLabel("Credit / Debit Card"));
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByLabel("Cash on Delivery")).toBeChecked();
+    await tabTo(page, page.locator(".place-order"));
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#order-number")).toHaveText(/^#?FYN-1$/);
+
+
+    /* The Window of the Order */
+
+    await page.goto("/pages/profile.html#orders");
+
+    const details = page.getByRole("button", { name: "View Details" });
+
+    await details.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".order-modal-content")).toBeFocused();
+
+    // The page behind it cannot be reached
+    for (let i = 0; i < 6; i++) {
+        await page.keyboard.press("Tab");
+        expect(await page.evaluate(() => Boolean(document.activeElement.closest("main, .navbar, footer")))).toBe(false);
+    }
+
+    await page.keyboard.press("Escape");
+    await expect(details).toBeFocused();
+});
+
+test("screen readers get the messages of the store", async function ({ page }) {
+
+    await page.goto("/index.html");
+
+    const area = page.locator(".notification-area");
+
+    // It is there before the message
+    await expect(area).toHaveAttribute("aria-live", "polite");
+    await page.locator("#newsletter-subscribe").click();
+    await expect(area.locator(".faynex-notification")).toContainText("Please enter your email address.");
+});
+
+
+/* ==================== Slow Connection ==================== */
+
+test("a form that is sent before the scripts are ready still works", async function ({ page }) {
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+    await logOut(page);
+
+    // login.js arrives late
+    let sendScript;
+    const isAsked = new Promise(resolve => {
+        page.route("**/js/login.js", async function (route) {
+            resolve();
+            await new Promise(send => sendScript = send);
+            await route.continue();
+        });
+    });
+
+    await page.goto("/pages/login.html", { waitUntil: "commit" });
+    await isAsked;
+    await page.locator("#login-email").fill(customer.email);
+    await page.locator("#login-password").fill(customer.password);
+
+    const addresses = [];
+    page.on("framenavigated", frame => addresses.push(frame.url()));
+
+    await page.locator("#login-password").press("Enter");
+    await page.waitForTimeout(300);
+    expect(addresses).toEqual([]);
+
+    sendScript();
+    await expect(page).toHaveURL(/index\.html/);
+    expect(addresses.join()).not.toContain("password");
 });

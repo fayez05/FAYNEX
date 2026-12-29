@@ -71,11 +71,11 @@
 }
 
 .category-card span{
-    color:#64748B;
+    color:#56657A;
 }
 
 .category-card.active span{
-    color:#E5E7EB;
+    color:#FFFFFF;
 }
 
 
@@ -119,7 +119,7 @@
 
     font-size:13px;
 
-    color:#64748B;
+    color:#56657A;
 
 }
 
@@ -140,7 +140,7 @@
 
 .products-table th{
     background:#F8FAFC;
-    color:#64748B;
+    color:#56657A;
     padding:18px;
     text-align:start;
     font-size:15px;

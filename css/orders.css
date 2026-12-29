@@ -70,11 +70,11 @@
 }
 
 .category-card span{
-    color:#64748B;
+    color:#56657A;
 }
 
 .category-card.active span{
-    color:#E5E7EB;
+    color:#FFFFFF;
 }
 
 
@@ -94,7 +94,7 @@
 
 .products-table th{
     background:#F8FAFC;
-    color:#64748B;
+    color:#56657A;
     padding:18px;
     text-align:start;
     font-size:15px;
@@ -148,14 +148,14 @@
 
 .out-stock{
     background:#FEE2E2;
-    color:#DC2626;
+    color:#B91C1C;
 }
 
 .pending-status{
 
     background:#FEF3C7;
 
-    color:#D97706;
+    color:#92400E;
 
 }
 
@@ -350,7 +350,7 @@
 
 .status-hint{
     margin-top:12px;
-    color:#64748B;
+    color:#56657A;
     font-size:14px;
     line-height:1.7;
 }

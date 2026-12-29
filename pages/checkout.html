@@ -41,6 +41,8 @@
 
 <site-navbar></site-navbar>
 
+<main id="main-content" tabindex="-1">
+
 
 
 
@@ -93,22 +95,34 @@
 
                     <div class="form-grid">
 
-                        <input maxlength="100" type="text" name="firstName" data-i18n-placeholder="common.firstName" required>
+                        <div class="form-field">
+                            <label for="checkout-first-name" data-i18n="common.firstName"></label>
+                            <input id="checkout-first-name" maxlength="100" type="text" name="firstName" required>
+                        </div>
 
-                        <input maxlength="100" type="text" name="lastName" data-i18n-placeholder="common.lastName" required>
+                        <div class="form-field">
+                            <label for="checkout-last-name" data-i18n="common.lastName"></label>
+                            <input id="checkout-last-name" maxlength="100" type="text" name="lastName" required>
+                        </div>
 
-                        <input type="email" data-i18n-placeholder="common.emailAddress" required>
+                        <div class="form-field">
+                            <label for="checkout-email" data-i18n="common.emailAddress"></label>
+                            <input id="checkout-email" type="email" required>
+                        </div>
 
-                        <input
-                            type="tel"
-                            id="phone"
-                            name="phone"
-                            data-i18n-placeholder="checkout.phoneNumberEG0791234567"
-                            pattern="(07[789])[0-9]{7}|\+9627[789][0-9]{7}"
-                            maxlength="25"
-                            data-i18n-title="common.enterAValidJordanianPhone"
-                            required
-                        >
+                        <div class="form-field">
+                            <label for="phone" data-i18n="common.phoneNumber"></label>
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                data-i18n-placeholder="checkout.phoneExample"
+                                pattern="(07[789])[0-9]{7}|\+9627[789][0-9]{7}"
+                                maxlength="25"
+                                data-i18n-title="common.enterAValidJordanianPhone"
+                                required
+                            >
+                        </div>
 
                     </div>
 
@@ -124,56 +138,71 @@
 
                     <div class="form-grid">
 
-                        <select id="country" name="country" data-i18n-aria-label="checkout.country" required>
-                            <option value="Jordan" selected data-i18n="country.Jordan"></option>
-                        </select>
+                        <div class="form-field">
+                            <label for="country" data-i18n="checkout.country"></label>
+                            <select id="country" name="country" required>
+                                <option value="Jordan" selected data-i18n="country.Jordan"></option>
+                            </select>
+                        </div>
 
 
 
-                        <select name="governorate" data-i18n-aria-label="checkout.governorate" required>
+                        <div class="form-field">
+                            <label for="checkout-governorate" data-i18n="checkout.governorate"></label>
+                            <select id="checkout-governorate" name="governorate" required>
 
-                            <option value="" selected disabled data-i18n="checkout.selectGovernorate"></option>
+                                <option value="" selected disabled data-i18n="checkout.selectGovernorate"></option>
 
-                            <option value="Amman" data-i18n="governorate.Amman"></option>
+                                <option value="Amman" data-i18n="governorate.Amman"></option>
 
-                            <option value="Irbid" data-i18n="governorate.Irbid"></option>
+                                <option value="Irbid" data-i18n="governorate.Irbid"></option>
 
-                            <option value="Zarqa" data-i18n="governorate.Zarqa"></option>
+                                <option value="Zarqa" data-i18n="governorate.Zarqa"></option>
 
-                            <option value="Aqaba" data-i18n="governorate.Aqaba"></option>
+                                <option value="Aqaba" data-i18n="governorate.Aqaba"></option>
 
-                            <option value="Madaba" data-i18n="governorate.Madaba"></option>
+                                <option value="Madaba" data-i18n="governorate.Madaba"></option>
 
-                            <option value="Karak" data-i18n="governorate.Karak"></option>
+                                <option value="Karak" data-i18n="governorate.Karak"></option>
 
-                            <option value="Mafraq" data-i18n="governorate.Mafraq"></option>
+                                <option value="Mafraq" data-i18n="governorate.Mafraq"></option>
 
-                            <option value="Jerash" data-i18n="governorate.Jerash"></option>
+                                <option value="Jerash" data-i18n="governorate.Jerash"></option>
 
-                            <option value="Ajloun" data-i18n="governorate.Ajloun"></option>
+                                <option value="Ajloun" data-i18n="governorate.Ajloun"></option>
 
-                            <option value="Tafilah" data-i18n="governorate.Tafilah"></option>
+                                <option value="Tafilah" data-i18n="governorate.Tafilah"></option>
 
-                            <option value="Ma'an" data-i18n="governorate.Ma'an"></option>
+                                <option value="Ma'an" data-i18n="governorate.Ma'an"></option>
 
-                            <option value="Balqa" data-i18n="governorate.Balqa"></option>
+                                <option value="Balqa" data-i18n="governorate.Balqa"></option>
 
-                        </select>
-
-
-
-                        <input maxlength="100" class="full-width" type="text"
-                            name="streetAddress" data-i18n-placeholder="checkout.streetAddress" required>
+                            </select>
+                        </div>
 
 
 
-                        <input class="full-width" type="text"
-                            name="apartment" data-i18n-placeholder="checkout.apartmentSuiteBuildingOptional">
+                        <div class="form-field full-width">
+                            <label for="checkout-street" data-i18n="checkout.streetAddress"></label>
+                            <input id="checkout-street" maxlength="100" type="text"
+                                name="streetAddress" required>
+                        </div>
 
 
 
-                        <input class="full-width" type="text"
-                            name="zipCode" data-i18n-placeholder="checkout.zipCode">
+                        <div class="form-field full-width">
+                            <label for="checkout-apartment" data-i18n="checkout.apartmentSuiteBuildingOptional"></label>
+                            <input id="checkout-apartment" type="text"
+                                name="apartment">
+                        </div>
+
+
+
+                        <div class="form-field full-width">
+                            <label for="checkout-zip-code" data-i18n="checkout.zipCode"></label>
+                            <input id="checkout-zip-code" type="text"
+                                name="zipCode">
+                        </div>
 
                     </div>
 
@@ -230,43 +259,51 @@
 
                         <div class="form-grid">
 
-                            <input
-                                type="text"
-                                id="cardholder-name"
-                                data-i18n-placeholder="checkout.cardholderName"
-                                autocomplete="cc-name"
-                                required
-                            >
+                            <div class="form-field">
+                                <label for="cardholder-name" data-i18n="checkout.cardholderName"></label>
+                                <input
+                                    type="text"
+                                    id="cardholder-name"
+                                    autocomplete="cc-name"
+                                    required
+                                >
+                            </div>
 
-                            <input
-                                type="text"
-                                id="card-number"
-                                data-i18n-placeholder="checkout.cardNumber"
-                                inputmode="numeric"
-                                autocomplete="cc-number"
-                                maxlength="19"
-                                required
-                            >
+                            <div class="form-field">
+                                <label for="card-number" data-i18n="checkout.cardNumber"></label>
+                                <input
+                                    type="text"
+                                    id="card-number"
+                                    inputmode="numeric"
+                                    autocomplete="cc-number"
+                                    maxlength="19"
+                                    required
+                                >
+                            </div>
 
-                            <input
-                                type="text"
-                                id="card-expiry"
-                                data-i18n-placeholder="checkout.expiryDateMmYy"
-                                inputmode="numeric"
-                                autocomplete="cc-exp"
-                                maxlength="5"
-                                required
-                            >
+                            <div class="form-field">
+                                <label for="card-expiry" data-i18n="checkout.expiryDateMmYy"></label>
+                                <input
+                                    type="text"
+                                    id="card-expiry"
+                                    inputmode="numeric"
+                                    autocomplete="cc-exp"
+                                    maxlength="5"
+                                    required
+                                >
+                            </div>
 
-                            <input
-                                type="password"
-                                id="card-cvv"
-                                data-i18n-placeholder="checkout.cvv"
-                                inputmode="numeric"
-                                autocomplete="cc-csc"
-                                maxlength="4"
-                                required
-                            >
+                            <div class="form-field">
+                                <label for="card-cvv" data-i18n="checkout.cvv"></label>
+                                <input
+                                    type="password"
+                                    id="card-cvv"
+                                    inputmode="numeric"
+                                    autocomplete="cc-csc"
+                                    maxlength="4"
+                                    required
+                                >
+                            </div>
 
                         </div>
 
@@ -366,6 +403,8 @@
     </form>
 
 </section>
+
+</main>
 
 
 <!-- ==================== Footer Section ==================== -->

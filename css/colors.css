@@ -40,6 +40,44 @@
 
 
 /* ==================================================
+   KEYBOARD AND SCREEN READERS
+================================================== */
+
+/* Only screen readers read it */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* The first Tab on a page shows it (main.js) */
+.skip-link {
+    position: fixed;
+    inset-block-start: 10px;
+    inset-inline-start: 10px;
+    z-index: 3000;
+    padding: 12px 20px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+.skip-link:not(:focus) {
+    transform: translateY(-200%);
+}
+
+/* It gets the focus only from the skip link, and the navbar covers the top */
+#main-content {
+    outline: none;
+    scroll-margin-top: 100px;
+}
+
+
+/* ==================================================
    DIRECTION OF THE LANGUAGE
    The styles use start and end instead of left and
    right. These are for what CSS cannot turn alone.

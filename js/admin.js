@@ -424,14 +424,19 @@ function renderAdminPagination(container, totalItems, perPage, currentPage, onPa
     container.innerHTML = "";
     container.hidden = totalPages <= 1;
 
-    function addButton(content, page, isActive, isDisabled) {
+    function addButton(content, page, isActive, isDisabled, name) {
         const button = document.createElement("button");
         button.type = "button";
         button.innerHTML = content;
         button.disabled = isDisabled;
 
+        if (name) {
+            button.setAttribute("aria-label", name);
+        }
+
         if (isActive) {
             button.classList.add("active-page");
+            button.setAttribute("aria-current", "page");
         }
 
         button.addEventListener("click", function () {
@@ -441,7 +446,7 @@ function renderAdminPagination(container, totalItems, perPage, currentPage, onPa
         container.appendChild(button);
     }
 
-    addButton('<i class="fa-solid fa-angle-left"></i>', currentPage - 1, false, currentPage === 1);
+    addButton('<i class="fa-solid fa-angle-left"></i>', currentPage - 1, false, currentPage === 1, t("shop.previous"));
 
     getPageNumbers(currentPage, totalPages).forEach(function (page) {
         if (page === null) {
@@ -452,13 +457,15 @@ function renderAdminPagination(container, totalItems, perPage, currentPage, onPa
         addButton(String(page), page, page === currentPage, false);
     });
 
-    addButton('<i class="fa-solid fa-angle-right"></i>', currentPage + 1, false, currentPage === totalPages);
+    addButton('<i class="fa-solid fa-angle-right"></i>', currentPage + 1, false, currentPage === totalPages, t("shop.next"));
 }
 
 
 /* ==================================================
    6. ADMIN MODAL
 ================================================== */
+
+let leaveAdminModal = null;
 
 function openAdminModal(title, bodyHTML, footerButtons = []) {
 
@@ -512,11 +519,17 @@ function openAdminModal(title, bodyHTML, footerButtons = []) {
 
     document.body.appendChild(modal);
 
+    leaveAdminModal = keepFocusInside(modal);
+    (modal.querySelector(".admin-modal-body :is(input, select, textarea)")
+        ?? modal.querySelector(".admin-modal-close")).focus();
+
     return modal;
 }
 
 function closeAdminModal() {
     document.getElementById("admin-modal")?.remove();
+    leaveAdminModal?.();
+    leaveAdminModal = null;
 }
 
 document.addEventListener("keydown", function (event) {

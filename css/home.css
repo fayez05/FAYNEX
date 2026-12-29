@@ -36,7 +36,7 @@
 
     font-size: 18px;
 
-    color: #64748B;
+    color: #56657A;
 
     margin-bottom: 30px;
 
@@ -378,7 +378,7 @@
 
 .product-rating span{
 
-    color: #64748B;
+    color: #56657A;
 
 }
 
@@ -766,7 +766,7 @@
 
 .feature-card p{
 
-    color:#64748B;
+    color:#56657A;
 
     font-size:16px;
 
@@ -889,6 +889,14 @@
     font-size:16px;
 
     outline:none;
+
+}
+
+
+
+.newsletter-form input:focus{
+
+    box-shadow:0 0 0 3px var(--accent);
 
 }
 
