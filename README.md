@@ -211,7 +211,7 @@ GitHub Pages can only host the demo. The store with the server is ready for [Ren
 
 The assistant uses the free plan of Gemini. Its terms ask for users who are 18 or older, and do not allow it for visitors from the European Economic Area, the United Kingdom, or Switzerland, so the store hides the chat for them. Google may read the messages, so the name, email, and orders of the customer are never sent. Without the key, the store works with the ready questions only.
 
-Render updates the store after every merge into `main`, when the checks pass. On the free plan, the server sleeps after 15 minutes without visitors, so the next visit takes longer.
+Render updates the store after every merge into `main`, when the checks pass. On the free plan, the server sleeps after 15 minutes without visitors, so the next visit takes longer. To keep this short, the start updates the tables only when a migration is missing.
 
 ## Project structure
 

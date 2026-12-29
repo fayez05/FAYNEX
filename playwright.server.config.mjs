@@ -32,7 +32,7 @@ export default defineConfig({
     },
 
     webServer: {
-        command: "npm run db:migrate && npm start",
+        command: "npm start",
         cwd: "server",
         url: `${WEBSITE_URL}/api/health`,
         // The tests answer in the place of Gemini, so the key is never used
