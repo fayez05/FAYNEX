@@ -1,7 +1,8 @@
 import express, { Router } from "express";
+import { confirmEmail, emailAccountChange, emailConfirmLink, tokenSchema } from "../account-emails.js";
 import { validate } from "../errors.js";
 import {
-    loginAddressLimit, loginLimit, passwordLimit, pictureLimit, registerLimit,
+    confirmEmailLimit, loginAddressLimit, loginLimit, passwordLimit, pictureLimit, registerLimit,
     resetAddressLimit, resetEmailLimit
 } from "../limits.js";
 import { forgotPasswordSchema, resetPassword, resetPasswordSchema, sendResetLink } from "../password-reset.js";
@@ -19,6 +20,8 @@ export const accountRouter = Router();
 
 accountRouter.post("/auth/register", registerLimit, async function (req, res) {
     const user = await createUser(validate(registerSchema, req.body));
+
+    emailConfirmLink(user);
 
     res.status(201).json({ user: formatUser(user) });
 });
@@ -50,8 +53,24 @@ accountRouter.post("/auth/forgot-password", resetAddressLimit, resetEmailLimit, 
 });
 
 accountRouter.post("/auth/reset-password", loginAddressLimit, async function (req, res) {
-    await resetPassword(validate(resetPasswordSchema, req.body));
+    const user = await resetPassword(validate(resetPasswordSchema, req.body));
+
+    emailAccountChange(user, "password");
     await endSession(req, res);
+    res.status(204).end();
+});
+
+
+/* ==================== Confirm the Email ==================== */
+
+// From the link in the email, also in a browser without a login
+accountRouter.post("/auth/confirm-email", loginAddressLimit, async function (req, res) {
+    await confirmEmail(validate(tokenSchema, req.body));
+    res.status(204).end();
+});
+
+accountRouter.post("/account/confirm-email", requireUser, confirmEmailLimit, function (req, res) {
+    emailConfirmLink(req.user);
     res.status(204).end();
 });
 
@@ -91,6 +110,11 @@ accountRouter.delete("/account/image", requireUser, async function (req, res) {
 accountRouter.put("/account/email", requireUser, passwordLimit, async function (req, res) {
     const user = await changeEmail(req.user, validate(changeEmailSchema, req.body));
 
+    if (user.email !== req.user.email) {
+        emailAccountChange(req.user, "email");
+        emailConfirmLink(user);
+    }
+
     await endOtherSessions(req);
     res.json({ user: formatUser(user) });
 });
@@ -106,6 +130,7 @@ accountRouter.post("/account/delete", requireCustomer, passwordLimit, async func
 
 accountRouter.put("/account/password", requireUser, passwordLimit, async function (req, res) {
     await changePassword(req.user, validate(changePasswordSchema, req.body));
+    emailAccountChange(req.user, "password");
     await endOtherSessions(req);
     res.status(204).end();
 });

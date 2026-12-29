@@ -99,6 +99,7 @@ async function sendWithBrevo({ to, name, subject, ...content }) {
 // email: { language, to, name, subject, title, lines, rows, button }
 // A problem with the email never stops the work of the customer,
 // so it is only written in the server log, without the address.
+// Then the answer is false.
 export async function sendEmail(email) {
 
     if (!config.BREVO_API_KEY) {
@@ -112,12 +113,14 @@ export async function sendEmail(email) {
             console.error("Email not sent: BREVO_API_KEY is missing.");
         }
 
-        return;
+        return true;
     }
 
     try {
         await sendWithBrevo(email);
+        return true;
     } catch (error) {
         console.error(`Email not sent (${email.subject}): ${error.message}`);
+        return false;
     }
 }

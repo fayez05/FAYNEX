@@ -60,7 +60,8 @@ test("a refused card can be tried again from the order", async function ({ page,
     await orderWithCard(page);
     await page.getByRole("link", { name: "Refuse" }).click();
 
-    await expect(title(page)).toHaveText("Payment Not Completed");
+    // The page asks PayTabs 3 times, with 2 seconds between them
+    await expect(title(page)).toHaveText("Payment Not Completed", { timeout: 15000 });
     await expect(page.locator("#complete-text")).toHaveText(/^Pay before \d\d:\d\d [AP]M, or the order is cancelled\.$/i);
 
     // The customer left the page of PayTabs, and pays from the profile

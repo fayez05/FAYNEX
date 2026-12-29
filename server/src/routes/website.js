@@ -94,8 +94,10 @@ async function loadPageUser(req, res, next) {
 
 // The store is for customers. An admin who opens it goes to the dashboard.
 // The product page stays open, because the dashboard links to it,
-// and the admin can also open the link of a new password.
-const PAGES_FOR_EVERYONE = ["product-details.html", "reset-password.html"];
+// and the admin can also open the links of the emails.
+const PAGES_FOR_EVERYONE = [
+    "product-details.html", "reset-password.html", "confirm-email.html", "leave-newsletter.html"
+];
 
 websiteRouter.get(["/", "/index.html", "/pages/:file"], loadPageUser, function (req, res, next) {
 

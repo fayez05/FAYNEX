@@ -137,3 +137,51 @@ test("a customer chooses a new password from the link", async function ({ page, 
     await savePassword("New-password-4");
     await expect(page.getByText("This link is not valid anymore")).toBeVisible();
 });
+
+
+/* ==================== Links in the Emails ==================== */
+
+test("a customer confirms the email, and the reminder goes away", async function ({ page, database }) {
+
+    await page.goto("/pages/register.html");
+    await registerAndLogIn(page);
+    await page.goto("/pages/profile.html");
+
+    const reminder = page.getByText("Please confirm this email");
+
+    await expect(reminder).toBeVisible();
+    await page.getByRole("button", { name: "Send the Link Again" }).click();
+    await expect(page.getByText("A new link is on its way")).toBeVisible();
+
+    // The tests send no emails, so the token is made here
+    const { hashToken } = await import("../../server/src/tokens.js");
+    await database.user.updateMany({ data: { emailTokenHash: hashToken("test-token") } });
+
+    await page.goto("/pages/confirm-email.html#wrong");
+    await page.getByRole("button", { name: "Confirm My Email" }).click();
+    await expect(page.getByText("This link is not valid anymore")).toBeVisible();
+
+    await page.goto("/index.html");
+    await page.goto("/pages/confirm-email.html#test-token");
+    await page.getByRole("button", { name: "Confirm My Email" }).click();
+    await expect(page.getByText("Your email is confirmed")).toBeVisible();
+
+    await page.goto("/pages/profile.html");
+    await expect(page.locator("#profile-full-name")).toHaveText("Ahmad Test");
+    await expect(reminder).toBeHidden();
+});
+
+test("a reader leaves the newsletter with the link", async function ({ page, database }) {
+
+    await page.goto("/index.html");
+    await page.locator("#newsletter-email").fill("reader@example.com");
+    await page.locator("#newsletter-subscribe").click();
+    await expect(page.getByText("Thank you for subscribing")).toBeVisible();
+
+    const { leaveToken } = await database.subscriber.findFirstOrThrow();
+
+    await page.goto(`/pages/leave-newsletter.html#${leaveToken}`);
+    await page.getByRole("button", { name: "Leave the Newsletter" }).click();
+    await expect(page.getByText("You left the newsletter")).toBeVisible();
+    expect(await database.subscriber.count()).toBe(0);
+});

@@ -133,6 +133,8 @@ To open the dashboard on your computer, log in with `admin@example.com` and the 
 | `POST /api/auth/login`, `POST /api/auth/logout` | Starts or ends the session cookie |
 | `POST /api/auth/forgot-password` | Sends the email with the link. The answer is the same without an account |
 | `POST /api/auth/reset-password` | Saves the new password, with the token of the link |
+| `POST /api/auth/confirm-email` | Confirms the email, with the token of the link |
+| `POST /api/account/confirm-email` | Sends the link to confirm the email again |
 | `GET /api/account`, `PUT /api/account` | The account of the logged in customer |
 | `PUT /api/account/language` | Changes the main language of the account |
 | `PUT /api/account/password` | Changes the password |
@@ -153,7 +155,7 @@ To open the dashboard on your computer, log in with `admin@example.com` and the 
 | `POST /api/assistant/confirm` | Saves that the customer is 18 or older, before the chat |
 | `POST /api/assistant` | The answer of the assistant, sent while it is written |
 | `POST /api/messages` | A message from the Contact page |
-| `POST /api/subscribers` | A newsletter email |
+| `POST /api/subscribers`, `POST /api/subscribers/leave` | Joins the newsletter, or leaves it with the token of the link |
 
 These routes are for the admin only:
 

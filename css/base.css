@@ -483,6 +483,20 @@ site-footer {
 
 
 
+.footer-bottom a{
+
+    display:inline-block;
+
+    margin-top:10px;
+
+    color:#CBD5E1;
+
+    text-decoration:underline;
+
+}
+
+
+
 /* ---------- Footer Responsive ---------- */
 
 

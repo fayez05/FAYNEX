@@ -110,6 +110,7 @@ const TEXTS_EN = {
     "footer.contactUs": "Contact Us",
     "footer.address": "Amman, Jordan",
     "footer.rights": "© 2026 FAYNEX. All Rights Reserved.",
+    "footer.privacy": "Privacy",
 
 
     /* ==================== Messages ==================== */
@@ -686,6 +687,47 @@ const TEXTS_EN = {
     "resetPassword.theLinkDoesNotWork": "The link does not work?",
     "resetPassword.enterYourNewPassword": "Enter your new password",
     "resetPassword.enterItAgain": "Enter it again",
+
+
+    /* ==================== Links in the Emails ==================== */
+
+    "emailLink.openTheStore": "Open the store",
+    "emailLink.notDone": "The Link Did Not Work",
+
+    "confirmEmail.pageTitle": "FAYNEX | Confirm Your Email",
+    "confirmEmail.title": "Confirm Your Email",
+    "confirmEmail.text": "One click, and your order updates reach the right place",
+    "confirmEmail.button": "Confirm My Email",
+    "confirmEmail.done": "Thank you! Your email is confirmed.",
+    "confirmEmail.reminder": "Please confirm this email with the link we sent you, so you can always reset your password. Check your spam folder too.",
+    "confirmEmail.sendAgain": "Send the Link Again",
+    "confirmEmail.sent": "A new link is on its way to your email.",
+    "confirmEmail.sentTitle": "Link Sent",
+
+    "leaveNewsletter.pageTitle": "FAYNEX | Newsletter",
+    "leaveNewsletter.title": "Leave the Newsletter",
+    "leaveNewsletter.text": "We will delete your email from the list of the newsletter",
+    "leaveNewsletter.button": "Leave the Newsletter",
+    "leaveNewsletter.done": "You left the newsletter, and your email was deleted from the list.",
+
+
+    /* ==================== Privacy Page ==================== */
+
+    "privacy.pageTitle": "FAYNEX | Privacy",
+    "privacy.title": "Privacy",
+    "privacy.intro": "This page says in simple words what the store saves about you, why, and what you can do about it.",
+    "privacy.whatWeSave": "What We Save",
+    "privacy.whatWeSaveText": "Your account: name, email, phone number, language, and your picture if you add one. Your password is saved only in a form that nobody can read.\nYour orders with the delivery address, your cart, wishlist, points, and reviews.\nThe messages you send us, and your email if you join the newsletter.",
+    "privacy.whyWeSaveIt": "Why We Save It",
+    "privacy.whyWeSaveItText": "To deliver your orders, to write to you about them, and to keep your account safe. We do not sell your information, and the store has no ads.\nYour name is shown with the reviews you write.",
+    "privacy.whoElse": "Who Else Gets Something",
+    "privacy.whoElseText": "The company that sends our emails gets your name, your email, and the text of the email.\nThe payment company gets your card number, never the store. It also gets your name, contact details, and address with the payment.\nGoogle gets the messages you write to the shopping assistant. We do not send your name or your orders with them.\nThe companies that host the website and its database keep the data for us.",
+    "privacy.inYourBrowser": "In Your Browser",
+    "privacy.inYourBrowserText": "A cookie keeps you logged in, and the browser remembers your language, and your cart before you log in. There are no cookies for ads or for following you.",
+    "privacy.yourChoices": "What You Can Do",
+    "privacy.yourChoicesText": "Change your information, or remove your picture, in your profile.\nDelete your account in your profile. Your old orders stay for the sales numbers, without your name, email, phone number, or street.\nLeave the newsletter with the link in its email.",
+    "privacy.questions": "Questions",
+    "privacy.questionsText": "Write to us, and we will tell you what we have about you, or delete it.",
 
 
     /* ==================== Profile Page ==================== */

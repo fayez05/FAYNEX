@@ -204,6 +204,8 @@ class SiteFooter extends HTMLElement {
 
                     <p>${t("footer.rights")}</p>
 
+                    <a href="${COMPONENTS_ROOT}pages/privacy.html">${t("footer.privacy")}</a>
+
                 </div>
 
             </footer>

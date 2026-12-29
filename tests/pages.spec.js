@@ -45,4 +45,8 @@ test("the demo says that it cannot send emails", async function ({ page }) {
     await page.locator("#confirm-new-password").fill("New-password-2");
     await page.getByRole("button", { name: "Save the Password" }).click();
     await expect(message).toBeVisible();
+
+    await page.goto("/pages/confirm-email.html#token");
+    await page.getByRole("button", { name: "Confirm My Email" }).click();
+    await expect(message).toBeVisible();
 });
