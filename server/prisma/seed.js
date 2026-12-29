@@ -7,17 +7,19 @@
 import { config } from "../src/config.js";
 import { db } from "../src/db.js";
 import { createFirstAdmin } from "../src/users.js";
-import { defaultCategories, defaultProducts, defaultVariants } from "./default-data.js";
 
 // Only the first time, so what the admin deleted does not come back
 if (await db.category.count() === 0) {
+
+    const { defaultCategories } = await import("./default-data.js");
+
     await db.category.createMany({ data: defaultCategories });
 }
 
-const categoryIds = (await db.category.findMany()).map(category => category.id);
-
 if (await db.product.count() === 0) {
 
+    const { defaultProducts, defaultVariants } = await import("./default-data.js");
+    const categoryIds = (await db.category.findMany()).map(category => category.id);
     const products = defaultProducts.filter(product => categoryIds.includes(product.categoryId));
     const productIds = products.map(product => product.id);
 

@@ -23,5 +23,5 @@ WORKDIR /app/server
 USER node
 EXPOSE 3000
 
-# Update the tables, add the default data the first time, then start
-CMD ["sh", "-c", "npm run db:migrate && npm run db:seed && exec node src/index.js"]
+# Update the tables if needed, add the default data the first time, then start
+CMD ["node", "src/start.js"]

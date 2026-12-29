@@ -17,8 +17,8 @@ export default defineConfig({
         fileParallelism: false,
         coverage: {
             include: ["src/**"],
-            // Only starts the server, the browser tests run it
-            exclude: ["src/index.js"],
+            // Only start the server, the browser tests run them
+            exclude: ["src/index.js", "src/start.js"],
             thresholds: { lines: 70 }
         }
     }
