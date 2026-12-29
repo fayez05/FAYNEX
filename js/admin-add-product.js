@@ -416,6 +416,21 @@ initializeTranslateButtons(document.getElementById("translate-buttons"), functio
     ];
 });
 
+initializeDescribeButton(
+    document.getElementById("translate-buttons"),
+    { en: productDescriptionInput, ar: productDescriptionArabicInput },
+    function () {
+        return {
+            name: productNameInput.value.trim() || productNameArabicInput.value.trim(),
+            category: productCategoryInput.selectedOptions[0]?.textContent ?? "",
+            brand: productBrandInput.value.trim(),
+            specifications: getFormSpecifications()
+                .filter(({ name, value }) => name && value)
+                .map(({ name, value }) => ({ name, value }))
+        };
+    }
+);
+
 
 /* ==============================
    7. INITIALIZE FORM

@@ -13,7 +13,17 @@ import { getVariantName } from "./variants.js";
 /* ==================== Texts ==================== */
 
 // An order is Pending when it is new, or after the admin undoes a change
-function getTexts(language, { orderNumber: number, status }, isNew) {
+function getTexts(language, { orderNumber: number, status, payBefore }, isNew) {
+
+    // The email of a card order leaves after the payment
+    if (isNew && payBefore) {
+        return {
+            subject: t(language, "emails.paidOrderSubject", { number }),
+            title: t(language, "emails.paidOrderTitle"),
+            line: t(language, "emails.paidOrderLine", { number })
+        };
+    }
+
     return isNew ? {
         subject: t(language, "emails.newOrderSubject", { number }),
         title: t(language, "emails.newOrderTitle"),

@@ -90,7 +90,8 @@ test("the customer pays on the page of PayTabs, and gets the email after it", as
     await check(browser);
 
     const [email] = await waitForEmails();
-    expect(email.subject).toBe("We received your order FYN-1");
+    expect(email.subject).toBe("Your order FYN-1 is confirmed");
+    expect(email.textContent).toContain("We received your payment");
 
     // Nothing to pay again
     expect((await pay(browser)).body.url).toBeNull();
