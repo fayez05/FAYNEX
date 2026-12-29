@@ -148,7 +148,7 @@ To open the dashboard on your computer, log in with `admin@example.com` and the 
 | `POST /api/orders/:number/pay` | Opens the payment page of a card order |
 | `POST /api/orders/:number/check-payment` | Asks PayTabs if the order is paid |
 | `POST /api/payments/callback` | PayTabs says that a payment has news, with its signature |
-| `GET /api/reviews` | All reviews |
+| `GET /api/products/:id/reviews` | The reviews of one product |
 | `PUT` or `DELETE /api/products/:id/review` | The customer's own review |
 | `POST /api/assistant/confirm` | Saves that the customer is 18 or older, before the chat |
 | `POST /api/assistant` | The answer of the assistant, sent while it is written |

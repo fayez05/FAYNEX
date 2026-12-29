@@ -440,8 +440,7 @@ function addCurrentProductToCart(isBuyNow = false) {
         return isBuyNow ? Math.max(savedQuantity, quantity) : savedQuantity + quantity;
     });
 
-    if (countPieces(cart, currentProduct.name) > MAX_PIECES) {
-        showTooManyPieces(currentProduct);
+    if (!canSaveCart(cart, currentProduct, selectedVariant)) {
         return false;
     }
 
@@ -628,12 +627,31 @@ async function saveReviews(reviews, method, review) {
     if (SERVER_DATA) {
         const result = await sendToServer(method, `products/${currentProduct.id}/review`, review);
 
-        saveAllReviews(result.reviews);
+        setServerReviews(currentProduct.id, result.reviews);
     } else {
         saveAllReviews(reviews);
     }
 
     renderReviews();
+    renderReviewForm();
+}
+
+// The stars show at once, and the reviews when they arrive
+async function showReviews() {
+
+    renderReviews();
+
+    if (SERVER_DATA) {
+        try {
+            await loadServerReviews(currentProduct.id);
+        } catch {
+            document.getElementById("reviews-list").textContent = t("review.notLoaded");
+            return;
+        }
+
+        renderReviews();
+    }
+
     renderReviewForm();
 }
 
@@ -731,9 +749,8 @@ if (currentProduct) {
     initializeOptionsSelection();
     initializeQuantityControls();
 
-    renderReviews();
-    renderReviewForm();
     initializeReviews();
+    showReviews();
 
 } else {
 

@@ -184,6 +184,47 @@ test("the assistant button does not cover the buttons to buy", async function ({
     await expect(assistant).toBeInViewport({ ratio: 1 });
 });
 
+test("the cart fits a phone, and gets smaller when the stock does", async function ({ page }) {
+
+    await page.setViewportSize({ width: 360, height: 740 });
+    await addToCart(page);
+    await page.getByLabel("Product quantity").fill("3");
+    await page.getByLabel("Product quantity").press("Tab");
+
+    for (const name of [".cart-row-total", ".remove-btn", ".cart-quantity-box"]) {
+        const { x, width } = await page.locator(name).boundingBox();
+
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x + width).toBeLessThanOrEqual(360);
+    }
+
+    expect(await page.evaluate(() => document.querySelector(".cart-items").scrollWidth
+        <= document.querySelector(".cart-items").clientWidth)).toBe(true);
+});
+
+test("images of the shop load when the customer is near them", async function ({ page }) {
+
+    await page.goto("/pages/shop.html");
+    await expect(page.locator(".product-card img").last()).toHaveAttribute("loading", "lazy");
+    await expect(page.locator("body")).not.toHaveClass(/is-loading/);
+});
+
+test("a phone number with spaces and Arabic digits is accepted", async function ({ page }) {
+
+    await page.goto("/pages/register.html");
+    await page.locator("#register-phone").fill("٠٧٩ ١٢٣ ٤٥٦٧");
+    await page.locator("#register-phone").press("Tab");
+    await expect(page.locator("#register-phone")).toHaveValue("0791234567");
+});
+
+test("the Back button after an order does not open an empty checkout", async function ({ page }) {
+
+    await createCustomerWithOrder(page);
+    await page.goBack();
+    await expect(page).toHaveURL(/cart\.html/);
+    await expect(page.locator(".empty-cart")).toBeVisible();
+});
+
 test("the shop searches, filters, and sorts products", async function ({ page }) {
 
     const products = page.locator(".products-container .product-card:visible");

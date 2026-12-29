@@ -109,8 +109,8 @@ function renderProfileStats(user) {
     statCart.textContent = cartQuantity;
 
     // Reviews this customer wrote (saved by the Product Details page)
-    statReviews.textContent = getAllReviews()
-        .filter(review => review.userId === user.id).length;
+    statReviews.textContent = SERVER_DATA?.reviewsCount
+        ?? getAllReviews().filter(review => review.userId === user.id).length;
 
 }
 

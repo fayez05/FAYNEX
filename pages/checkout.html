@@ -34,7 +34,7 @@
 
 
 
-<body>
+<body class="is-loading">
 
 
 <!-- ==================== Navbar ==================== -->
@@ -93,9 +93,9 @@
 
                     <div class="form-grid">
 
-                        <input type="text" name="firstName" data-i18n-placeholder="common.firstName" required>
+                        <input maxlength="100" type="text" name="firstName" data-i18n-placeholder="common.firstName" required>
 
-                        <input type="text" name="lastName" data-i18n-placeholder="common.lastName" required>
+                        <input maxlength="100" type="text" name="lastName" data-i18n-placeholder="common.lastName" required>
 
                         <input type="email" data-i18n-placeholder="common.emailAddress" required>
 
@@ -105,8 +105,7 @@
                             name="phone"
                             data-i18n-placeholder="checkout.phoneNumberEG0791234567"
                             pattern="(07[789])[0-9]{7}|\+9627[789][0-9]{7}"
-                            minlength="10"
-                            maxlength="13"
+                            maxlength="25"
                             data-i18n-title="common.enterAValidJordanianPhone"
                             required
                         >
@@ -163,7 +162,7 @@
 
 
 
-                        <input class="full-width" type="text"
+                        <input maxlength="100" class="full-width" type="text"
                             name="streetAddress" data-i18n-placeholder="checkout.streetAddress" required>
 
 

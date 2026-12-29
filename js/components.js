@@ -66,7 +66,7 @@ class SiteNavbar extends HTMLElement {
                 <!-- Logo -->
                 <div class="logo">
                     <a href="${COMPONENTS_ROOT}index.html">
-                        <img src="${COMPONENTS_ROOT}images/FAYNEX-logo.png" alt="${t("nav.logo")}">
+                        <img src="${COMPONENTS_ROOT}images/FAYNEX-logo.webp" alt="${t("nav.logo")}">
                     </a>
                 </div>
 
@@ -214,3 +214,13 @@ class SiteFooter extends HTMLElement {
 }
 
 customElements.define("site-footer", SiteFooter);
+
+
+/* ==============================
+   PAGES THAT JAVASCRIPT FILLS
+============================== */
+
+// All the scripts of the page have finished
+document.addEventListener("DOMContentLoaded", function () {
+    requestAnimationFrame(() => document.body.classList.remove("is-loading"));
+});

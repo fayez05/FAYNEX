@@ -12,14 +12,23 @@ import { hashPassword, isCorrectPassword } from "./passwords.js";
 
 /* ==================== Data Rules ==================== */
 
-const requiredText = message => z.string(message).trim().min(1, message).max(100);
+const requiredText = message => z.string(message).trim().min(1, message).max(100, "errors.textTooLong");
 
 export const emailRule = z.string("errors.emailRequired").trim().toLowerCase()
     .pipe(z.email("errors.wrongEmail").max(200));
 
 // The same rule as the forms, e.g. 0791234567 or +962791234567
-export const phoneRule = z.string("errors.phoneRequired").trim()
-    .regex(/^(07[789]\d{7}|\+9627[789]\d{7})$/, "errors.wrongPhone");
+// "٠٧٩ ١٢٣ ٤٥٦٧" and "00962 79-123-4567" too. js/main.js has the same rule.
+function cleanPhone(phone) {
+    return phone
+        .replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit))
+        .replace(/[\s()-]/g, "")
+        .replace(/^00962/, "+962")
+        .replace(/^\+9620/, "+962");
+}
+
+export const phoneRule = z.string("errors.phoneRequired").transform(cleanPhone).pipe(z.string()
+    .regex(/^(07[789]\d{7}|\+9627[789]\d{7})$/, "errors.wrongPhone"));
 
 // Spaces around a password are usually a copy mistake
 export const passwordRule = z.string("errors.passwordRequired").trim()

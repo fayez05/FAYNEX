@@ -78,7 +78,11 @@ test("an order and a review show at once", async function () {
     await db.order.updateMany({ data: { status: "Delivered" } });
     await browser.put(`/api/products/${watchId}/review`).send({ rating: 5, comment: "Very good" }).expect(200);
 
-    expect((await getPageData()).reviews).toHaveLength(1);
+    // Only the stars, because most pages show no reviews
+    const { ratings, reviews } = await getPageData();
+
+    expect(ratings).toEqual({ [watchId]: { average: 5, count: 1 } });
+    expect(reviews).toBeUndefined();
 });
 
 test("the data of a customer is never kept for another visitor", async function () {

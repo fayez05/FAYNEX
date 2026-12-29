@@ -347,6 +347,7 @@ const TEXTS_EN = {
     "review.ratingRequired": "Rating Required",
     "review.notSaved": "Review Not Saved",
     "review.updated": "Your review has been updated.",
+    "review.notLoaded": "The reviews could not be loaded. Refresh the page to try again.",
     "review.thankYou": "Thank you for your review!",
     "review.updatedTitle": "Review Updated",
     "review.addedTitle": "Review Added",

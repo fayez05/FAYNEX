@@ -185,6 +185,25 @@ test("an old session does not work", async function () {
     await browser.get("/api/account").expect(401);
 });
 
+test("a phone number can have spaces and Arabic digits", async function () {
+
+    const browser = await createCustomer({ phone: "٠٧٩ ١٢٣ ٤٥٦٧" });
+    const save = phone => browser.put("/api/account").send({ firstName: "Ahmad", lastName: "Test", phone });
+
+    expect((await browser.get("/api/account")).body.user.phone).toBe("0791234567");
+    expect((await save("00962 79-123-4567").expect(200)).body.user.phone).toBe("+962791234567");
+    await save("079 123 456").expect(400);
+});
+
+test("a name that is too long gets the right message", async function () {
+
+    const browser = await createCustomer();
+    const { body } = await browser.put("/api/account")
+        .send({ firstName: "a".repeat(101), lastName: "Test", phone: "0791234567" }).expect(400);
+
+    expect(JSON.stringify(body.error)).toContain("Please write less than 100 characters.");
+});
+
 test("refuses changes that come from another website", async function () {
 
     const browser = await createCustomer();

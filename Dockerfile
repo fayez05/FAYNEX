@@ -12,7 +12,7 @@ RUN npm ci --omit=dev --no-audit --no-fund
 COPY server/src ./src
 
 WORKDIR /app
-COPY index.html 404.html ./
+COPY index.html 404.html robots.txt sitemap.xml ./
 COPY css ./css
 COPY js ./js
 COPY images ./images

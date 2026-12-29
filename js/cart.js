@@ -89,10 +89,7 @@ function getMostPieces(cart, index) {
     return Math.max(1, MAX_PIECES - countPieces(otherRows, item.name));
 }
 
-// Most this row can have because of the stock of the chosen variant
-function getMostInStock(cart, index) {
-
-    const item = cart[index];
+function getStock(item) {
 
     const product = getStoreProducts().find(
         p => p.id === item.id || p.name === item.name
@@ -102,8 +99,13 @@ function getMostInStock(cart, index) {
         return Infinity;
     }
 
-    return Math.max(1, Number(findVariant(product, item)?.stock) || 0);
+    return Number(findVariant(product, item)?.stock) || 0;
 
+}
+
+// Most this row can have because of the stock of the chosen variant
+function getMostInStock(cart, index) {
+    return Math.max(1, getStock(cart[index]));
 }
 
 function getMaxQuantity(cart, index) {
@@ -198,7 +200,7 @@ function renderCart() {
                 </div>
             </td>
 
-            <td>${formatPrice(price)}</td>
+            <td class="cart-price">${formatPrice(price)}</td>
 
             <td>
                 <div class="cart-quantity-box">
@@ -238,9 +240,9 @@ function renderCart() {
                 </div>
             </td>
 
-            <td>${formatPrice(price * quantity)}</td>
+            <td class="cart-row-total">${formatPrice(price * quantity)}</td>
 
-            <td>
+            <td class="cart-remove">
                 <button
                     type="button"
                     class="remove-btn"
@@ -273,6 +275,14 @@ function renderCart() {
             text.textContent = line;
             choice.appendChild(text);
         });
+
+        // Sold after the customer added it
+        if (getStock(product) <= 0) {
+            const text = document.createElement("p");
+            text.className = "cart-out-of-stock";
+            text.textContent = t("product.outOfStock");
+            choice.appendChild(text);
+        }
 
 
         cartItemsBody.appendChild(row);
@@ -381,11 +391,7 @@ function setCartQuantity(index, newQuantity) {
         if (maxQuantity < getMostInStock(cart, index)) {
             showTooManyPieces(cart[index]);
         } else {
-            showNotification(
-                t("cart.onlyAvailable", { stock: maxQuantity, name: getItemName(cart[index]) }),
-                t("cart.limitedStock"),
-                "error"
-            );
+            showNotEnoughStock(cart[index], maxQuantity);
         }
 
     }
@@ -618,6 +624,23 @@ if (clearCouponButton) {
 /* ==============================
    12. INITIALIZE CART
 ============================== */
+
+// The stock can get smaller after the customer added the product
+function reduceOldQuantities() {
+
+    const cart = getCart();
+    const index = cart.findIndex((item, index) => item.quantity > getMaxQuantity(cart, index));
+
+    if (index !== -1) {
+        // Shows why, and saves. One message for every product.
+        setCartQuantity(index, cart[index].quantity);
+        reduceOldQuantities();
+    }
+}
+
+if (cartItemsBody) {
+    reduceOldQuantities();
+}
 
 renderCart();
 

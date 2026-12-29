@@ -1,8 +1,9 @@
 import request from "supertest";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { defaultProducts } from "../prisma/default-data.js";
 import { app } from "../src/app.js";
 import { db } from "../src/db.js";
+import { createCustomer } from "./customers.js";
 import { resetDatabase } from "./reset-database.js";
 
 beforeEach(resetDatabase);
@@ -111,6 +112,26 @@ test("sends the pages, and never the server files", async function () {
     for (const file of ["/server/.env.example", "/server/src/app.js", "/package.json", "/.git/config", "/js/../package.json"]) {
         await request(app).get(file).expect(404).expect("Content-Type", /html/);
     }
+});
+
+test("search engines get their files", async function () {
+    await request(app).get("/robots.txt").expect(200, /Sitemap: https:/);
+    await request(app).get("/sitemap.xml").expect(200).expect("Content-Type", /xml/);
+});
+
+test("without the database, a logged in customer still gets a page", async function () {
+
+    const browser = await createCustomer();
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const session = vi.spyOn(db.session, "findUnique").mockRejectedValue(new Error("No database"));
+
+    await browser.get("/pages/shop.html").expect(200).expect("Content-Type", /html/);
+    await browser.get("/").expect(200).expect("Content-Type", /html/);
+    await browser.get("/dashboard/dashboard.html").expect(302);
+    expect((await browser.get("/js/server-data.js").expect(200)).text).toContain('"isUnavailable":true');
+
+    session.mockRestore();
+    log.mockRestore();
 });
 
 test("checks the server and the database", async function () {

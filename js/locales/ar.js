@@ -356,6 +356,7 @@ const TEXTS_AR = {
     "review.ratingRequired": "التقييم مطلوب",
     "review.notSaved": "لم يتم حفظ التقييم",
     "review.updated": "تم تحديث تقييمك.",
+    "review.notLoaded": "تعذر تحميل التقييمات. حدّث الصفحة للمحاولة من جديد.",
     "review.thankYou": "شكرًا على تقييمك!",
     "review.updatedTitle": "تم تحديث التقييم",
     "review.addedTitle": "تمت إضافة التقييم",

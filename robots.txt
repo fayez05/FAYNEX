@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /dashboard/
+Disallow: /api/
+Disallow: /pages/cart.html
+Disallow: /pages/checkout.html
+Disallow: /pages/order-complete.html
+Disallow: /pages/profile.html
+
+Sitemap: https://faynex.onrender.com/sitemap.xml

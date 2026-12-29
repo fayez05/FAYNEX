@@ -230,8 +230,8 @@ test("an order takes the stock of its option only, and cancelling returns it", a
 
     /* This option is out of stock, and the others are not */
 
-    await db.productVariant.updateMany({ where: { color: "Black", option: "1TB" }, data: { stock: 0 } });
     await browser.patch("/api/cart").send({ items: [phone] }).expect(200);
+    await db.productVariant.updateMany({ where: { color: "Black", option: "1TB" }, data: { stock: 0 } });
 
     const { body: refused } = await browser.post("/api/orders").send(data).expect(409);
 
@@ -403,14 +403,19 @@ test("only customers who bought the product can review it", async function () {
     // A second review replaces the first one, and stars are enough
     const { body } = await buyer.put(`/api/products/${watchId}/review`).send({ rating: 3 }).expect(200);
 
-    expect(body.reviews).toMatchObject([{ rating: 3, comment: "", verified: true }]);
+    expect(body.reviews).toMatchObject([{ rating: 3, comment: "", verified: true, isMine: true }]);
+
+    // Everyone reads it, and nobody gets the id of the account
+    const { body: forVisitor } = await request(app).get(`/api/products/${watchId}/reviews`).expect(200);
+    expect(forVisitor.reviews).toMatchObject([{ userName: "Ahmad Test", isMine: false }]);
+    expect(forVisitor.reviews[0]).not.toHaveProperty("userId");
 
     // A cancelled order is not a purchase, but the old review can be deleted
     await db.order.updateMany({ data: { status: "Pending" } });
     await buyer.post(`/api/orders/${order.orderNumber}/cancel`).expect(200);
     await buyer.put(`/api/products/${watchId}/review`).send(review).expect(403);
     await buyer.delete(`/api/products/${watchId}/review`).expect(200);
-    expect((await request(app).get("/api/reviews")).body.reviews).toHaveLength(0);
+    expect((await request(app).get(`/api/products/${watchId}/reviews`)).body.reviews).toHaveLength(0);
 });
 
 test("refuses wrong reviews", async function () {
