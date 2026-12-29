@@ -229,6 +229,7 @@ const TEXTS_AR = {
     /* ==================== Shopping Assistant ==================== */
 
     "assistant.button": "ساعدني أختار",
+    "assistant.shortButton": "ساعدني",
     "assistant.title": "مساعد التسوق",
     "assistant.hello": "أهلًا! أخبرني ماذا تحتاج وكم ميزانيتك، وسأقترح عليك منتجات من المتجر.",
     "assistant.need": "ماذا تحتاج؟",
@@ -260,7 +261,7 @@ const TEXTS_AR = {
 
     "adminTranslate.toArabic": "ترجم من الإنجليزي إلى العربي",
     "adminTranslate.toEnglish": "ترجم من العربي إلى الإنجليزي",
-    "adminTranslate.hint": "راجع الترجمة قبل الحفظ.",
+    "adminTranslate.hint": "راجع النص قبل الحفظ.",
     "adminTranslate.empty": "يرجى كتابة النص بهذه اللغة أولًا.",
     "adminTranslate.replaceTitle": "استبدال النص",
     "adminTranslate.replace": "بعض حقول اللغة الثانية فيها نص. ستحل الترجمة محله.",
@@ -268,6 +269,12 @@ const TEXTS_AR = {
     "adminTranslate.done": "يرجى مراجعة الترجمة ثم الحفظ.",
     "adminTranslate.doneTitle": "تمت الترجمة",
     "adminTranslate.notDone": "لم تتم الترجمة",
+    "adminTranslate.describe": "اكتب الوصف",
+    "adminTranslate.describeEmpty": "يرجى كتابة اسم المنتج أولًا.",
+    "adminTranslate.describeReplace": "الوصف فيه نص. سيحل النص الجديد محله باللغتين.",
+    "adminTranslate.describeDone": "يرجى مراجعة الوصف باللغتين ثم الحفظ.",
+    "adminTranslate.describeDoneTitle": "تمت كتابة الوصف",
+    "adminTranslate.describeNotDone": "لم يُكتب الوصف",
 
 
     /* ==================== Words of the Products ==================== */

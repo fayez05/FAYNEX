@@ -21,6 +21,10 @@
     box-shadow: 0 8px 24px rgba(0, 24, 72, 0.25);
 }
 
+.assistant-short-text {
+    display: none;
+}
+
 .assistant-button:hover {
     background: var(--primary-dark);
 }
@@ -253,27 +257,33 @@
 
 @media (max-width: 600px) {
 
-    /* Only the icon, so it covers less of the page */
+    /* A short word, and higher than the bar of the browser */
     .assistant-button {
-        inset-block-end: 14px;
+        inset-block-end: 64px;
         inset-inline-end: 14px;
-        padding: 16px;
+        padding: 14px 18px;
+        border: 2px solid #FFFFFF;
     }
 
-    .assistant-button span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
+    .assistant-long-text {
+        display: none;
+    }
+
+    .assistant-short-text {
+        display: inline;
+    }
+
+    /* The window takes its place, and has its own close button */
+    .assistant-button[aria-expanded="true"] {
+        visibility: hidden;
     }
 
     .assistant-window {
-        inset-block-end: 76px;
+        inset-block-end: 14px;
         inset-inline: 10px;
         width: auto;
         max-width: none;
-        height: min(560px, calc(100dvh - 160px));
+        height: min(600px, calc(100dvh - 110px));
     }
 }
 

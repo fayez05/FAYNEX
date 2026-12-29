@@ -223,6 +223,7 @@ const TEXTS_EN = {
     /* ==================== Shopping Assistant ==================== */
 
     "assistant.button": "Help me choose",
+    "assistant.shortButton": "Help",
     "assistant.title": "Shopping Assistant",
     "assistant.hello": "Hello! Tell me what you need and your budget, and I will suggest products from the store.",
     "assistant.need": "What do you need?",
@@ -254,7 +255,7 @@ const TEXTS_EN = {
 
     "adminTranslate.toArabic": "Translate English to Arabic",
     "adminTranslate.toEnglish": "Translate Arabic to English",
-    "adminTranslate.hint": "Read the translation before you save.",
+    "adminTranslate.hint": "Read the text before you save.",
     "adminTranslate.empty": "Please write the text in this language first.",
     "adminTranslate.replaceTitle": "Replace the Text",
     "adminTranslate.replace": "Some fields of the other language already have a text. The translation will replace it.",
@@ -262,6 +263,12 @@ const TEXTS_EN = {
     "adminTranslate.done": "Please read the translation, then save.",
     "adminTranslate.doneTitle": "Translated",
     "adminTranslate.notDone": "Not Translated",
+    "adminTranslate.describe": "Write the Description",
+    "adminTranslate.describeEmpty": "Please write the product name first.",
+    "adminTranslate.describeReplace": "The description already has a text. The new one will replace it in both languages.",
+    "adminTranslate.describeDone": "Please read the description in both languages, then save.",
+    "adminTranslate.describeDoneTitle": "Description Written",
+    "adminTranslate.describeNotDone": "Description Not Written",
 
 
     /* ==================== Words of the Products ==================== */

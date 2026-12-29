@@ -117,6 +117,31 @@ test("the admin translates the product form, and reads it before saving", async 
     await expect(page.locator("#product-name")).toHaveValue("Translation 0");
 
 
+    /* The Description in Both Languages */
+
+    await page.route("**/api/admin/describe", function (route) {
+        requests.push(route.request().postDataJSON());
+
+        return route.fulfill({ json: { description: { en: "A fast phone.", ar: "هاتف سريع." } } });
+    });
+
+    const describe = page.getByRole("button", { name: "Write the Description" });
+
+    await page.locator("#product-name").fill("");
+    await page.locator("#product-name-ar").fill("");
+    await describe.click();
+    await expect(page.getByText("Please write the product name first.")).toBeVisible();
+
+    await page.locator("#product-name").fill("Test Phone");
+    await page.locator(".specification-value").first().fill("2 years");
+    await describe.click();
+    await page.getByRole("button", { name: "Replace" }).click();
+    await expect(page.locator("#product-description")).toHaveValue("A fast phone.");
+    await expect(page.locator("#product-description-ar")).toHaveValue("هاتف سريع.");
+    expect(requests.at(-1)).toMatchObject({ name: "Test Phone", category: "Smartphones" });
+    expect(requests.at(-1).specifications).toHaveLength(1);
+
+
     /* The Category Form */
 
     await page.goto("/dashboard/categories.html");

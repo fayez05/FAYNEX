@@ -68,7 +68,7 @@ test("every admin route is closed for guests and customers", async function () {
     const buyer = await createCustomer();
 
     const routes = [
-        ["get", "/dashboard"], ["get", "/audit-log"], ["get", "/my-address"], ["post", "/images"], ["post", "/products"], ["post", "/translate"],
+        ["get", "/dashboard"], ["get", "/audit-log"], ["get", "/my-address"], ["post", "/images"], ["post", "/products"], ["post", "/translate"], ["post", "/describe"],
         ["put", `/products/${watchId}`], ["delete", `/products/${watchId}`],
         ["put", "/orders/FYN-1/status"], ["post", "/messages/read"], ["put", "/settings"]
     ];

@@ -1,7 +1,8 @@
 /* ==================================================
-   FAYNEX - TRANSLATE BUTTONS
-   Fills the other language of a form with Gemini. The
-   admin reads the result, and it is not saved alone.
+   FAYNEX - TRANSLATE AND DESCRIBE BUTTONS
+   Fills the other language of a form, or writes the
+   description of a product, with Gemini. The admin reads
+   the result, and it is not saved alone.
    Used by the product and category forms.
 ================================================== */
 
@@ -67,6 +68,61 @@ function initializeTranslateButtons(container, getFields) {
                 buttons.forEach(item => item.disabled = false);
             }
         });
+    });
+}
+
+// Writes the description in both languages from what is in the form.
+// getProduct: returns { name, category, brand, specifications }
+function initializeDescribeButton(container, inputs, getProduct) {
+
+    if (!SERVER_DATA?.canTranslate) {
+        return;
+    }
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "translate-btn";
+    button.innerHTML = `<i class="fa-solid fa-pen"></i> ${t("adminTranslate.describe")}`;
+    container.querySelector("small").before(button);
+
+    async function writeDescription() {
+
+        const product = getProduct();
+
+        if (!product.name) {
+            showNotification(t("adminTranslate.describeEmpty"), t("contact.missing"), "error");
+            return;
+        }
+
+        const hasOldText = Object.values(inputs).some(input => input.value.trim());
+
+        if (hasOldText && !await askToConfirm(
+            t("adminTranslate.replaceTitle"), t("adminTranslate.describeReplace"), t("adminTranslate.replaceButton")
+        )) {
+            return;
+        }
+
+        const { description } = await sendToServer("POST", "admin/describe", product);
+
+        inputs.en.value = description.en;
+        inputs.ar.value = description.ar;
+        inputs.en.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        showNotification(t("adminTranslate.describeDone"), t("adminTranslate.describeDoneTitle"));
+    }
+
+    button.addEventListener("click", async function () {
+
+        button.disabled = true;
+
+        try {
+            await writeDescription();
+        } catch (error) {
+            showNotification(error.message, t("adminTranslate.describeNotDone"), "error");
+        } finally {
+            button.disabled = false;
+        }
     });
 }
 

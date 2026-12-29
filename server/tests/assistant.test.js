@@ -183,3 +183,22 @@ test("translates the texts of the admin in the same order", async function () {
 
     await admin.post("/api/admin/translate").send({ from: "fr", texts: ["a"] }).expect(400);
 });
+
+test("writes the description of a product in both languages", async function () {
+
+    const admin = await createAdmin();
+    const product = { name: "Test Phone", category: "Smartphones", specifications: [{ name: "Memory", value: "8GB" }] };
+    const send = () => admin.post("/api/admin/describe").send(product);
+
+    gemini.pieces = [JSON.stringify({ en: " A fast phone. ", ar: "هاتف سريع." })];
+    expect((await send().expect(200)).body.description).toEqual({ en: "A fast phone.", ar: "هاتف سريع." });
+    expect(questions[0].contents[0].parts[0].text).toContain("8GB");
+
+    // One language is missing, and no JSON
+    for (const answer of ['{ "en": "A phone." }', "null", "A phone."]) {
+        gemini.pieces = [answer];
+        await send().expect(503);
+    }
+
+    await admin.post("/api/admin/describe").send({ name: "" }).expect(400);
+});

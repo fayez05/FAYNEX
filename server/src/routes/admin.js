@@ -6,6 +6,7 @@ import { addCategory, categorySchema, deleteCategory, editCategory } from "../ca
 import { markMessagesAsRead, readMessagesSchema } from "../contact.js";
 import { addCoupon, couponEditSchema, couponSchema, deleteCoupon, editCoupon } from "../coupons.js";
 import { getDashboardData } from "../dashboard.js";
+import { describeProduct, describeSchema } from "../describe.js";
 import { validate } from "../errors.js";
 import { saveImage } from "../images.js";
 import { translateLimit } from "../limits.js";
@@ -91,6 +92,12 @@ adminRouter.delete("/coupons/:code", async function (req, res) {
 
 adminRouter.post("/translate", translateLimit, async function (req, res) {
     res.json({ texts: await translateTexts(validate(translateSchema, req.body)) });
+});
+
+
+// Both buttons share the free limit of Gemini
+adminRouter.post("/describe", translateLimit, async function (req, res) {
+    res.json({ description: await describeProduct(validate(describeSchema, req.body)) });
 });
 
 

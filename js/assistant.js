@@ -24,7 +24,9 @@ const assistantButton = document.createElement("button");
 assistantButton.type = "button";
 assistantButton.className = "assistant-button";
 assistantButton.setAttribute("aria-expanded", "false");
-assistantButton.innerHTML = `<i class="fa-solid fa-comments" aria-hidden="true"></i><span>${t("assistant.button")}</span>`;
+assistantButton.innerHTML = `<i class="fa-solid fa-comments" aria-hidden="true"></i>
+    <span class="assistant-long-text">${t("assistant.button")}</span>
+    <span class="assistant-short-text">${t("assistant.shortButton")}</span>`;
 
 const assistantWindow = document.createElement("section");
 
@@ -70,6 +72,55 @@ assistantWindow.addEventListener("keydown", function (event) {
         setAssistantOpen(false);
     }
 });
+
+
+/* ---------- Room for the Other Buttons ---------- */
+
+const BUTTONS_TO_BUY = ".cart-btn, .add-cart-btn, .buy-btn, .checkout-btn, .place-order";
+
+// The button goes up when it is over a button that the customer needs
+function moveAssistantButton() {
+
+    const { left, right, height } = assistantButton.getBoundingClientRect();
+
+    // Its place without moving
+    const firstTop = assistantButton.offsetTop;
+    let top = firstTop;
+
+    // From the bottom to the top, because the next button can be above it
+    Array.from(document.querySelectorAll(BUTTONS_TO_BUY), button => button.getBoundingClientRect())
+        .filter(button => button.width > 0 && button.right > left && button.left < right)
+        .sort((a, b) => b.top - a.top)
+        .forEach(function (button) {
+            if (button.bottom > top && button.top < top + height) {
+                top = button.top - height - 10;
+            }
+        });
+
+    // No room: a small screen full of buttons
+    assistantButton.style.translate = top === firstTop || top < 100 ? "" : `0 ${top - firstTop}px`;
+}
+
+let isMoveWaiting = false;
+
+// Once for every picture on the screen, and not for every scroll event
+function planMoveAssistantButton() {
+
+    if (isMoveWaiting) {
+        return;
+    }
+
+    isMoveWaiting = true;
+
+    requestAnimationFrame(function () {
+        isMoveWaiting = false;
+        moveAssistantButton();
+    });
+}
+
+window.addEventListener("scroll", planMoveAssistantButton, { passive: true });
+window.addEventListener("resize", planMoveAssistantButton);
+new ResizeObserver(planMoveAssistantButton).observe(document.body);
 
 
 /* ==============================

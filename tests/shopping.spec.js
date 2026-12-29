@@ -160,6 +160,30 @@ test("the ready questions suggest what fits the budget", async function ({ page 
     await expect(page.locator(".product-right h1")).toHaveText("Samsung Crystal UHD TV");
 });
 
+test("the assistant button does not cover the buttons to buy", async function ({ page }) {
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/pages/product-details.html?id=apple-watch-ultra");
+
+    const assistant = page.locator(".assistant-button");
+
+    for (const name of [".add-cart-btn", ".buy-btn"]) {
+
+        // The button to buy is exactly in the place of the assistant
+        await page.locator(name).evaluate(function (button) {
+            window.scrollBy({ top: button.getBoundingClientRect().top - window.innerHeight + 110, behavior: "instant" });
+        });
+
+        await expect.poll(async function () {
+            const [box, other] = [await assistant.boundingBox(), await page.locator(name).boundingBox()];
+            return box.y + box.height <= other.y || box.y >= other.y + other.height;
+        }).toBe(true);
+    }
+
+    await expect(assistant).toHaveText(/Help/);
+    await expect(assistant).toBeInViewport({ ratio: 1 });
+});
+
 test("the shop searches, filters, and sorts products", async function ({ page }) {
 
     const products = page.locator(".products-container .product-card:visible");
