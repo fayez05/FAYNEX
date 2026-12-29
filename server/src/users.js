@@ -4,6 +4,7 @@
 
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { isCommonPassword } from "./common-passwords.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
 import { deleteImage, saveImage } from "./images.js";
@@ -33,7 +34,8 @@ export const phoneRule = z.string("errors.phoneRequired").transform(cleanPhone).
 // Spaces around a password are usually a copy mistake
 export const passwordRule = z.string("errors.passwordRequired").trim()
     .min(8, "errors.passwordTooShort")
-    .max(200, "errors.passwordTooLong");
+    .max(200, "errors.passwordTooLong")
+    .refine(password => !isCommonPassword(password), "errors.commonPassword");
 
 export const profileSchema = z.object({
     firstName: requiredText("errors.firstNameRequired"),
@@ -82,6 +84,7 @@ export function formatUser(user) {
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
+        isEmailConfirmed: user.emailConfirmedAt !== null,
         phone: user.phone,
         image: user.image,
         language: user.language,
@@ -133,7 +136,12 @@ export async function changeEmail(user, { currentPassword, email }) {
     await checkCurrentPassword(user, currentPassword);
     await deleteResetLink(user.id);
 
-    return updateUser(user.id, { email });
+    // The new email is confirmed again. The admin knows the emails of the store.
+    return email === user.email
+        ? user
+        : updateUser(user.id, {
+            email, emailTokenHash: null, emailConfirmedAt: user.role === "Admin" ? new Date() : null
+        });
 }
 
 export async function changePassword(user, { currentPassword, newPassword }) {
@@ -226,7 +234,7 @@ export async function deleteAccount(user, password) {
 // and is logged out everywhere. So nobody becomes admin by registering first.
 export async function createFirstAdmin(email, password) {
 
-    const account = { passwordHash: await hashPassword(password), role: "Admin" };
+    const account = { passwordHash: await hashPassword(password), role: "Admin", emailConfirmedAt: new Date() };
 
     await db.user.upsert({
         where: { email },

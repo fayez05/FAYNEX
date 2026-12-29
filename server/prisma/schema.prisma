@@ -100,6 +100,10 @@ model User {
   // The path of the picture, or empty
   image        String    @default("")
   passwordHash String
+  // Empty until the customer opens the link in the email. The link has the
+  // token, the database has only its hash.
+  emailConfirmedAt DateTime?
+  emailTokenHash   String?   @unique
   role         UserRole  @default(Customer)
   // The main language of the pages and emails: "en" or "ar"
   language     String    @default("en")
@@ -311,6 +315,8 @@ model ContactMessage {
 
 model Subscriber {
   email     String   @id
+  // For the link to leave the newsletter
+  leaveToken String  @unique @default(dbgenerated("gen_random_uuid()"))
   createdAt DateTime @default(now())
 }
 

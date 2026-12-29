@@ -14,6 +14,10 @@ const askForLink = email => request(app).post("/api/auth/forgot-password").send(
 const savePassword = (token, password = newPassword) =>
     request(app).post("/api/auth/reset-password").send({ token, password });
 
+// The next link can be sent only after 5 minutes
+const waitForNextLink = () =>
+    db.passwordReset.updateMany({ data: { expiresAt: new Date(Date.now() + 24 * 60 * 1000) } });
+
 // One email can ask 3 times in an hour, so every test has its own
 async function getToken(email) {
     sentEmails.length = 0;
@@ -68,6 +72,7 @@ test("an old, replaced, or wrong link does not work", async function () {
     await createCustomer({ email });
 
     const firstToken = await getToken(email);
+    await waitForNextLink();
     const secondToken = await getToken(email);
 
     for (const token of [firstToken, "wrong", "", undefined, { a: 1 }]) {
@@ -114,6 +119,31 @@ test("the answer does not show who has an account", async function () {
     await askForLink("not an email").expect(400);
 });
 
+test("another person cannot stop the owner, or fill the inbox", async function () {
+
+    const email = "victim@example.com";
+    await createCustomer({ email });
+
+    const token = await getToken(email);
+
+    // Again at once: no second email, and the first link still works
+    await askForLink(email).expect(204);
+    await askForLink(email).expect(204);
+    await askForLink(email).expect(429);
+    expect(sentEmails).toHaveLength(1);
+
+    // The owner has another address
+    app.set("trust proxy", 1);
+
+    try {
+        await askForLink(email).set("X-Forwarded-For", "203.0.113.9").expect(204);
+    } finally {
+        app.set("trust proxy", 0);
+    }
+
+    await savePassword(token).expect(204);
+});
+
 test("one email can ask 3 times, with or without an account", async function () {
 
     await createCustomer({ email: "many@example.com" });
@@ -157,6 +187,9 @@ test("a problem with the email service is only in the log, without the address",
             await vi.waitFor(() => expect(log).toHaveBeenCalledOnce());
             expect(log.mock.calls[0][0]).toMatch(/^Email not sent/);
             expect(log.mock.calls[0][0]).not.toContain(email);
+
+            // The customer can ask again at once
+            await vi.waitFor(async () => expect(await db.passwordReset.count()).toBe(0));
         }
     } finally {
         log.mockRestore();

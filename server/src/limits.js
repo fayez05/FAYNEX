@@ -39,11 +39,19 @@ export const loginAddressLimit = createLimit({
 });
 
 // Emails with a link. An email without an account has the same limit,
-// so the limit does not show who has one.
+// so the limit does not show who has one. Only for this address: another
+// person cannot stop the real owner. sendResetLink() has the limit for all.
 export const resetEmailLimit = createLimit({
     windowMs: 60 * MINUTE,
     limit: 3,
-    keyGenerator: req => String(req.body?.email).trim().toLowerCase()
+    keyGenerator: req => `${ipKeyGenerator(req.ip)} ${String(req.body?.email).trim().toLowerCase()}`
+});
+
+// The link to confirm the email, sent again
+export const confirmEmailLimit = createLimit({
+    windowMs: 60 * MINUTE,
+    limit: 3,
+    keyGenerator: req => req.user.id
 });
 
 // So one visitor cannot use all the emails of the day

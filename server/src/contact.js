@@ -4,7 +4,10 @@
 
 import { z } from "zod";
 import { db } from "./db.js";
+import { config } from "./config.js";
+import { sendEmail } from "./emails.js";
 import { ApiError } from "./errors.js";
+import { t } from "./i18n.js";
 import { emailRule } from "./users.js";
 
 
@@ -50,13 +53,46 @@ export async function markMessagesAsRead(ids) {
 
 /* ==================== Newsletter ==================== */
 
-export async function saveSubscriber(email) {
+const badLeaveLink = "errors.badLeaveLink";
+
+export const leaveSchema = z.object({ token: z.uuid(badLeaveLink) });
+
+// The first email has the link to leave
+async function sendWelcomeEmail(email, language) {
+
+    const { leaveToken } = await db.subscriber.findUniqueOrThrow({ where: { email } });
+
+    await sendEmail({
+        to: email,
+        language,
+        subject: t(language, "emails.newsletterSubject"),
+        title: t(language, "emails.newsletterTitle"),
+        lines: [t(language, "emails.newsletterLine"), t(language, "emails.newsletterNote")],
+        button: {
+            text: t(language, "emails.leaveButton"),
+            link: `${config.WEBSITE_URL}/pages/leave-newsletter.html#${leaveToken}`
+        }
+    });
+}
+
+export async function leaveNewsletter({ token }) {
+
+    const { count } = await db.subscriber.deleteMany({ where: { leaveToken: token } });
+
+    if (count === 0) {
+        throw new ApiError(400, "BAD_LEAVE_LINK", badLeaveLink);
+    }
+}
+
+export async function saveSubscriber(email, language) {
 
     const { count } = await db.subscriber.createMany({ data: { email }, skipDuplicates: true });
 
     if (count === 0) {
         throw new ApiError(409, "ALREADY_SUBSCRIBED", "errors.alreadySubscribed");
     }
+
+    sendWelcomeEmail(email, language).catch(console.error);
 }
 
 export async function getSubscribers() {

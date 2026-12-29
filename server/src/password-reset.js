@@ -4,7 +4,6 @@
    sent by email. It works once, for 30 minutes.
 ================================================== */
 
-import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { config } from "./config.js";
 import { db } from "./db.js";
@@ -12,9 +11,14 @@ import { sendEmail } from "./emails.js";
 import { ApiError } from "./errors.js";
 import { t } from "./i18n.js";
 import { hashPassword } from "./passwords.js";
+import { createToken, hashToken } from "./tokens.js";
 import { emailRule, passwordRule } from "./users.js";
 
 const LINK_MINUTES = 30;
+
+// Somebody can write the email of another person again and again. The
+// last link still works, so there is no new email before this time.
+const MINUTES_BETWEEN_LINKS = 5;
 
 
 /* ==================== Data Rules ==================== */
@@ -31,15 +35,10 @@ export const resetPasswordSchema = z.object({
 
 /* ==================== Send the Link ==================== */
 
-// The link has the token, the database has only its hash
-function hashToken(token) {
-    return createHash("sha256").update(token).digest("hex");
-}
-
 // A new link replaces the old one
 export async function createResetToken(userId) {
 
-    const token = randomBytes(32).toString("base64url");
+    const token = createToken();
 
     const data = {
         tokenHash: hashToken(token),
@@ -51,11 +50,18 @@ export async function createResetToken(userId) {
     return token;
 }
 
+function wasSentNow(resetLink) {
+
+    const minutesLeft = resetLink ? (resetLink.expiresAt - Date.now()) / (60 * 1000) : 0;
+
+    return minutesLeft > LINK_MINUTES - MINUTES_BETWEEN_LINKS;
+}
+
 export async function sendResetLink({ email }) {
 
-    const user = await db.user.findUnique({ where: { email } });
+    const user = await db.user.findUnique({ where: { email }, include: { resetLink: true } });
 
-    if (!user) {
+    if (!user || wasSentNow(user.resetLink)) {
         return;
     }
 
@@ -65,7 +71,7 @@ export async function sendResetLink({ email }) {
     const link = `${config.WEBSITE_URL}/pages/reset-password.html#${token}`;
     const { language } = user;
 
-    await sendEmail({
+    const isSent = await sendEmail({
         to: user.email,
         name: user.firstName,
         language,
@@ -78,6 +84,11 @@ export async function sendResetLink({ email }) {
         ],
         button: { text: t(language, "emails.resetButton"), link }
     });
+
+    // The customer can ask again at once
+    if (!isSent) {
+        await db.passwordReset.deleteMany({ where: { tokenHash: hashToken(token) } });
+    }
 }
 
 
@@ -97,7 +108,7 @@ export async function resetPassword({ token, password }) {
 
     const passwordHash = await hashPassword(password);
 
-    await db.$transaction(async function (transaction) {
+    return db.$transaction(async function (transaction) {
 
         // Two clicks at the same moment: only one of them deletes the link
         const { count } = await transaction.passwordReset.deleteMany({ where: link });
@@ -106,10 +117,16 @@ export async function resetPassword({ token, password }) {
             throw linkError;
         }
 
-        // Log out everywhere, so nobody stays in with the old password
-        await transaction.user.update({
+        const { emailConfirmedAt } = await transaction.user.findUniqueOrThrow({ where: { id: reset.userId } });
+
+        // Log out everywhere, so nobody stays in with the old password.
+        // The link was in the email, so this also confirms the email.
+        return transaction.user.update({
             where: { id: reset.userId },
-            data: { passwordHash, sessions: { deleteMany: {} } }
+            data: {
+                passwordHash, sessions: { deleteMany: {} },
+                emailConfirmedAt: emailConfirmedAt ?? new Date(), emailTokenHash: null
+            }
         });
     });
 }

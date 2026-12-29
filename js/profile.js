@@ -14,6 +14,7 @@ const infoFirstName = document.getElementById("info-first-name");
 const infoLastName = document.getElementById("info-last-name");
 const infoEmail = document.getElementById("info-email");
 const infoPhone = document.getElementById("info-phone");
+const confirmEmailForm = document.getElementById("confirm-email-form");
 
 const logoutLink = document.getElementById("logout-link");
 
@@ -91,7 +92,23 @@ function renderProfile(user) {
     infoEmail.textContent = user.email;
     infoPhone.textContent = user.phone || "-";
 
+    // The demo has no emails, and its accounts do not have this
+    confirmEmailForm.hidden = user.isEmailConfirmed !== false;
+
 }
+
+
+/* ---------- Send the Confirm Link Again ---------- */
+
+confirmEmailForm.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    runFormTask(confirmEmailForm, t("forgotPassword.notSent"), async function () {
+        await sendToServer("POST", "account/confirm-email");
+        showNotification(t("confirmEmail.sent"), t("confirmEmail.sentTitle"));
+    });
+});
 
 
 /* ==============================

@@ -3,10 +3,10 @@
    Keeps the user logged in with a cookie.
 ================================================== */
 
-import { createHash, randomBytes } from "node:crypto";
 import { isProduction } from "./config.js";
 import { db } from "./db.js";
 import { ApiError } from "./errors.js";
+import { createToken, hashToken } from "./tokens.js";
 
 const COOKIE_NAME = "faynex_session";
 const REMEMBERED_DAYS = 30;
@@ -23,16 +23,12 @@ const COOKIE_OPTIONS = {
     path: "/"
 };
 
-function hashToken(token) {
-    return createHash("sha256").update(token).digest("hex");
-}
-
 
 /* ==================== Start and End ==================== */
 
 export async function startSession(res, userId, remember) {
 
-    const token = randomBytes(32).toString("base64url");
+    const token = createToken();
     const days = remember ? REMEMBERED_DAYS : SHORT_DAYS;
     const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 

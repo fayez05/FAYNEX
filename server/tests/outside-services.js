@@ -10,6 +10,10 @@ import { beforeEach, vi } from "vitest";
 // What the server sent to Brevo in this test
 export const sentEmails = [];
 
+// The first email of every account. Most tests create an account, and
+// are not about it.
+export const confirmEmails = [];
+
 // Set an answer to test a problem, for example { status: 401 }
 export const emailService = { answer: null };
 
@@ -126,7 +130,14 @@ vi.stubGlobal("fetch", async function (url, options) {
         throw new Error(`The tests cannot open ${url}`);
     }
 
-    sentEmails.push({ ...JSON.parse(options.body), key: options.headers["api-key"] });
+    const email = { ...JSON.parse(options.body), key: options.headers["api-key"] };
+
+    if (email.textContent.includes("/pages/confirm-email.html#")) {
+        confirmEmails.push(email);
+        return Response.json({ messageId: "test" }, { status: 201 });
+    }
+
+    sentEmails.push(email);
 
     if (emailService.answer instanceof Error) {
         throw emailService.answer;
@@ -137,6 +148,7 @@ vi.stubGlobal("fetch", async function (url, options) {
 
 beforeEach(function () {
     sentEmails.length = 0;
+    confirmEmails.length = 0;
     emailService.answer = null;
     questions.length = 0;
     Object.assign(paytabs, { requests: [], transactions: [], isDown: false, isLate: false, refundStatus: "A" });

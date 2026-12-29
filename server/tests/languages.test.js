@@ -48,7 +48,7 @@ test("the errors have the language of the request", async function () {
         expect(error).toMatchObject({ code: "INVALID_DATA", message: phone, fields: { phone: [phone] } });
 
         // Zod has only an English text for this
-                const order = await browser.post("/api/orders").set("Accept-Language", language).send({
+        const order = await browser.post("/api/orders").set("Accept-Language", language).send({
             customer, shippingAddress: { country: "Egypt", governorate: "Amman", streetAddress: "Street 1" },
             paymentMethod: "Card", expectedTotal: 1
         }).expect(400);

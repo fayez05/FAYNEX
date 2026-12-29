@@ -1,0 +1,32 @@
+/* ==================== Privacy Section ==================== */
+
+.privacy-section{
+    max-width: 800px;
+    margin: 60px auto;
+    padding: 0 24px;
+}
+
+.privacy-section h1{
+    margin-bottom: 15px;
+    font-size: 36px;
+    color: #111827;
+}
+
+.privacy-section h2{
+    margin: 32px 0 8px;
+    font-size: 22px;
+    color: #111827;
+}
+
+.privacy-section p{
+    color: #475569;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+.privacy-contact{
+    display: inline-block;
+    margin-top: 32px;
+    color: var(--primary);
+    font-weight: bold;
+}

@@ -189,6 +189,9 @@ test("a cancelled order opens again only after a question", async function ({ pa
         await page.locator("dialog").getByRole("button", { name: answer }).click();
     }
 
+    // The new list is loaded
+    await expect(status).toHaveText("Cancelled");
+
     await ship("Cancel");
     await expect(status).toHaveText("Cancelled");
     await page.locator("#admin-modal").getByRole("button", { name: "Cancel" }).click();
